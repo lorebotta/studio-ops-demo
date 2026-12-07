@@ -1,27 +1,29 @@
+<% const tr = typeof t === "function" ? t : (message) => message; %>
     <%- include('../partials/head') %>
     <% const assetSafe = (typeof asset === 'function') ? asset : (p) => p; %>
 
     <main id="content" class="cmc-login-page">
       <div class="cmc-login-card">
+        <%- include("../partials/language-switch") %>
         <div class="card">
           <div class="card-body p-4 p-md-5">
             <div class="cmc-login-brand">
               <img
                 src="<%= assetSafe('/img/logo.png') %>"
-                alt="Studio Demo"
+                alt="Studio Ops Demo"
                 class="cmc-login-brand__logo"
                 loading="lazy"
                 decoding="async"
               >
             </div>
 
-            <h1 class="h4 mb-1 text-center">Accesso</h1>
-            <p class="small-muted text-center mb-4">Entra per gestire clienti e lezioni.</p>
+            <h1 class="h4 mb-1 text-center"><%= tr("Accesso") %></h1>
+            <p class="small-muted text-center mb-4"><%= tr("Entra per gestire clienti e lezioni.") %></p>
 
             <% if (error) { %>
               <div class="alert alert-danger">
                 <i class="fa-solid fa-triangle-exclamation cmc-i" aria-hidden="true"></i>
-                <strong>Attenzione:</strong> <%= error %>
+                <strong><%= tr("Attenzione:") %></strong> <%= tr(error) %>
               </div>
             <% } %>
 
@@ -35,7 +37,7 @@
                   autocomplete="username"
                   required
                   autofocus
-                  placeholder="Il tuo nome utente"
+                  placeholder="<%= tr("Il tuo nome utente") %>"
                 >
               </div>
               <div>
@@ -47,26 +49,26 @@
                   type="password"
                   autocomplete="current-password"
                   required
-                  placeholder="La tua password"
+                  placeholder="<%= tr("La tua password") %>"
                 >
               </div>
-              <button class="btn btn-primary" data-saving-text="Accesso in corso...">
+              <button class="btn btn-primary" data-saving-text="<%= tr("Accesso in corso...") %>">
                 <i class="fa-solid fa-right-to-bracket cmc-i" aria-hidden="true"></i>
-                Entra
+                <%= tr("Entra") %>
               </button>
             </form>
 
             <div class="cmc-login-divider">info</div>
 
             <p class="small-muted mb-0 text-center">
-              Solo l'admin vede ricavi e pagamenti.<br>
-              Al primo avvio gli utenti di default sono nei log del server.
+              <%= tr("Solo l'admin vede ricavi e pagamenti.") %><br>
+              <%= tr("Al primo avvio usa le credenziali configurate nel file .env.") %>
             </p>
           </div>
         </div>
 
         <div class="text-center small-muted mt-3">
-          Studio Demo · Gestione interna
+          <%= tr("Studio Ops Demo · Gestione interna") %>
         </div>
       </div>
     </main>

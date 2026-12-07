@@ -275,7 +275,7 @@
       const end = formatClock(startMinutes + selectedDuration);
       endPreview.textContent = end
         ? `Fine prevista: ${end}`
-        : "La durata supera la fine della giornata.";
+        : (document.documentElement.lang === "en" ? "The duration exceeds the end of the day." : "La durata supera la fine della giornata.");
       endPreview.classList.toggle("is-invalid", !end);
     }
 
@@ -393,13 +393,13 @@
       if (totalLabel) {
         totalLabel.textContent =
           selectedDays === 1
-            ? "corso pronto da creare"
-            : "corsi pronti da creare";
+            ? (document.documentElement.lang === "en" ? "ready course to create" : "corso pronto da creare")
+            : (document.documentElement.lang === "en" ? "Courses ready to create" : "corsi pronti da creare");
       }
       addButton.disabled = rows.length >= 30;
       addButton.title =
         rows.length >= 30
-          ? "Hai raggiunto il limite di 30 fasce per salvataggio."
+          ? (document.documentElement.lang === "en" ? "You've reached the limit of 30 life bands." : "Hai raggiunto il limite di 30 fasce per salvataggio.")
           : "";
     }
 
@@ -698,7 +698,7 @@
       if (!renewalPreview) return;
 
       if (form.elements.promotionInstallmentId?.value) {
-        renewalPreview.textContent = "La copertura segue le condizioni della promozione.";
+        renewalPreview.textContent = (document.documentElement.lang === "en" ? "The coverage follows the conditions of the promotion." : "La copertura segue le condizioni della promozione.");
         show(gapPolicyWrap, false);
         setRequired(gapPolicySel, false);
         return;
@@ -706,7 +706,7 @@
 
       if (!isApplyRenewalEnabled()) {
         renewalPreview.textContent =
-          "Rinnovo automatico disattivato per questo pagamento.";
+          (document.documentElement.lang === "en" ? "Automatic renewal disabled for this payment." : "Rinnovo automatico disattivato per questo pagamento.");
         show(gapPolicyWrap, false);
         setRequired(gapPolicySel, false);
         return;
@@ -714,7 +714,7 @@
 
       var clientOpt = clientSel.options[clientSel.selectedIndex];
       if (!clientOpt || !clientOpt.value) {
-        renewalPreview.textContent = "Seleziona un cliente.";
+        renewalPreview.textContent = (document.documentElement.lang === "en" ? "Select a client." : "Seleziona un cliente.");
         show(gapPolicyWrap, false);
         setRequired(gapPolicySel, false);
         return;
@@ -731,7 +731,7 @@
 
       var renewalMonths = parseRenewalMonths();
       if (renewalMonths <= 0) {
-        renewalPreview.textContent = "Questa voce non estende la scadenza.";
+        renewalPreview.textContent = (document.documentElement.lang === "en" ? "This item does not extend the deadline." : "Questa voce non estende la scadenza.");
         show(gapPolicyWrap, false);
         setRequired(gapPolicySel, false);
         return;
@@ -739,7 +739,7 @@
 
       var payDate = dateInput ? String(dateInput.value || "").trim() : "";
       if (!/^\d{4}-\d{2}-\d{2}$/.test(payDate)) {
-        renewalPreview.textContent = "Inserisci una data pagamento valida.";
+        renewalPreview.textContent = (document.documentElement.lang === "en" ? "Enter a valid payment date." : "Inserisci una data pagamento valida.");
         show(gapPolicyWrap, false);
         setRequired(gapPolicySel, false);
         return;
@@ -757,7 +757,7 @@
 
       if (requiresGap && !selectedGapPolicy) {
         renewalPreview.textContent =
-          "Cliente scaduto: scegli da dove ripartire prima di salvare.";
+          (document.documentElement.lang === "en" ? "Client expired: Choose where to start before saving." : "Cliente scaduto: scegli da dove ripartire prima di salvare.");
         return;
       }
 
@@ -1196,32 +1196,32 @@
 
     if (!pushSupported()) {
       btn.disabled = true;
-      labelEl.textContent = "Notifiche non supportate";
+      labelEl.textContent = (document.documentElement.lang === "en" ? "Not Supported Notifications" : "Notifiche non supportate");
       return;
     }
 
     const perm = Notification.permission;
     if (perm === "denied") {
       btn.disabled = true;
-      labelEl.textContent = "Notifiche bloccate";
+      labelEl.textContent = (document.documentElement.lang === "en" ? "Locked notifications" : "Notifiche bloccate");
       return;
     }
 
     const reg = await navigator.serviceWorker.getRegistration();
     if (!reg) {
       btn.disabled = false;
-      labelEl.textContent = "Attiva notifiche";
+      labelEl.textContent = (document.documentElement.lang === "en" ? "Enable notifications" : "Attiva notifiche");
       return;
     }
 
     const sub = await reg.pushManager.getSubscription();
     btn.disabled = false;
-    labelEl.textContent = sub ? "Notifiche attive" : "Attiva notifiche";
+    labelEl.textContent = sub ? (document.documentElement.lang === "en" ? "Active notifications" : "Notifiche attive") : (document.documentElement.lang === "en" ? "Enable notifications" : "Attiva notifiche");
   }
 
   async function enablePush() {
     if (!pushSupported()) {
-      alert("Questo dispositivo/browser non supporta le notifiche push.");
+      alert((document.documentElement.lang === "en" ? "This device/browser does not support push notifications." : "Questo dispositivo/browser non supporta le notifiche push."));
       return;
     }
 
@@ -1230,14 +1230,14 @@
       !isStandalonePWA()
     ) {
       alert(
-        "Su iPhone: aggiungi l’app alla schermata Home e poi attiva le notifiche da lì.",
+        (document.documentElement.lang === "en" ? "On iPhone: add the app to the Home screen and then activate the notifications from there." : "Su iPhone: aggiungi l’app alla schermata Home e poi attiva le notifiche da lì."),
       );
       return;
     }
 
     const perm = await Notification.requestPermission();
     if (perm !== "granted") {
-      alert("Permesso notifiche non concesso.");
+      alert((document.documentElement.lang === "en" ? "Permission to notify not granted." : "Permesso notifiche non concesso."));
       return;
     }
 
@@ -1260,7 +1260,7 @@
     });
 
     if (!r.ok) {
-      alert("Non sono riuscito ad attivare le notifiche. Riprova.");
+      alert((document.documentElement.lang === "en" ? "I couldn't activate the notifications." : "Non sono riuscito ad attivare le notifiche. Riprova."));
       return;
     }
 
@@ -1270,12 +1270,12 @@
         credentials: "include",
       });
       if (t.ok) {
-        alert("Notifiche attive ✅ Ti ho inviato una notifica di test.");
+        alert((document.documentElement.lang === "en" ? "Active notifications I sent you a test notification." : "Notifiche attive ✅ Ti ho inviato una notifica di test."));
       } else {
-        alert("Notifiche attive ✅ (test non disponibile).");
+        alert((document.documentElement.lang === "en" ? "Active notifications (test not available)." : "Notifiche attive ✅ (test non disponibile)."));
       }
     } catch (_) {
-      alert("Notifiche attive ✅ (test non disponibile).");
+      alert((document.documentElement.lang === "en" ? "Active notifications (test not available)." : "Notifiche attive ✅ (test non disponibile)."));
     }
   }
 
@@ -1317,14 +1317,14 @@
         const sub = reg ? await reg.pushManager.getSubscription() : null;
 
         if (sub) {
-          if (!confirm("Vuoi disattivare le notifiche su questo telefono?"))
+          if (!confirm((document.documentElement.lang === "en" ? "Do you want to disable notifications on this phone?" : "Vuoi disattivare le notifiche su questo telefono?")))
             return;
           await disablePush();
         } else {
           await enablePush();
         }
       } catch (_) {
-        alert("Errore notifiche. Riprova.");
+        alert((document.documentElement.lang === "en" ? "Notifications error. Try again." : "Errore notifiche. Riprova."));
       } finally {
         refreshPushButtonState(btn, labelEl).catch(() => {});
       }

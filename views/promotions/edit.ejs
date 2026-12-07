@@ -1,31 +1,32 @@
+<% const tr = typeof t === "function" ? t : (message) => message; %>
 <%- include('../partials/head') %><%- include('../partials/nav') %>
 <main id="content" class="container container-max py-4">
-  <a href="<%= campaign.id ? '/promozioni/' + campaign.id : '/promozioni' %>">← Promozioni</a>
-  <h1 class="page-title h3 my-3"><%= title %></h1>
-  <% if (error) { %><p class="alert alert-danger" role="alert"><%= error %></p><% } %>
+  <a href="<%= campaign.id ? '/promozioni/' + campaign.id : '/promozioni' %>"><%= tr("← Promozioni") %></a>
+  <h1 class="page-title h3 my-3"><%= tr(title) %></h1>
+  <% if (error) { %><p class="alert alert-danger" role="alert"><%= tr(error) %></p><% } %>
   <% if (!campaign.id) { %><section class="card card--static mb-3"><div class="card-body">
-    <h2 class="h5">Compila da testo o immagini</h2>
+    <h2 class="h5"><%= tr("Compila da testo o immagini") %></h2>
     <form data-promotion-extract class="row g-2">
-      <label class="col-md-7">Testo della promozione<textarea class="form-control" name="text" rows="2" maxlength="14000"></textarea></label>
-      <label class="col-md-5">Immagini del volantino<input class="form-control" type="file" name="images" accept="image/png,image/jpeg,image/webp" multiple></label>
-      <div class="col-12"><button class="btn btn-outline-primary">Analizza materiale</button></div><p class="col-12 mb-0" role="status" data-extract-status></p>
+      <label class="col-md-7"><%= tr("Testo della promozione") %><textarea class="form-control" name="text" rows="2" maxlength="14000"></textarea></label>
+      <label class="col-md-5"><%= tr("Immagini del volantino") %><input class="form-control" type="file" name="images" accept="image/png,image/jpeg,image/webp" multiple></label>
+      <div class="col-12"><button class="btn btn-outline-primary"><%= tr("Analizza materiale") %></button></div><p class="col-12 mb-0" role="status" data-extract-status></p>
     </form>
   </div></section><% } %>
   <form method="post" action="/promozioni" data-promotion-editor>
     <input type="hidden" name="id" value="<%= campaign.id || '' %>"><input type="hidden" name="revision" value="<%= campaign.revision || '' %>"><input type="hidden" name="code" value="<%= campaign.code || '' %>">
     <section class="card card--static mb-3"><div class="card-body">
       <div class="row g-3">
-        <label class="col-12">Nome campagna<input class="form-control" name="name" value="<%= campaign.name || '' %>" maxlength="120" required></label>
-        <label class="col-md-6">Apertura adesioni · ora italiana<input class="form-control" type="datetime-local" name="startsAt" value="<%= campaign.startsAt || '' %>" required></label>
-        <label class="col-md-6">Chiusura adesioni · ora italiana<input class="form-control" type="datetime-local" name="endsAt" value="<%= campaign.endsAt || '' %>" required></label>
-        <label class="col-12">Descrizione<textarea class="form-control" name="description" rows="2" maxlength="2000"><%= campaign.description || '' %></textarea></label>
+        <label class="col-12"><%= tr("Nome campagna") %><input class="form-control" name="name" value="<%= campaign.name || '' %>" maxlength="120" required></label>
+        <label class="col-md-6"><%= tr("Apertura adesioni · ora italiana") %><input class="form-control" type="datetime-local" name="startsAt" value="<%= campaign.startsAt || '' %>" required></label>
+        <label class="col-md-6"><%= tr("Chiusura adesioni · ora italiana") %><input class="form-control" type="datetime-local" name="endsAt" value="<%= campaign.endsAt || '' %>" required></label>
+        <label class="col-12"><%= tr("Descrizione") %><textarea class="form-control" name="description" rows="2" maxlength="2000"><%= campaign.description || '' %></textarea></label>
       </div>
     </div></section>
-    <div data-promotion-sources><% sources.forEach(s => { %><details class="mb-2"><summary>Fonte · <%= s.name %></summary>
+    <div data-promotion-sources><% sources.forEach(s => { %><details class="mb-2"><summary><%= tr("Fonte ·") %> <%= s.name %></summary>
       <% if (s.token) { %><input type="hidden" name="sources[]" value="<%= s.token %>"><% } %>
       <ul><% [...s.extraction.warnings, ...s.extraction.offers.map(o => o.evidence)].filter(Boolean).forEach(line => { %><li><%= line %></li><% }) %></ul></details><% }) %></div>
     <div data-promotion-offers><% campaign.offers.forEach((offer,index) => { %><%- include('_offer', { offer, prefix: 'offers[' + index + ']', index }) %><% }) %></div>
     <template id="promotion-offer"><%- include('_offer', { offer: {}, prefix: 'offers[__offer__]', index: 99 }) %></template>
-    <div class="d-flex gap-2 flex-wrap my-3"><button class="btn btn-outline-primary" type="button" data-add-offer>Aggiungi offerta</button><button class="btn btn-primary"><%= campaign.id ? 'Salva campagna' : 'Salva bozza' %></button></div>
+    <div class="d-flex gap-2 flex-wrap my-3"><button class="btn btn-outline-primary" type="button" data-add-offer><%= tr("Aggiungi offerta") %></button><button class="btn btn-primary"><%= campaign.id ? 'Salva campagna' : 'Salva bozza' %></button></div>
   </form>
 </main><script src="<%= asset('/js/promotions.js') %>" defer></script><%- include('../partials/foot') %>

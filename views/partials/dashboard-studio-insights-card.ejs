@@ -1,3 +1,4 @@
+<% const tr = typeof t === "function" ? t : (message) => message; %>
 <%
   const resolvedCardClass = (typeof cardClass === "string" && cardClass.trim()) ? cardClass.trim() : "card";
   const insights = (typeof studioInsights !== "undefined" && studioInsights) ? studioInsights : {};
@@ -23,24 +24,24 @@
       <div>
         <h2 class="h5 cmc-cardhead__title mb-0">
           <i class="fa-solid fa-chart-line cmc-i cmc-title-icon" aria-hidden="true"></i>
-          <span>Andamento studio <%= year %></span>
+          <span><%= tr("Andamento studio") %> <%= year %></span>
         </h2>
-        <div class="cmc-cardhead__subtitle">Ricavi, migliori clienti e continuità</div>
+        <div class="cmc-cardhead__subtitle"><%= tr("Ricavi, migliori clienti e continuità") %></div>
       </div>
 
       <a class="btn btn-sm btn-outline-primary" href="/payments">
         <i class="fa-solid fa-list cmc-i" aria-hidden="true"></i>
-        <span>Pagamenti</span>
+        <span><%= tr("Pagamenti") %></span>
       </a>
     </div>
 
-    <div class="cmc-insights-scroll" tabindex="0" aria-label="Analisi studio: ricavi annuali, clienti per ricavi e clienti più costanti">
+    <div class="cmc-insights-scroll" tabindex="0" aria-label="<%= tr("Analisi studio: ricavi annuali, clienti per ricavi e clienti più costanti") %>">
       <section class="cmc-insight-panel cmc-insight-panel--revenue" aria-labelledby="cmc-insight-revenue-title">
         <div class="cmc-insight-panel__top">
           <div>
             <div class="cmc-insight-kicker">
               <i class="fa-solid fa-wave-square cmc-i" aria-hidden="true"></i>
-              <span id="cmc-insight-revenue-title">Ricavi annuali</span>
+              <span id="cmc-insight-revenue-title"><%= tr("Ricavi annuali") %></span>
             </div>
             <div class="cmc-insight-title">&euro; <%= money(insights.totalYearCents) %></div>
           </div>
@@ -49,15 +50,15 @@
 
         <div class="cmc-insight-metrics">
           <div class="cmc-insight-metric">
-            <span>Questo mese</span>
+            <span><%= tr("Questo mese") %></span>
             <strong>&euro; <%= money(insights.currentMonthCents) %></strong>
           </div>
           <div class="cmc-insight-metric">
-            <span>Media mese</span>
+            <span><%= tr("Media mese") %></span>
             <strong>&euro; <%= money(insights.averageMonthlyCents) %></strong>
           </div>
           <div class="cmc-insight-metric">
-            <span>Mese migliore</span>
+            <span><%= tr("Mese migliore") %></span>
             <strong><%= bestMonth.shortLabel || "-" %> &euro; <%= money(bestMonth.cents) %></strong>
           </div>
         </div>
@@ -66,8 +67,8 @@
           <div class="cmc-empty mt-3">
             <i class="fa-solid fa-chart-simple" aria-hidden="true"></i>
             <div>
-              <div style="font-weight:900; color: var(--cmc-ink);">Nessun ricavo registrato</div>
-              <div class="small-muted">Il grafico si popolerà appena vengono inseriti pagamenti.</div>
+              <div style="font-weight:900; color: var(--cmc-ink);"><%= tr("Nessun ricavo registrato") %></div>
+              <div class="small-muted"><%= tr("Il grafico si popolerà appena vengono inseriti pagamenti.") %></div>
             </div>
           </div>
         <% } else { %>
@@ -87,15 +88,15 @@
 
           <div class="cmc-year-footgrid">
             <div>
-              <span>Mesi con ricavi</span>
+              <span><%= tr("Mesi con ricavi") %></span>
               <strong><%= monthsWithRevenue %>/12</strong>
             </div>
             <div>
-              <span>Pagamenti registrati</span>
+              <span><%= tr("Pagamenti registrati") %></span>
               <strong><%= yearPaymentCount %></strong>
             </div>
             <div>
-              <span>Picco mensile</span>
+              <span><%= tr("Picco mensile") %></span>
               <strong><%= bestMonth.shortLabel || "-" %> &euro; <%= money(bestMonth.cents) %></strong>
             </div>
           </div>
@@ -107,9 +108,9 @@
           <div>
             <div class="cmc-insight-kicker">
               <i class="fa-solid fa-ranking-star cmc-i" aria-hidden="true"></i>
-              <span id="cmc-insight-payers-title">Clienti per ricavi</span>
+              <span id="cmc-insight-payers-title"><%= tr("Clienti per ricavi") %></span>
             </div>
-            <div class="cmc-insight-title">Chi incide di più</div>
+            <div class="cmc-insight-title"><%= tr("Chi incide di più") %></div>
           </div>
           <span class="cmc-insight-step">2/3</span>
         </div>
@@ -118,8 +119,8 @@
           <div class="cmc-empty mt-3">
             <i class="fa-solid fa-user-group" aria-hidden="true"></i>
             <div>
-              <div style="font-weight:900; color: var(--cmc-ink);">Nessun cliente in classifica</div>
-              <div class="small-muted">Servono pagamenti associati a una scheda cliente.</div>
+              <div style="font-weight:900; color: var(--cmc-ink);"><%= tr("Nessun cliente in classifica") %></div>
+              <div class="small-muted"><%= tr("Servono pagamenti associati a una scheda cliente.") %></div>
             </div>
           </div>
         <% } else { %>
@@ -148,9 +149,9 @@
           <div>
             <div class="cmc-insight-kicker">
               <i class="fa-solid fa-calendar-check cmc-i" aria-hidden="true"></i>
-              <span id="cmc-insight-consistency-title">Clienti più costanti</span>
+              <span id="cmc-insight-consistency-title"><%= tr("Clienti più costanti") %></span>
             </div>
-            <div class="cmc-insight-title">Mesi coperti</div>
+            <div class="cmc-insight-title"><%= tr("Mesi coperti") %></div>
           </div>
           <span class="cmc-insight-step">3/3</span>
         </div>
@@ -159,8 +160,8 @@
           <div class="cmc-empty mt-3">
             <i class="fa-solid fa-calendar-xmark" aria-hidden="true"></i>
             <div>
-              <div style="font-weight:900; color: var(--cmc-ink);">Nessuna continuità da mostrare</div>
-              <div class="small-muted">La classifica nasce dai mesi distinti con almeno un pagamento.</div>
+              <div style="font-weight:900; color: var(--cmc-ink);"><%= tr("Nessuna continuità da mostrare") %></div>
+              <div class="small-muted"><%= tr("La classifica nasce dai mesi distinti con almeno un pagamento.") %></div>
             </div>
           </div>
         <% } else { %>

@@ -1,3 +1,4 @@
+<% const tr = typeof t === "function" ? t : (message) => message; %>
 <%- include('../partials/head') %>
 <%- include('../partials/nav') %>
 
@@ -27,22 +28,22 @@
   <div class="container container-max py-4">
     <div class="d-flex justify-content-between align-items-end flex-wrap gap-2 mb-3">
       <div>
-        <h1 class="page-title h3 mb-1">Pagamenti</h1>
+        <h1 class="page-title h3 mb-1"><%= tr("Pagamenti") %></h1>
         <div class="small-muted">
           <%= methodFilterActive ? `Totale metodo ${methodLabel(methodSafe)}:` : 'Totale mese selezionato:' %>
           <strong>&euro; <%= total %></strong>
         </div>
       </div>
       <div class="d-flex gap-2 flex-wrap">
-        <a class="btn btn-outline-primary" href="/payments/assistiti">Inserimento pagamenti assistito</a>
-        <a class="btn btn-outline-secondary" href="/payments/riallinea-insegnanti">Riallinea insegnanti</a>
-        <a class="btn btn-primary" href="/payments/new?month=<%= encodeURIComponent(month) %>">Registra pagamento</a>
+        <a class="btn btn-outline-primary" href="/payments/assistiti"><%= tr("Inserimento pagamenti assistito") %></a>
+        <a class="btn btn-outline-secondary" href="/payments/riallinea-insegnanti"><%= tr("Riallinea insegnanti") %></a>
+        <a class="btn btn-primary" href="/payments/new?month=<%= encodeURIComponent(month) %>"><%= tr("Registra pagamento") %></a>
       </div>
     </div>
 
     <% if (importFlashSafe) { %>
       <div class="alert alert-<%= importFlashSafe.type %> mb-3" style="white-space: pre-line;">
-        <strong>Import CSV:</strong> <%= importFlashSafe.text %>
+        <strong><%= tr("Import CSV:") %></strong> <%= importFlashSafe.text %>
       </div>
     <% } %>
 
@@ -50,12 +51,12 @@
       <div class="card-body p-3 p-md-4">
         <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
           <div>
-            <h2 class="h6 mb-1">Importa pagamenti da CSV</h2>
+            <h2 class="h6 mb-1"><%= tr("Importa pagamenti da CSV") %></h2>
             <div class="small-muted mb-2">
-              Campi minimi: <strong>clientId</strong> (oppure <strong>clientPhone</strong>), <strong>date</strong> e <strong>amount</strong> o <strong>amountCents</strong>. Usa <strong>competenceMonth</strong> (AAAA-MM) per indicare un mese di competenza diverso.
+              <%= tr("Campi minimi:") %> <strong>clientId</strong> <%= tr("(oppure") %> <strong>clientPhone</strong>), <strong><%= tr("date") %></strong> e <strong>amount</strong> o <strong><%= tr("amountCents") %></strong><%= tr(". Usa") %> <strong>competenceMonth</strong> <%= tr("(AAAA-MM) per indicare un mese di competenza diverso.") %>
             </div>
             <div class="small-muted">
-              <a href="/payments/import-template">Scarica template CSV</a>
+              <a href="/payments/import-template"><%= tr("Scarica template CSV") %></a>
             </div>
           </div>
         </div>
@@ -64,17 +65,17 @@
               method="post"
               action="/payments/import/preview"
               enctype="multipart/form-data"
-              data-confirm="Vuoi preparare l'anteprima di questo CSV?">
+              data-confirm="<%= tr("Vuoi preparare l'anteprima di questo CSV?") %>">
           <input type="hidden" name="month" value="<%= month %>">
           <input type="hidden" name="sort" value="<%= sortSafe %>">
           <input type="hidden" name="method" value="<%= methodSafe %>">
           <div class="col-md-9">
-            <label class="form-label">File CSV</label>
+            <label class="form-label"><%= tr("File CSV") %></label>
             <input class="form-control" type="file" name="file" accept=".csv,text/csv" required>
           </div>
           <div class="col-md-3">
             <button class="btn btn-outline-primary w-100">
-              Anteprima import
+              <%= tr("Anteprima import") %>
             </button>
           </div>
         </form>
@@ -86,22 +87,18 @@
         <div class="card-body p-3 p-md-4">
           <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-2">
             <div>
-              <h2 class="h6 mb-1">Anteprima import CSV</h2>
+              <h2 class="h6 mb-1"><%= tr("Anteprima import CSV") %></h2>
               <div class="small-muted">
-                Totale righe: <strong><%= importPreviewSafe.summary?.totalRows || 0 %></strong> ·
-                Valide: <strong><%= importPreviewSafe.summary?.valid || 0 %></strong> ·
-                Non valide: <strong><%= importPreviewSafe.summary?.invalid || 0 %></strong> ·
-                Con rinnovo: <strong><%= importPreviewSafe.summary?.renewalRows || 0 %></strong> ·
-                Ambigue: <strong><%= importPreviewSafe.summary?.ambiguousRows || 0 %></strong>
+                <%= tr("Totale righe:") %> <strong><%= importPreviewSafe.summary?.totalRows || 0 %></strong> <%= tr("·\n                Valide:") %> <strong><%= importPreviewSafe.summary?.valid || 0 %></strong> <%= tr("·\n                Non valide:") %> <strong><%= importPreviewSafe.summary?.invalid || 0 %></strong> <%= tr("·\n                Con rinnovo:") %> <strong><%= importPreviewSafe.summary?.renewalRows || 0 %></strong> <%= tr("·\n                Ambigue:") %> <strong><%= importPreviewSafe.summary?.ambiguousRows || 0 %></strong>
               </div>
             </div>
           </div>
 
           <% const previewRows = Array.isArray(importPreviewSafe.rows) ? importPreviewSafe.rows : []; %>
           <% if (!previewRows.length) { %>
-            <div class="small-muted">Nessuna riga da mostrare.</div>
+            <div class="small-muted"><%= tr("Nessuna riga da mostrare.") %></div>
           <% } else { %>
-            <form method="post" action="/payments/import/commit" data-confirm="Confermi il commit dell'import CSV?">
+            <form method="post" action="/payments/import/commit" data-confirm="<%= tr("Confermi il commit dell'import CSV?") %>">
               <input type="hidden" name="month" value="<%= month %>">
               <input type="hidden" name="sort" value="<%= sortSafe %>">
               <input type="hidden" name="method" value="<%= methodSafe %>">
@@ -111,14 +108,14 @@
                 <table class="table table-sm mb-2">
                   <thead>
                     <tr>
-                      <th>Riga</th>
-                      <th>Cliente</th>
-                      <th>Data</th>
-                      <th>Importo</th>
-                      <th>Voce</th>
-                      <th>Rinnovo</th>
+                      <th><%= tr("Riga") %></th>
+                      <th><%= tr("Cliente") %></th>
+                      <th><%= tr("Data") %></th>
+                      <th><%= tr("Importo") %></th>
+                      <th><%= tr("Voce") %></th>
+                      <th><%= tr("Rinnovo") %></th>
                       <th>Gap policy</th>
-                      <th>Esito</th>
+                      <th><%= tr("Esito") %></th>
                     </tr>
                   </thead>
                   <tbody>
@@ -129,7 +126,7 @@
                         <td>
                           <%= r.date || '—' %>
                           <% if (r.competenceMonth && r.competenceMonth !== String(r.date || '').slice(0, 7)) { %>
-                            <div class="small text-muted">Competenza <%= r.competenceMonth %></div>
+                            <div class="small text-muted"><%= tr("Competenza") %> <%= r.competenceMonth %></div>
                           <% } %>
                         </td>
                         <td><%= Number.isFinite(Number(r.amountCents)) ? ('€ ' + fromCents(r.amountCents)) : '—' %></td>
@@ -139,7 +136,7 @@
                             <span class="badge bg-success">Si</span>
                             <div class="small-muted"><%= r.oldEndDate || '—' %> -> <%= r.newEndDate || '—' %></div>
                           <% } else if (r.requiresGapPolicy) { %>
-                            <span class="badge bg-warning text-dark">Richiede scelta</span>
+                            <span class="badge bg-warning text-dark"><%= tr("Richiede scelta") %></span>
                           <% } else { %>
                             <span class="small-muted">No</span>
                           <% } %>
@@ -147,9 +144,9 @@
                         <td>
                           <% if (r.requiresGapPolicy) { %>
                             <select class="form-select form-select-sm" name="gapPolicy_<%= r.rowNumber %>" required>
-                              <option value="">Seleziona...</option>
-                              <option value="from_previous_end" <%= r.gapPolicy === 'from_previous_end' ? 'selected' : '' %>>Continuita</option>
-                              <option value="from_payment" <%= r.gapPolicy === 'from_payment' ? 'selected' : '' %>>Da pagamento</option>
+                              <option value=""><%= tr("Seleziona...") %></option>
+                              <option value="from_previous_end" <%= r.gapPolicy === 'from_previous_end' ? 'selected' : '' %>><%= tr("Continuita") %></option>
+                              <option value="from_payment" <%= r.gapPolicy === 'from_payment' ? 'selected' : '' %>><%= tr("Da pagamento") %></option>
                             </select>
                           <% } else { %>
                             <span class="small-muted">—</span>
@@ -157,9 +154,9 @@
                         </td>
                         <td>
                           <% if (r.ok) { %>
-                            <span class="badge bg-success">Valida</span>
+                            <span class="badge bg-success"><%= tr("Valida") %></span>
                           <% } else { %>
-                            <span class="badge bg-danger">Errore</span>
+                            <span class="badge bg-danger"><%= tr("Errore") %></span>
                             <div class="small-muted"><%= r.error || 'Riga non valida' %></div>
                           <% } %>
                         </td>
@@ -173,7 +170,7 @@
                 <button class="btn btn-primary" <%= (importPreviewSafe.summary?.valid || 0) > 0 ? '' : 'disabled' %>>
                   Commit import
                 </button>
-                <a class="btn btn-outline-secondary" href="/payments?month=<%= encodeURIComponent(month) %>&sort=<%= encodeURIComponent(sortSafe) %><%= methodSafe ? '&method=' + encodeURIComponent(methodSafe) : '' %>">Annulla</a>
+                <a class="btn btn-outline-secondary" href="/payments?month=<%= encodeURIComponent(month) %>&sort=<%= encodeURIComponent(sortSafe) %><%= methodSafe ? '&method=' + encodeURIComponent(methodSafe) : '' %>"><%= tr("Annulla") %></a>
               </div>
             </form>
           <% } %>
@@ -183,48 +180,48 @@
 
     <form class="row g-2 mb-3" method="get" action="/payments">
       <div class="col-md-3">
-        <label class="form-label">Mese</label>
+        <label class="form-label"><%= tr("Mese") %></label>
         <input class="form-control" type="month" name="month" value="<%= month %>">
       </div>
       <div class="col-md-4">
-        <label class="form-label">Ordina</label>
+        <label class="form-label"><%= tr("Ordina") %></label>
         <select class="form-select" name="sort">
-          <option value="date_desc" <%= sortSafe === 'date_desc' ? 'selected' : '' %>>Data recente-meno recente</option>
-          <option value="date_asc" <%= sortSafe === 'date_asc' ? 'selected' : '' %>>Data meno recente-recente</option>
-          <option value="amount_desc" <%= sortSafe === 'amount_desc' ? 'selected' : '' %>>Prezzo alto-basso</option>
-          <option value="amount_asc" <%= sortSafe === 'amount_asc' ? 'selected' : '' %>>Prezzo basso-alto</option>
-          <option value="client_asc" <%= sortSafe === 'client_asc' ? 'selected' : '' %>>Cliente A-Z</option>
-          <option value="client_desc" <%= sortSafe === 'client_desc' ? 'selected' : '' %>>Cliente Z-A</option>
-          <option value="service_asc" <%= sortSafe === 'service_asc' ? 'selected' : '' %>>Servizio A-Z</option>
-          <option value="service_desc" <%= sortSafe === 'service_desc' ? 'selected' : '' %>>Servizio Z-A</option>
+          <option value="date_desc" <%= sortSafe === 'date_desc' ? 'selected' : '' %>><%= tr("Data recente-meno recente") %></option>
+          <option value="date_asc" <%= sortSafe === 'date_asc' ? 'selected' : '' %>><%= tr("Data meno recente-recente") %></option>
+          <option value="amount_desc" <%= sortSafe === 'amount_desc' ? 'selected' : '' %>><%= tr("Prezzo alto-basso") %></option>
+          <option value="amount_asc" <%= sortSafe === 'amount_asc' ? 'selected' : '' %>><%= tr("Prezzo basso-alto") %></option>
+          <option value="client_asc" <%= sortSafe === 'client_asc' ? 'selected' : '' %>><%= tr("Cliente A-Z") %></option>
+          <option value="client_desc" <%= sortSafe === 'client_desc' ? 'selected' : '' %>><%= tr("Cliente Z-A") %></option>
+          <option value="service_asc" <%= sortSafe === 'service_asc' ? 'selected' : '' %>><%= tr("Servizio A-Z") %></option>
+          <option value="service_desc" <%= sortSafe === 'service_desc' ? 'selected' : '' %>><%= tr("Servizio Z-A") %></option>
         </select>
       </div>
       <div class="col-md-3">
-        <label class="form-label">Metodo</label>
+        <label class="form-label"><%= tr("Metodo") %></label>
         <select class="form-select" name="method">
-          <option value="" <%= methodSafe === '' ? 'selected' : '' %>>Tutti i metodi</option>
-          <option value="cash" <%= methodSafe === 'cash' ? 'selected' : '' %>>Contanti</option>
-          <option value="card" <%= methodSafe === 'card' ? 'selected' : '' %>>Carta</option>
-          <option value="transfer" <%= methodSafe === 'transfer' ? 'selected' : '' %>>Bonifico</option>
-          <option value="other" <%= methodSafe === 'other' ? 'selected' : '' %>>Altro</option>
+          <option value="" <%= methodSafe === '' ? 'selected' : '' %>><%= tr("Tutti i metodi") %></option>
+          <option value="cash" <%= methodSafe === 'cash' ? 'selected' : '' %>><%= tr("Contanti") %></option>
+          <option value="card" <%= methodSafe === 'card' ? 'selected' : '' %>><%= tr("Carta") %></option>
+          <option value="transfer" <%= methodSafe === 'transfer' ? 'selected' : '' %>><%= tr("Bonifico") %></option>
+          <option value="other" <%= methodSafe === 'other' ? 'selected' : '' %>><%= tr("Altro") %></option>
         </select>
       </div>
       <div class="col-md-2 d-flex align-items-end">
-        <button class="btn btn-outline-primary w-100">Applica</button>
+        <button class="btn btn-outline-primary w-100"><%= tr("Applica") %></button>
       </div>
     </form>
 
     <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
       <div class="small-muted">
         <% if (paginationSafe.totalRows > 0) { %>
-          Mostrati <strong><%= firstItem %>-<%= lastItem %></strong> di <strong><%= paginationSafe.totalRows %></strong> pagamenti.
+          <%= tr("Mostrati") %> <strong><%= firstItem %>-<%= lastItem %></strong> di <strong><%= paginationSafe.totalRows %></strong> <%= tr("pagamenti.") %>
         <% } else { %>
-          Nessun pagamento nel periodo selezionato.
+          <%= tr("Nessun pagamento nel periodo selezionato.") %>
         <% } %>
       </div>
       <% if (paginationSafe.totalPages > 1) { %>
         <div class="small-muted">
-          Pagina <strong><%= paginationSafe.page %></strong> di <strong><%= paginationSafe.totalPages %></strong>
+          <%= tr("Pagina") %> <strong><%= paginationSafe.page %></strong> di <strong><%= paginationSafe.totalPages %></strong>
         </div>
       <% } %>
     </div>
@@ -240,22 +237,22 @@
 
     <div class="card mb-3">
       <div class="card-body">
-        <div class="small-muted mb-2"><strong>Riepilogo metodi (mese)</strong></div>
+        <div class="small-muted mb-2"><strong><%= tr("Riepilogo metodi (mese)") %></strong></div>
         <div class="row g-2">
           <div class="col-6 col-md-3">
-            <div class="small-muted">Contanti</div>
+            <div class="small-muted"><%= tr("Contanti") %></div>
             <div class="h5 mb-0">&euro; <%= fromCents(byMethod.cash) %></div>
           </div>
           <div class="col-6 col-md-3">
-            <div class="small-muted">Carta</div>
+            <div class="small-muted"><%= tr("Carta") %></div>
             <div class="h5 mb-0">&euro; <%= fromCents(byMethod.card) %></div>
           </div>
           <div class="col-6 col-md-3">
-            <div class="small-muted">Bonifico</div>
+            <div class="small-muted"><%= tr("Bonifico") %></div>
             <div class="h5 mb-0">&euro; <%= fromCents(byMethod.transfer) %></div>
           </div>
           <div class="col-6 col-md-3">
-            <div class="small-muted">Altro</div>
+            <div class="small-muted"><%= tr("Altro") %></div>
             <div class="h5 mb-0">&euro; <%= fromCents(byMethod.other) %></div>
           </div>
         </div>
@@ -272,7 +269,7 @@
           <div class="small-muted mt-1">
             <%= methodFilterActive ? 'Prova a cambiare metodo di pagamento o mese.' : 'Registra il primo pagamento per questo mese.' %>
           </div>
-          <a class="btn btn-sm btn-primary mt-2" href="/payments/new?month=<%= encodeURIComponent(month) %>">Registra pagamento</a>
+          <a class="btn btn-sm btn-primary mt-2" href="/payments/new?month=<%= encodeURIComponent(month) %>"><%= tr("Registra pagamento") %></a>
         </div>
       </div>
     <% } else { %>
@@ -281,28 +278,28 @@
             class="cmc-bulk"
             data-bulk-form="1"
             data-receipt-bulk-form="1"
-            data-confirm="Confermi l'azione di massa sui pagamenti selezionati?">
+            data-confirm="<%= tr("Confermi l'azione di massa sui pagamenti selezionati?") %>">
         <input type="hidden" name="month" value="<%= month %>">
         <input type="hidden" name="returnTo" value="<%= returnToSafe %>">
         <div class="cmc-bulk__toolbar mb-2">
           <div class="cmc-bulk__left">
-            <span class="small-muted">Selezionati:</span>
+            <span class="small-muted"><%= tr("Selezionati:") %></span>
             <strong data-bulk-count>0</strong>
           </div>
           <div class="cmc-bulk__right">
             <select class="form-select form-select-sm" name="bulkAction" data-bulk-action>
-              <option value="">Azione di massa</option>
-              <option value="create_receipts">Crea quietanze selezionate</option>
-              <option value="delete">Elimina selezionati</option>
+              <option value=""><%= tr("Azione di massa") %></option>
+              <option value="create_receipts"><%= tr("Crea quietanze selezionate") %></option>
+              <option value="delete"><%= tr("Elimina selezionati") %></option>
             </select>
             <button class="btn btn-sm btn-primary" type="submit" data-bulk-submit disabled>
-              Applica
+              <%= tr("Applica") %>
             </button>
           </div>
         </div>
 
         <div class="alert alert-info py-2 px-3 mb-3" data-bulk-target="create_receipts" hidden>
-          La creazione delle quietanze puo richiedere qualche minuto. Dopo aver cliccato Applica, attendi senza chiudere o ricaricare la pagina.
+          <%= tr("La creazione delle quietanze puo richiedere qualche minuto. Dopo aver cliccato Applica, attendi senza chiudere o ricaricare la pagina.") %>
         </div>
 
         <div class="table-responsive">
@@ -310,17 +307,17 @@
             <thead>
               <tr>
                 <th style="width:48px">
-                  <input type="checkbox" class="form-check-input" data-bulk-select-all aria-label="Seleziona tutti">
+                  <input type="checkbox" class="form-check-input" data-bulk-select-all aria-label="<%= tr("Seleziona tutti") %>">
                 </th>
-                <th>Data</th>
-                <th>Cliente</th>
-                <th>Voce</th>
-                <th>Importo</th>
-                <th class="d-none d-md-table-cell">Metodo</th>
-                <th class="d-none d-md-table-cell">Servizio</th>
-                <th class="d-none d-lg-table-cell">Insegnante</th>
-                <th>Quietanza</th>
-                <th class="text-end">Azioni</th>
+                <th><%= tr("Data") %></th>
+                <th><%= tr("Cliente") %></th>
+                <th><%= tr("Voce") %></th>
+                <th><%= tr("Importo") %></th>
+                <th class="d-none d-md-table-cell"><%= tr("Metodo") %></th>
+                <th class="d-none d-md-table-cell"><%= tr("Servizio") %></th>
+                <th class="d-none d-lg-table-cell"><%= tr("Insegnante") %></th>
+                <th><%= tr("Quietanza") %></th>
+                <th class="text-end"><%= tr("Azioni") %></th>
               </tr>
             </thead>
             <tbody>
@@ -337,7 +334,7 @@
                   <td>
                     <%= p.date %>
                     <% if (p.competenceMonth && p.competenceMonth !== String(p.date || '').slice(0, 7)) { %>
-                      <div class="small text-muted">Competenza <%= p.competenceMonth %></div>
+                      <div class="small text-muted"><%= tr("Competenza") %> <%= p.competenceMonth %></div>
                     <% } %>
                   </td>
                   <td><a href="/clients/<%= p.clientId %>"><%= p.client?.fullName || ('#' + p.clientId) %></a></td>
@@ -345,16 +342,16 @@
                   <td>
                     <strong>&euro; <%= fromCents(p.amountCents) %></strong>
                     <% if (p.promotionInstallmentId && p.amountCents !== p.actualAmountCents) { %>
-                      <div class="small text-muted">Movimento &euro; <%= fromCents(p.actualAmountCents) %></div>
+                      <div class="small text-muted"><%= tr("Movimento €") %> <%= fromCents(p.actualAmountCents) %></div>
                     <% } %>
                   </td>
                   <td class="d-none d-md-table-cell"><%= methodLabel(p.method) %></td>
-                  <td class="d-none d-md-table-cell"><%= serviceLabel(p.service) %></td>
-                  <td class="d-none d-lg-table-cell"><%= instructorLabel(p.instructor) %></td>
+                  <td class="d-none d-md-table-cell"><%= tr(serviceLabel(p.service)) %></td>
+                  <td class="d-none d-lg-table-cell"><%= tr(instructorLabel(p.instructor)) %></td>
                   <td>
                     <% if (p.receipt) { %>
                       <div class="d-flex gap-1 flex-wrap">
-                        <a class="btn btn-sm btn-outline-primary" href="/quietanze/<%= p.receipt.id %>/pdf" target="_blank">Scarica PDF</a>
+                        <a class="btn btn-sm btn-outline-primary" href="/quietanze/<%= p.receipt.id %>/pdf" target="_blank"><%= tr("Scarica PDF") %></a>
                         <% if (isAdmin) { %>
                           <button
                             class="btn btn-sm btn-outline-secondary"
@@ -362,7 +359,7 @@
                             data-receipt-copy
                             data-receipt-id="<%= p.receipt.id %>"
                           >
-                            Copia link
+                            <%= tr("Copia link") %>
                           </button>
                         <% } %>
                       </div>
@@ -371,20 +368,20 @@
                         class="btn btn-sm btn-outline-secondary"
                         href="/quietanze/issue/<%= p.id %>?returnTo=<%= encodeURIComponent(returnToSafe) %>"
                       >
-                        Crea quietanza
+                        <%= tr("Crea quietanza") %>
                       </a>
                     <% } %>
                   </td>
                   <td class="text-end">
                     <div class="d-flex gap-1 justify-content-end">
-                      <a class="btn btn-sm btn-outline-primary" href="/payments/<%= p.id %>/edit" title="Modifica">Modifica</a>
+                      <a class="btn btn-sm btn-outline-primary" href="/payments/<%= p.id %>/edit" title="<%= tr("Modifica") %>"><%= tr("Modifica") %></a>
                       <button
                         class="btn btn-sm btn-outline-danger"
                         type="submit"
                         form="delete-payment-<%= p.id %>"
-                        title="Elimina"
+                        title="<%= tr("Elimina") %>"
                       >
-                        Elimina
+                        <%= tr("Elimina") %>
                       </button>
                     </div>
                   </td>
@@ -399,7 +396,7 @@
         <form id="delete-payment-<%= p.id %>"
               method="post"
               action="/payments/<%= p.id %>?_method=DELETE&month=<%= encodeURIComponent(month) %>&sort=<%= encodeURIComponent(sortSafe) %><%= methodSafe ? '&method=' + encodeURIComponent(methodSafe) : '' %>&page=<%= encodeURIComponent(String(paginationSafe.page)) %>"
-              data-confirm="Eliminare questo pagamento?"
+              data-confirm="<%= tr("Eliminare questo pagamento?") %>"
               data-once-submit="1"></form>
       <% }) %>
 
@@ -410,26 +407,26 @@
               class="btn btn-sm btn-outline-secondary"
               href="<%= pageHref(paginationSafe.page - 1) %>"
             >
-              Pagina precedente
+              <%= tr("Pagina precedente") %>
             </a>
           <% } else { %>
             <span class="btn btn-sm btn-outline-secondary disabled" aria-disabled="true" tabindex="-1">
-              Pagina precedente
+              <%= tr("Pagina precedente") %>
             </span>
           <% } %>
           <div class="small-muted">
-            Pagina <strong><%= paginationSafe.page %></strong> di <strong><%= paginationSafe.totalPages %></strong>
+            <%= tr("Pagina") %> <strong><%= paginationSafe.page %></strong> di <strong><%= paginationSafe.totalPages %></strong>
           </div>
           <% if (paginationSafe.hasNext) { %>
             <a
               class="btn btn-sm btn-outline-secondary"
               href="<%= pageHref(paginationSafe.page + 1) %>"
             >
-              Pagina successiva
+              <%= tr("Pagina successiva") %>
             </a>
           <% } else { %>
             <span class="btn btn-sm btn-outline-secondary disabled" aria-disabled="true" tabindex="-1">
-              Pagina successiva
+              <%= tr("Pagina successiva") %>
             </span>
           <% } %>
         </div>
@@ -444,9 +441,9 @@
     <div class="cmc-processing-overlay__row">
       <div class="cmc-processing-overlay__spinner" aria-hidden="true"></div>
       <div>
-        <div class="cmc-processing-overlay__title">Creazione quietanze in corso</div>
+        <div class="cmc-processing-overlay__title"><%= tr("Creazione quietanze in corso") %></div>
         <div class="cmc-processing-overlay__text">
-          Sto generando le quietanze dei pagamenti selezionati. Questa operazione puo richiedere alcuni minuti. Attendi senza chiudere o ricaricare la pagina.
+          <%= tr("Sto generando le quietanze dei pagamenti selezionati. Questa operazione puo richiedere alcuni minuti. Attendi senza chiudere o ricaricare la pagina.") %>
         </div>
       </div>
     </div>
@@ -501,7 +498,7 @@
         }, 1600);
         return;
       } catch (err) {
-        alert((err && err.message) ? err.message : "Errore durante la copia del link.");
+        alert((err && err.message) ? err.message : (document.documentElement.lang === "en" ? "Error while copying the link." : "Errore durante la copia del link."));
       }
       btn.disabled = false;
       btn.textContent = oldText;

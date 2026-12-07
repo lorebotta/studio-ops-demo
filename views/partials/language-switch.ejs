@@ -1,0 +1,6 @@
+<% if (typeof languageHref === "function") { %>
+  <div class="studio-language-switch" role="group" aria-label="<%= t("Lingua") %>">
+    <a href="<%= languageHref("en") %>" lang="en" <%- language === "en" ? 'aria-current="true"' : '' %>>English</a>
+    <a href="<%= languageHref("it") %>" lang="it" <%- language === "it" ? 'aria-current="true"' : '' %>>Italiano</a>
+  </div>
+<% } %>

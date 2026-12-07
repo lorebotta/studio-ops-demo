@@ -1,7 +1,7 @@
 {
-	"name": "cmc-studio-app",
+	"name": "studio-ops-demo",
 	"version": "0.1.0",
-	"description": "Gestionale dimostrativo per studi di Pilates e counseling.",
+	"description": "A demo studio management app for scheduling, clients, payments, and receipts.",
 	"main": "server.js",
 	"type": "commonjs",
 	"packageManager": "npm@10.9.2",
@@ -44,5 +44,6 @@
 	},
 	"allowScripts": {
 		"protobufjs@7.6.4": true
-	}
+	},
+	"license": "Apache-2.0"
 }

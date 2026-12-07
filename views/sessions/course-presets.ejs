@@ -1,3 +1,4 @@
+<% const tr = typeof t === "function" ? t : (message) => message; %>
 <%- include('../partials/head') %>
 <%- include('../partials/nav') %>
 
@@ -30,23 +31,21 @@
 
 <main id="content" class="course-presets-page">
   <div class="container container-max course-presets-shell">
-    <a class="cmc-back" href="/calendar">Torna al calendario</a>
+    <a class="cmc-back" href="/calendar"><%= tr("Torna al calendario") %></a>
 
     <header class="course-presets-hero">
       <div>
         <div class="calendar-eyebrow">
           <i class="fa-solid fa-arrows-rotate" aria-hidden="true"></i>
-          Programmazione ricorrente
+          <%= tr("Programmazione ricorrente") %>
         </div>
-        <h1 class="page-title">Corsi predefiniti</h1>
+        <h1 class="page-title"><%= tr("Corsi predefiniti") %></h1>
         <p>
-          Imposta qui la settimana abituale. I corsi compariranno automaticamente
-          nel calendario e saranno gestiti come tutte le altre attività.
+          <%= tr("Imposta qui la settimana abituale. I corsi compariranno automaticamente\n          nel calendario e saranno gestiti come tutte le altre attività.") %>
         </p>
         <% if (!activeCount) { %>
           <p class="alert alert-info mt-2 mb-0" role="note">
-            Il calendario segue il Google Calendar dello studio, quindi i corsi predefiniti sono in pausa.
-            Riattivali solo se vuoi creare lezioni che in Google Calendar non ci sono.
+            <%= tr("Il calendario segue il Google Calendar dello studio, quindi i corsi predefiniti sono in pausa.\n            Riattivali solo se vuoi creare lezioni che in Google Calendar non ci sono.") %>
           </p>
         <% } %>
       </div>
@@ -56,20 +55,20 @@
       </div>
     </header>
 
-    <section class="course-presets-how" aria-label="Come funzionano i corsi predefiniti">
+    <section class="course-presets-how" aria-label="<%= tr("Come funzionano i corsi predefiniti") %>">
       <div>
         <span>1</span>
-        <p><strong>Aggiungi</strong> tutte le fasce che ti servono.</p>
+        <p><strong><%= tr("Aggiungi") %></strong> <%= tr("tutte le fasce che ti servono.") %></p>
       </div>
       <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
       <div>
         <span>2</span>
-        <p><strong>Salva</strong> l’intera programmazione una volta sola.</p>
+        <p><strong><%= tr("Salva") %></strong> <%= tr("l’intera programmazione una volta sola.") %></p>
       </div>
       <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
       <div>
         <span>3</span>
-        <p><strong>Trova</strong> subito i corsi in settimana e mese.</p>
+        <p><strong><%= tr("Trova") %></strong> <%= tr("subito i corsi in settimana e mese.") %></p>
       </div>
     </section>
 
@@ -79,8 +78,8 @@
           <i class="fa-solid fa-plus"></i>
         </span>
         <div>
-          <h2 id="new-course-preset-title">Crea la programmazione in blocco</h2>
-          <p>Ogni fascia può valere in più giorni. Aggiungi altri orari e salva tutto insieme.</p>
+          <h2 id="new-course-preset-title"><%= tr("Crea la programmazione in blocco") %></h2>
+          <p><%= tr("Ogni fascia può valere in più giorni. Aggiungi altri orari e salva tutto insieme.") %></p>
         </div>
       </div>
 
@@ -101,15 +100,15 @@
         <div class="course-preset-builder-actions">
           <button class="btn btn-outline-primary" type="button" data-course-preset-add>
             <i class="fa-solid fa-plus" aria-hidden="true"></i>
-            Aggiungi un’altra fascia
+            <%= tr("Aggiungi un’altra fascia") %>
           </button>
           <div class="course-preset-builder-total" aria-live="polite">
             <strong data-course-preset-total>0</strong>
-            <span data-course-preset-total-label>corsi pronti da creare</span>
+            <span data-course-preset-total-label><%= tr("corsi pronti da creare") %></span>
           </div>
-          <button class="btn btn-accent" type="submit" data-saving-text="Salvataggio…">
+          <button class="btn btn-accent" type="submit" data-saving-text="<%= tr("Salvataggio…") %>">
             <i class="fa-regular fa-calendar-check" aria-hidden="true"></i>
-            Salva tutta la programmazione
+            <%= tr("Salva tutta la programmazione") %>
           </button>
         </div>
       </form>
@@ -118,9 +117,9 @@
     <section class="course-preset-list" aria-labelledby="configured-course-presets-title">
       <div class="course-preset-list__heading">
         <div>
-          <span class="calendar-section-kicker">Programmazione attuale</span>
-          <h2 id="configured-course-presets-title">Corsi configurati</h2>
-          <p>La tua settimana abituale, raggruppata per giorno e ordinata per orario.</p>
+          <span class="calendar-section-kicker"><%= tr("Programmazione attuale") %></span>
+          <h2 id="configured-course-presets-title"><%= tr("Corsi configurati") %></h2>
+          <p><%= tr("La tua settimana abituale, raggruppata per giorno e ordinata per orario.") %></p>
         </div>
         <span><%= presetsSafe.length %> <%= presetsSafe.length === 1 ? 'configurazione' : 'configurazioni' %></span>
       </div>
@@ -128,11 +127,11 @@
       <% if (!presetsSafe.length) { %>
         <div class="course-preset-empty">
           <span aria-hidden="true"><i class="fa-regular fa-calendar-plus"></i></span>
-          <h3>Non hai ancora configurato corsi</h3>
-          <p>Usa il modulo qui sopra per aggiungere il primo corso abituale.</p>
+          <h3><%= tr("Non hai ancora configurato corsi") %></h3>
+          <p><%= tr("Usa il modulo qui sopra per aggiungere il primo corso abituale.") %></p>
         </div>
       <% } else { %>
-        <nav class="course-preset-week-overview" aria-label="Riepilogo corsi per giorno">
+        <nav class="course-preset-week-overview" aria-label="<%= tr("Riepilogo corsi per giorno") %>">
           <% presetsByDay.forEach(day => { %>
             <% if (day.items.length) { %>
               <a href="#configured-day-<%= day.value %>">
@@ -183,24 +182,24 @@
               <div class="course-preset-card__summary">
                 <div class="course-preset-card__time">
                   <strong><%= preset.startTime %></strong>
-                  <small>fino alle <%= preset.endTime %></small>
+                  <small><%= tr("fino alle") %> <%= preset.endTime %></small>
                 </div>
 
                 <div class="course-preset-card__main">
                   <div class="course-preset-card__title">
                     <span class="calendar-service-dot calendar-service-dot--<%= preset.service %>" aria-hidden="true"></span>
-                    <h3><%= serviceLabel(preset.service) %></h3>
+                    <h3><%= tr(serviceLabel(preset.service)) %></h3>
                     <span class="course-preset-status <%= preset.isActive ? 'is-active' : 'is-paused' %>">
                       <%= preset.isActive ? 'Attivo' : 'In pausa' %>
                     </span>
                   </div>
                   <div class="course-preset-card__meta">
-                    <span><i class="fa-regular fa-user" aria-hidden="true"></i> <%= instructorLabel(preset.instructor) %></span>
+                    <span><i class="fa-regular fa-user" aria-hidden="true"></i> <%= tr(instructorLabel(preset.instructor)) %></span>
                     <span><i class="fa-solid fa-chair" aria-hidden="true"></i> <%= preset.capacity %> <%= preset.capacity === 1 ? 'posto' : 'posti' %></span>
                     <span>
                       <i class="fa-regular fa-calendar" aria-hidden="true"></i>
                       <% if (!preset.activeFrom && !preset.activeTo) { %>
-                        Sempre valido
+                        <%= tr("Sempre valido") %>
                       <% } else { %>
                         <%= preset.activeFrom ? `dal ${formatPresetDate(preset.activeFrom)}` : 'da subito' %>
                         <%= preset.activeTo ? ` al ${formatPresetDate(preset.activeTo)}` : '' %>
@@ -215,8 +214,8 @@
                 <details class="course-preset-edit">
                   <summary>
                     <i class="fa-solid fa-pen" aria-hidden="true"></i>
-                    <span class="course-preset-edit__label">Modifica</span>
-                    <span class="visually-hidden"><%= serviceLabel(preset.service) %> delle <%= preset.startTime %></span>
+                    <span class="course-preset-edit__label"><%= tr("Modifica") %></span>
+                    <span class="visually-hidden"><%= tr(serviceLabel(preset.service)) %> <%= tr("delle") %> <%= preset.startTime %></span>
                   </summary>
                   <div class="course-preset-edit__panel">
                     <form
@@ -226,16 +225,16 @@
                       data-course-preset-form
                     >
                       <div class="course-preset-field">
-                        <label for="edit-service-<%= preset.id %>">Tipo</label>
+                        <label for="edit-service-<%= preset.id %>"><%= tr("Tipo") %></label>
                         <select id="edit-service-<%= preset.id %>" class="form-select" name="service" required>
                           <option value="matwork" <%= preset.service === 'matwork' ? 'selected' : '' %>>Pilates Matwork</option>
                           <option value="reformer" <%= preset.service === 'reformer' ? 'selected' : '' %>>Pilates Reformer</option>
-                          <option value="prepost" <%= preset.service === 'prepost' ? 'selected' : '' %>>Pre/Post Parto</option>
+                          <option value="prepost" <%= preset.service === 'prepost' ? 'selected' : '' %>><%= tr("Pre/Post Parto") %></option>
                           <option value="counseling" <%= preset.service === 'counseling' ? 'selected' : '' %>>Counseling</option>
                         </select>
                       </div>
                       <div class="course-preset-field">
-                        <label for="edit-day-<%= preset.id %>">Giorno</label>
+                        <label for="edit-day-<%= preset.id %>"><%= tr("Giorno") %></label>
                         <select id="edit-day-<%= preset.id %>" class="form-select" name="dayOfWeek" required>
                           <% weekdayOptions.forEach(day => { %>
                             <option value="<%= day.value %>" <%= Number(preset.dayOfWeek) === day.value ? 'selected' : '' %>><%= day.label %></option>
@@ -243,11 +242,11 @@
                         </select>
                       </div>
                       <div class="course-preset-field">
-                        <label for="edit-start-<%= preset.id %>">Inizio</label>
+                        <label for="edit-start-<%= preset.id %>"><%= tr("Inizio") %></label>
                         <input id="edit-start-<%= preset.id %>" class="form-control" type="time" name="startTime" value="<%= preset.startTime %>" required>
                       </div>
                       <div class="course-preset-field">
-                        <label for="edit-instructor-<%= preset.id %>">Insegnante</label>
+                        <label for="edit-instructor-<%= preset.id %>"><%= tr("Insegnante") %></label>
                         <select id="edit-instructor-<%= preset.id %>" class="form-select" name="instructor" required>
                           <%- include('../partials/instructor-options', { selected: preset.instructor }) %>
                         </select>
@@ -256,13 +255,13 @@
                       <div class="course-preset-edit-defaults">
                         <i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i>
                         <span>
-                          Automatico:
+                          <%= tr("Automatico:") %>
                           <strong data-activity-default-summary>
-                            <%= presetDefaults.durationMinutes %> minuti · <%= presetDefaults.capacity %>
+                            <%= presetDefaults.durationMinutes %> <%= tr("minuti ·") %> <%= presetDefaults.capacity %>
                             <%= presetDefaults.capacity === 1 ? 'partecipante' : 'partecipanti' %>
                           </strong>
                         </span>
-                        <small data-activity-end-preview>Fine prevista: <%= preset.endTime %></small>
+                        <small data-activity-end-preview><%= tr("Fine prevista:") %> <%= preset.endTime %></small>
                       </div>
 
                       <label class="course-preset-custom-toggle course-preset-edit-custom-toggle">
@@ -276,8 +275,8 @@
                           <%= presetIsCustomized ? 'checked' : '' %>
                         >
                         <span>
-                          <strong>Personalizza durata o posti</strong>
-                          <small>Attiva per usare valori diversi dai predefiniti.</small>
+                          <strong><%= tr("Personalizza durata o posti") %></strong>
+                          <small><%= tr("Attiva per usare valori diversi dai predefiniti.") %></small>
                         </span>
                       </label>
 
@@ -287,7 +286,7 @@
                         <%= presetIsCustomized ? '' : 'hidden' %>
                       >
                         <div class="course-preset-field">
-                          <label for="edit-duration-<%= preset.id %>">Durata in minuti</label>
+                          <label for="edit-duration-<%= preset.id %>"><%= tr("Durata in minuti") %></label>
                           <input
                             id="edit-duration-<%= preset.id %>"
                             class="form-control"
@@ -301,7 +300,7 @@
                           >
                         </div>
                         <div class="course-preset-field" data-activity-capacity-field>
-                          <label for="edit-capacity-<%= preset.id %>">Partecipanti massimi</label>
+                          <label for="edit-capacity-<%= preset.id %>"><%= tr("Partecipanti massimi") %></label>
                           <input
                             id="edit-capacity-<%= preset.id %>"
                             class="form-control"
@@ -312,31 +311,31 @@
                             value="<%= preset.capacity %>"
                             <%= presetIsCustomized ? '' : 'disabled' %>
                           >
-                          <small data-activity-capacity-help>Predefinito: <%= presetDefaults.capacity %>.</small>
+                          <small data-activity-capacity-help><%= tr("Predefinito:") %> <%= presetDefaults.capacity %>.</small>
                         </div>
                       </div>
                       <div class="course-preset-field">
-                        <label for="edit-from-<%= preset.id %>">Valido dal</label>
+                        <label for="edit-from-<%= preset.id %>"><%= tr("Valido dal") %></label>
                         <input id="edit-from-<%= preset.id %>" class="form-control" type="date" name="activeFrom" value="<%= preset.activeFrom %>">
                       </div>
                       <div class="course-preset-field">
-                        <label for="edit-to-<%= preset.id %>">Valido fino al</label>
+                        <label for="edit-to-<%= preset.id %>"><%= tr("Valido fino al") %></label>
                         <input id="edit-to-<%= preset.id %>" class="form-control" type="date" name="activeTo" value="<%= preset.activeTo %>">
                       </div>
                       <div class="course-preset-field course-preset-edit-form__notes">
-                        <label for="edit-notes-<%= preset.id %>">Nota</label>
+                        <label for="edit-notes-<%= preset.id %>"><%= tr("Nota") %></label>
                         <input id="edit-notes-<%= preset.id %>" class="form-control" name="notes" maxlength="500" value="<%= preset.notes %>">
                       </div>
                       <label class="course-preset-active-toggle">
                         <input type="hidden" name="isActive" value="0">
                         <input class="form-check-input" type="checkbox" name="isActive" value="1" <%= preset.isActive ? 'checked' : '' %>>
                         <span>
-                          <strong>Corso attivo</strong>
-                          <small>Se è in pausa non comparirà nelle nuove date del calendario.</small>
+                          <strong><%= tr("Corso attivo") %></strong>
+                          <small><%= tr("Se è in pausa non comparirà nelle nuove date del calendario.") %></small>
                         </span>
                       </label>
                       <div class="course-preset-edit-form__actions">
-                        <button class="btn btn-primary" type="submit" data-saving-text="Salvataggio…">Salva modifiche</button>
+                        <button class="btn btn-primary" type="submit" data-saving-text="<%= tr("Salvataggio…") %>"><%= tr("Salva modifiche") %></button>
                       </div>
                     </form>
 
@@ -344,11 +343,11 @@
                       class="course-preset-delete"
                       method="post"
                       action="/calendar/course-presets/<%= preset.id %>?_method=DELETE"
-                      data-confirm="Eliminare questo corso predefinito? Le attività con prenotazioni resteranno nello storico; quelle future ancora vuote verranno rimosse."
+                      data-confirm="<%= tr("Eliminare questo corso predefinito? Le attività con prenotazioni resteranno nello storico; quelle future ancora vuote verranno rimosse.") %>"
                     >
                       <button class="btn btn-sm btn-outline-danger" type="submit">
                         <i class="fa-regular fa-trash-can" aria-hidden="true"></i>
-                        Elimina configurazione
+                        <%= tr("Elimina configurazione") %>
                       </button>
                     </form>
                   </div>

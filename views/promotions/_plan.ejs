@@ -1,13 +1,14 @@
+<% const tr = typeof t === "function" ? t : (message) => message; %>
 <fieldset class="border rounded p-2 mb-2" data-promotion-plan data-prefix="<%= planPrefix %>">
-  <legend class="h6">Piano di pagamento</legend>
+  <legend class="h6"><%= tr("Piano di pagamento") %></legend>
   <input type="hidden" name="<%= planPrefix %>[code]" value="<%= plan.code || '' %>">
   <div class="row g-2">
-    <label class="col-sm-7">Nome<input class="form-control" name="<%= planPrefix %>[name]" value="<%= plan.name || '' %>"></label>
-    <label class="col-sm-5">Quota aggiuntiva €<input class="form-control" inputmode="decimal" name="<%= planPrefix %>[addOn]" value="<%= plan.addOnCents ? fromCents(plan.addOnCents) : '' %>"></label>
+    <label class="col-sm-7"><%= tr("Nome") %><input class="form-control" name="<%= planPrefix %>[name]" value="<%= plan.name || '' %>"></label>
+    <label class="col-sm-5"><%= tr("Quota aggiuntiva €") %><input class="form-control" inputmode="decimal" name="<%= planPrefix %>[addOn]" value="<%= plan.addOnCents ? fromCents(plan.addOnCents) : '' %>"></label>
   </div>
   <% Object.entries(plan.serviceWeights || {}).forEach(([service,weight]) => { %><input type="hidden" name="<%= planPrefix %>[weights][<%= service %>]" value="<%= weight %>"><% }) %>
   <div data-lines-list class="mt-2"><% (plan.installments || [{}]).forEach((line,k) => { %><%- include('_line', { line, linePrefix: planPrefix + '[installments][' + k + ']' }) %><% }) %></div>
   <template data-line-template><%- include('_line', { line: {}, linePrefix: planPrefix + '[installments][__line__]' }) %></template>
-  <button type="button" class="btn btn-sm btn-outline-primary" data-add-line>Aggiungi rata</button>
-  <button type="button" class="btn btn-sm btn-outline-secondary" data-remove-plan>Rimuovi piano</button>
+  <button type="button" class="btn btn-sm btn-outline-primary" data-add-line><%= tr("Aggiungi rata") %></button>
+  <button type="button" class="btn btn-sm btn-outline-secondary" data-remove-plan><%= tr("Rimuovi piano") %></button>
 </fieldset>

@@ -633,7 +633,7 @@ test("il planner salva più fasce e il calendario le tratta come normali attivit
     },
     { views: [path.join(__dirname, "../views")] },
   );
-  assert.match(calendarHtml, /come nel Google Calendar di Aurora/);
+  assert.match(calendarHtml, /Insegnanti, iscritti e posti disponibili per ogni lezione dello studio/);
   assert.match(calendarHtml, /programmazione valida è già inclusa/);
   assert.doesNotMatch(calendarHtml, /Aggiungi alla settimana/);
   for (const session of recurringWeekSessions) {

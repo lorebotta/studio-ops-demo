@@ -1,5 +1,6 @@
+<% const tr = typeof t === "function" ? t : (message) => message; %>
 <div class="row g-2 align-items-end mb-2" data-promotion-line>
-  <label class="col-sm-4">Importo €<input class="form-control" inputmode="decimal" name="<%= linePrefix %>[amount]" value="<%= line.cents ? fromCents(line.cents) : '' %>"></label>
-  <label class="col-sm-6">Scadenza <span class="small-muted">(vuota all’adesione)</span><input class="form-control" type="date" name="<%= linePrefix %>[due]" value="<%= line.due === 'join' ? '' : line.due || '' %>"></label>
-  <div class="col-sm-2"><button type="button" class="btn btn-sm btn-outline-secondary" data-remove-line aria-label="Rimuovi rata">×</button></div>
+  <label class="col-sm-4"><%= tr("Importo €") %><input class="form-control" inputmode="decimal" name="<%= linePrefix %>[amount]" value="<%= line.cents ? fromCents(line.cents) : '' %>"></label>
+  <label class="col-sm-6"><%= tr("Scadenza") %> <span class="small-muted"><%= tr("(vuota all’adesione)") %></span><input class="form-control" type="date" name="<%= linePrefix %>[due]" value="<%= line.due === 'join' ? '' : line.due || '' %>"></label>
+  <div class="col-sm-2"><button type="button" class="btn btn-sm btn-outline-secondary" data-remove-line aria-label="<%= tr("Rimuovi rata") %>">×</button></div>
 </div>

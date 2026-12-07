@@ -1,11 +1,12 @@
 <!doctype html>
+<% const tr = typeof t === "function" ? t : (message) => message; %>
 <% const assetSafe = (typeof asset === 'function') ? asset : (p) => p; %>
-<html lang="it">
+<html lang="<%= typeof language === 'string' ? language : 'it' %>">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex,nofollow,noarchive">
-  <title><%= title %> - Studio Demo</title>
+  <title><%= tr(title) %> <%= tr("- Studio Ops Demo") %></title>
   <!-- No Google Fonts on public pages: they would send the visitor IP to Google. -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
   <link rel="stylesheet" href="<%= assetSafe('/css/styles.css') %>">
@@ -14,18 +15,19 @@
   </style>
 </head>
 <body>
+  <%- include("../partials/language-switch") %>
   <div class="cmc-upload-page">
     <div class="cmc-upload-card" style="text-align:center;">
       <div style="font-size:3rem;color:var(--cmc-muted-2);margin-bottom:16px;">
         <i class="fa-solid fa-link-slash"></i>
       </div>
-      <h1 style="font-size:1.3rem;color:var(--cmc-teal);font-weight:900;margin-bottom:8px;">Link non valido</h1>
+      <h1 style="font-size:1.3rem;color:var(--cmc-teal);font-weight:900;margin-bottom:8px;"><%= tr("Link non valido") %></h1>
       <p style="color:var(--cmc-muted);font-size:0.95rem;">
         <%= reason || "Questo link per caricare ricevute non e' disponibile." %><br>
-        Contatta lo studio per ricevere un link aggiornato.
+        <%= tr("Contatta lo studio per ricevere un link aggiornato.") %>
       </p>
       <div style="margin-top:16px;font-size:0.8rem;color:var(--cmc-muted);">
-        Studio Demo
+        Studio Ops Demo
       </div>
     </div>
   </div>

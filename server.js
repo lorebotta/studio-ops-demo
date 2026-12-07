@@ -10,6 +10,7 @@ const methodOverride = require("method-override");
 const cookieSession = require("cookie-session");
 const flash = require("connect-flash");
 const ejs = require("ejs");
+const { localizePages } = require("./src/localization");
 const dayjs = require("dayjs");
 
 const pushRoutes = require("./routes/push");
@@ -319,6 +320,7 @@ app.get("/sw.js", requireAuthenticatedAsset, (req, res, next) => {
   });
 });
 app.use("/js", sendHiddenAsset);
+app.use(localizePages(IS_PROD));
 
 // init DB + utenti default (ritentabile su errore)
 let _initDone = false;

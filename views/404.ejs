@@ -1,3 +1,4 @@
+<% const tr = typeof t === "function" ? t : (message) => message; %>
 <%- include('partials/head') %>
 
 <%- include('partials/nav') %>
@@ -11,9 +12,9 @@
             <i class="fa-solid fa-compass" aria-hidden="true"></i>
           </div>
           <div class="cmc-error-code">404</div>
-          <h1 class="h4 mb-2">Pagina non trovata</h1>
+          <h1 class="h4 mb-2"><%= tr("Pagina non trovata") %></h1>
           <p class="small-muted mb-4">
-            La pagina che cerchi non esiste o potrebbe essere stata spostata. Controlla l'indirizzo o torna alla dashboard.
+            <%= tr("La pagina che cerchi non esiste o potrebbe essere stata spostata. Controlla l'indirizzo o torna alla dashboard.") %>
           </p>
           <div class="d-flex justify-content-center gap-3 flex-wrap">
             <a href="/" class="btn btn-primary">
@@ -22,7 +23,7 @@
             </a>
             <a href="/clients" class="btn btn-outline-primary">
               <i class="fa-solid fa-users cmc-i" aria-hidden="true"></i>
-              Clienti
+              <%= tr("Clienti") %>
             </a>
           </div>
         </div>

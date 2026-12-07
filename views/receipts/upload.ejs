@@ -1,11 +1,12 @@
 <!doctype html>
+<% const tr = typeof t === "function" ? t : (message) => message; %>
 <% const assetSafe = (typeof asset === 'function') ? asset : (p) => p; %>
-<html lang="it">
+<html lang="<%= typeof language === 'string' ? language : 'it' %>">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex,nofollow,noarchive">
-  <title><%= title %> - Studio Demo</title>
+  <title><%= tr(title) %> <%= tr("- Studio Ops Demo") %></title>
   <!-- No Google Fonts on public pages: they would send the visitor IP to Google. -->
   <link rel="icon" type="image/svg+xml" href="<%= assetSafe('/img/icon.svg') %>">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
@@ -773,6 +774,7 @@
   </style>
 </head>
 <body>
+  <%- include("../partials/language-switch") %>
   <%
     const formSafe = form || {};
     const noteValue = formSafe.note || '';
@@ -789,23 +791,23 @@
   <div class="cmc-upload-page">
     <div class="cmc-upload-card">
       <div class="cmc-upload-brand">
-        <img src="<%= assetSafe('/img/logo.png') %>" alt="Studio Demo" loading="eager" decoding="async">
+        <img src="<%= assetSafe('/img/logo.png') %>" alt="Studio Ops Demo" loading="eager" decoding="async">
       </div>
 
       <header class="cmc-upload-hero">
-        <h1>Invia la ricevuta del bonifico</h1>
+        <h1><%= tr("Invia la ricevuta del bonifico") %></h1>
         <p>
-          Segui i passaggi qui sotto per inviare la foto, lo screenshot oppure il PDF del tuo bonifico.
+          <%= tr("Segui i passaggi qui sotto per inviare la foto, lo screenshot oppure il PDF del tuo bonifico.") %>
         </p>
         <div class="cmc-upload-time">
           <i class="fa-regular fa-clock" aria-hidden="true"></i>
-          Conferma appena il documento è salvato
+          <%= tr("Conferma appena il documento è salvato") %>
         </div>
       </header>
 
       <% if (client && client.fullName) { %>
         <div class="cmc-upload-for">
-          <span>Ricevuta intestata a</span>
+          <span><%= tr("Ricevuta intestata a") %></span>
           <strong><%= client.fullName %></strong>
         </div>
       <% } %>
@@ -814,33 +816,33 @@
         <div class="cmc-alert" role="alert">
           <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
           <div>
-            <strong>Non siamo riusciti a completare il tuo invio.</strong><br>
-            <%= error %>
+            <strong><%= tr("Non siamo riusciti a completare il tuo invio.") %></strong><br>
+            <%= tr(error) %>
           </div>
         </div>
       <% } %>
 
       <% if (duplicateSafe) { %>
         <div class="cmc-duplicate" role="status">
-          <strong>Hai già inviato un documento per questo mese.</strong>
+          <strong><%= tr("Hai già inviato un documento per questo mese.") %></strong>
           <div>
-            Hai già inviato: <strong><%= duplicateSafe.filename || '-' %></strong>
+            <%= tr("Hai già inviato:") %> <strong><%= duplicateSafe.filename || '-' %></strong>
             <% if (duplicateSafe.createdAt) { %>
-              <br>Inviato il <strong><%= duplicateSafe.createdAt.substring(0, 16).replace('T', ' ') %></strong>
+              <br><%= tr("Inviato il") %> <strong><%= duplicateSafe.createdAt.substring(0, 16).replace('T', ' ') %></strong>
             <% } %>
           </div>
-          Se vuoi sostituirlo, apri “Altre opzioni” in fondo alla pagina.
+          <%= tr("Se vuoi sostituirlo, apri “Altre opzioni” in fondo alla pagina.") %>
         </div>
       <% } %>
 
-      <ol class="cmc-journey <%= sharedPortalSafe ? '' : 'cmc-journey--two' %>" aria-label="Passaggi per inviare la ricevuta">
+      <ol class="cmc-journey <%= sharedPortalSafe ? '' : 'cmc-journey--two' %>" aria-label="<%= tr("Passaggi per inviare la ricevuta") %>">
         <% if (sharedPortalSafe) { %>
-          <li><strong>1</strong>Controlla il tuo nome</li>
-          <li><strong>2</strong>Scegli il file</li>
-          <li><strong>3</strong>Indica il mese</li>
+          <li><strong>1</strong><%= tr("Controlla il tuo nome") %></li>
+          <li><strong>2</strong><%= tr("Scegli il file") %></li>
+          <li><strong>3</strong><%= tr("Indica il mese") %></li>
         <% } else { %>
-          <li><strong>1</strong>Scegli il file</li>
-          <li><strong>2</strong>Indica il mese</li>
+          <li><strong>1</strong><%= tr("Scegli il file") %></li>
+          <li><strong>2</strong><%= tr("Indica il mese") %></li>
         <% } %>
       </ol>
 
@@ -849,15 +851,15 @@
           <section class="cmc-step" aria-labelledby="nameStepTitle">
             <div class="cmc-step__number" aria-hidden="true">1</div>
             <div class="cmc-step__content">
-              <h2 id="nameStepTitle">Controlla il tuo nome</h2>
+              <h2 id="nameStepTitle"><%= tr("Controlla il tuo nome") %></h2>
               <p class="cmc-step__intro">
-                Apri il documento e controlla che si vedano chiaramente <strong>il tuo nome e cognome</strong>.
+                <%= tr("Apri il documento e controlla che si vedano chiaramente") %> <strong><%= tr("il tuo nome e cognome") %></strong>.
               </p>
 
               <div class="cmc-name-guide">
                 <div class="cmc-name-guide__ok">
                   <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
-                  <span>Se il tuo nome e cognome si vedono, non spuntare la casella e passa al punto 2.</span>
+                  <span><%= tr("Se il tuo nome e cognome si vedono, non spuntare la casella e passa al punto 2.") %></span>
                 </div>
 
                 <label class="cmc-name-missing" for="nameNotOnDocument">
@@ -871,8 +873,8 @@
                     <%= nameNotOnDocumentChecked ? 'checked' : '' %>
                   >
                   <span>
-                    <strong>Nel documento NON si vedono il mio nome e cognome</strong>
-                    <small>Spunta questa casella solo se compare il nome di un’altra persona oppure non compare nessun nome.</small>
+                    <strong><%= tr("Nel documento NON si vedono il mio nome e cognome") %></strong>
+                    <small><%= tr("Spunta questa casella solo se compare il nome di un’altra persona oppure non compare nessun nome.") %></small>
                   </span>
                 </label>
 
@@ -882,7 +884,7 @@
                   <%= nameNotOnDocumentChecked ? '' : 'hidden' %>
                 >
                   <label for="manualClientName" class="cmc-field-label">
-                    Scrivi qui il tuo nome e cognome
+                    <%= tr("Scrivi qui il tuo nome e cognome") %>
                   </label>
                   <input
                     type="text"
@@ -893,11 +895,11 @@
                     minlength="3"
                     maxlength="160"
                     autocomplete="off"
-                    placeholder="Per esempio: Mario Rossi"
+                    placeholder="<%= tr("Per esempio: Mario Rossi") %>"
                     <%= nameNotOnDocumentChecked ? 'required' : '' %>
                   >
                   <div class="cmc-help">
-                    Useremo il nome che scrivi per riconoscere correttamente il tuo bonifico.
+                    <%= tr("Useremo il nome che scrivi per riconoscere correttamente il tuo bonifico.") %>
                   </div>
                 </div>
               </div>
@@ -908,31 +910,31 @@
         <section class="cmc-step" aria-labelledby="fileStepTitle">
           <div class="cmc-step__number" aria-hidden="true"><%= sharedPortalSafe ? '2' : '1' %></div>
           <div class="cmc-step__content">
-            <h2 id="fileStepTitle">Scegli il tuo documento</h2>
+            <h2 id="fileStepTitle"><%= tr("Scegli il tuo documento") %></h2>
             <p class="cmc-step__intro">
-              Scegli una foto, uno screenshot o il PDF del tuo bonifico. Assicurati che sia completo e leggibile.
+              <%= tr("Scegli una foto, uno screenshot o il PDF del tuo bonifico. Assicurati che sia completo e leggibile.") %>
             </p>
 
-            <div class="cmc-dropzone" id="dropzone" tabindex="0" role="button" aria-label="Scegli la foto o il PDF del tuo bonifico">
+            <div class="cmc-dropzone" id="dropzone" tabindex="0" role="button" aria-label="<%= tr("Scegli la foto o il PDF del tuo bonifico") %>">
               <div class="cmc-dropzone__icon">
                 <i class="fa-solid fa-file-arrow-up" aria-hidden="true"></i>
               </div>
-              <div class="cmc-dropzone__text">Tocca qui per scegliere la foto o il PDF</div>
-              <div class="cmc-dropzone__hint">Puoi cercarlo nel telefono, tablet o computer</div>
-              <div class="cmc-dropzone__hint">Foto o PDF &middot; massimo <%= maxUploadMbSafe %> MB</div>
+              <div class="cmc-dropzone__text"><%= tr("Tocca qui per scegliere la foto o il PDF") %></div>
+              <div class="cmc-dropzone__hint"><%= tr("Puoi cercarlo nel telefono, tablet o computer") %></div>
+              <div class="cmc-dropzone__hint"><%= tr("Foto o PDF · massimo") %> <%= maxUploadMbSafe %> MB</div>
             </div>
 
             <input type="file" name="file" id="fileInput" accept="image/*,.pdf" hidden required>
 
             <div id="filePreview" style="display:none;" class="cmc-file-preview" role="status" aria-live="polite">
-              <img id="previewImg" src="" alt="Anteprima del documento scelto" style="display:none;">
+              <img id="previewImg" src="" alt="<%= tr("Anteprima del documento scelto") %>" style="display:none;">
               <i id="previewIcon" class="fa-solid fa-file-pdf" style="font-size:2.2rem;color:#8d4b37;display:none;" aria-hidden="true"></i>
               <div style="flex:1;min-width:0;">
-                <div class="cmc-file-preview__status">Hai scelto questo file</div>
+                <div class="cmc-file-preview__status"><%= tr("Hai scelto questo file") %></div>
                 <div class="cmc-file-preview__name" id="fileName"></div>
                 <div class="cmc-file-preview__size" id="fileSize"></div>
               </div>
-              <button type="button" id="removeFile" class="cmc-file-remove" aria-label="Rimuovi il documento scelto" title="Scegli un altro documento">
+              <button type="button" id="removeFile" class="cmc-file-remove" aria-label="<%= tr("Rimuovi il documento scelto") %>" title="<%= tr("Scegli un altro documento") %>">
                 <i class="fa-solid fa-arrows-rotate" aria-hidden="true"></i>
               </button>
             </div>
@@ -943,16 +945,16 @@
           <div class="cmc-step__number" aria-hidden="true"><%= sharedPortalSafe ? '3' : '2' %></div>
           <div class="cmc-step__content">
             <% if (typeof promotion !== "undefined" && promotion) { %>
-              <h2 id="monthStepTitle">Rata promozione</h2>
+              <h2 id="monthStepTitle"><%= tr("Rata promozione") %></h2>
               <p class="cmc-step__intro"><%= promotion.terms.name %> · Rata <%= promotion.position %> · € <%= (promotion.amountCents / 100).toFixed(2).replace(".", ",") %></p>
               <input type="hidden" id="competenceMonth" name="competenceMonth" value="<%= competenceMonthValue %>">
             <% } else { %>
-            <h2 id="monthStepTitle">Indica il mese del tuo pagamento</h2>
+            <h2 id="monthStepTitle"><%= tr("Indica il mese del tuo pagamento") %></h2>
             <p class="cmc-step__intro">
-              Scegli il mese per cui hai effettuato il bonifico.
+              <%= tr("Scegli il mese per cui hai effettuato il bonifico.") %>
             </p>
             <div class="cmc-month-wrap">
-              <label for="competenceMonth" class="cmc-field-label">Mese del tuo pagamento</label>
+              <label for="competenceMonth" class="cmc-field-label"><%= tr("Mese del tuo pagamento") %></label>
               <input
                 type="month"
                 id="competenceMonth"
@@ -961,15 +963,15 @@
                 class="cmc-month-field"
                 required
               >
-              <div class="cmc-help">Per esempio: se hai pagato per luglio, scegli “luglio”.</div>
+              <div class="cmc-help"><%= tr("Per esempio: se hai pagato per luglio, scegli “luglio”.") %></div>
             </div>
 
             <% } %>
             <details class="cmc-optional" <%= duplicateSafe || replaceExistingChecked || noteValue ? 'open' : '' %>>
-              <summary>Altre opzioni <span style="font-weight:500;">(solo se servono)</span></summary>
+              <summary><%= tr("Altre opzioni") %> <span style="font-weight:500;"><%= tr("(solo se servono)") %></span></summary>
               <div class="cmc-optional__content">
                 <label for="note" class="cmc-field-label" style="margin-top:15px;">
-                  Vuoi lasciarci una nota? <span style="font-weight:500;">(facoltativo)</span>
+                  <%= tr("Vuoi lasciarci una nota?") %> <span style="font-weight:500;"><%= tr("(facoltativo)") %></span>
                 </label>
                 <input
                   type="text"
@@ -977,20 +979,20 @@
                   name="note"
                   value="<%= noteValue %>"
                   class="cmc-field"
-                  placeholder="Per esempio: ho pagato per luglio"
+                  placeholder="<%= tr("Per esempio: ho pagato per luglio") %>"
                 >
 
                 <label class="cmc-option-check">
                   <input type="checkbox" name="replaceExisting" value="1" <%= replaceExistingChecked ? 'checked' : '' %>>
                   <span>
-                    <strong>Voglio sostituire un documento già inviato per questo mese</strong><br>
-                    Spunta solo se hai già inviato un documento sbagliato.
+                    <strong><%= tr("Voglio sostituire un documento già inviato per questo mese") %></strong><br>
+                    <%= tr("Spunta solo se hai già inviato un documento sbagliato.") %>
                   </span>
                 </label>
 
                 <% if (duplicateSafe) { %>
                   <div class="cmc-help" style="color:#8a470c;font-weight:700;">
-                    Il nuovo documento che invii prenderà il posto di quello già presente per
+                    <%= tr("Il nuovo documento che invii prenderà il posto di quello già presente per") %>
                     <strong><%= duplicateSafe.competenceMonth || competenceMonthValue %></strong>.
                   </div>
                 <% } %>
@@ -1002,28 +1004,28 @@
         <section class="cmc-upload-privacy" aria-labelledby="receiptPrivacyTitle">
           <h2 id="receiptPrivacyTitle">
             <i class="fa-solid fa-shield-halved" aria-hidden="true"></i>
-            Trattamento dei tuoi dati
+            <%= tr("Trattamento dei tuoi dati") %>
           </h2>
-          <p class="cmc-upload-privacy__lead">La ricevuta sarà utilizzata per la gestione amministrativa del pagamento. Il documento può essere elaborato mediante strumenti automatici di riconoscimento del testo (OCR), anche attraverso fornitori tecnologici autorizzati.</p>
-          <p>Consulta l’informativa privacy per conoscere le modalità di trattamento, i destinatari dei dati e i tuoi diritti.</p>
-          <p><a href="/privacy" target="_blank" rel="noopener">Leggi l’informativa privacy</a></p>
+          <p class="cmc-upload-privacy__lead"><%= tr("La ricevuta sarà utilizzata per la gestione amministrativa del pagamento. Il documento può essere elaborato mediante strumenti automatici di riconoscimento del testo (OCR), anche attraverso fornitori tecnologici autorizzati.") %></p>
+          <p><%= tr("Consulta l’informativa privacy per conoscere le modalità di trattamento, i destinatari dei dati e i tuoi diritti.") %></p>
+          <p><a href="/privacy" target="_blank" rel="noopener"><%= tr("Leggi l’informativa privacy") %></a></p>
           <label class="cmc-option-check">
             <input id="privacyAcknowledged" type="checkbox" name="privacyAcknowledged" value="1" required>
-            <strong>Ho preso visione dell’informativa privacy.</strong>
+            <strong><%= tr("Ho preso visione dell’informativa privacy.") %></strong>
           </label>
         </section>
 
         <div id="uploadError" class="cmc-alert" role="alert" tabindex="-1" hidden></div>
         <div id="uploadProgress" class="cmc-receipt-upload-progress" role="status" aria-live="polite" hidden>
-          <strong id="uploadProgressTitle">Invio del documento</strong>
-          <progress id="uploadProgressBar" max="100" value="0" aria-label="Avanzamento del trasferimento"></progress>
-          <span id="uploadProgressDetail">Mantieni aperta questa pagina.</span>
+          <strong id="uploadProgressTitle"><%= tr("Invio del documento") %></strong>
+          <progress id="uploadProgressBar" max="100" value="0" aria-label="<%= tr("Avanzamento del trasferimento") %>"></progress>
+          <span id="uploadProgressDetail"><%= tr("Mantieni aperta questa pagina.") %></span>
         </div>
         <button type="submit" id="submitBtn" class="cmc-submit" disabled>
           <i class="fa-solid fa-paper-plane" aria-hidden="true"></i>
-          <span id="submitLabel">Prima scegli la foto o il PDF</span>
+          <span id="submitLabel"><%= tr("Prima scegli la foto o il PDF") %></span>
         </button>
-        <p class="cmc-submit-note">Dopo l’invio vedrai subito un messaggio di conferma.</p>
+        <p class="cmc-submit-note"><%= tr("Dopo l’invio vedrai subito un messaggio di conferma.") %></p>
       </form>
     </div>
   </div>
@@ -1031,10 +1033,10 @@
   <template id="uploadSuccess">
     <div class="cmc-upload-success">
       <div class="cmc-thanks__icon" aria-hidden="true"><i class="fa-solid fa-circle-check"></i></div>
-      <h1 tabindex="-1">Ricevuta inviata!</h1>
-      <p>Il tuo documento è stato salvato e ricevuto dallo Studio Demo.<br>Puoi chiudere questa pagina: non devi inviarlo di nuovo.</p>
-      <p>Lo studio controllerà il bonifico. La conferma riguarda la ricezione del documento.</p>
-      <a href="<%= formAction || ('/r/' + token) %>" class="cmc-submit">Invia un’altra ricevuta</a>
+      <h1 tabindex="-1"><%= tr("Ricevuta inviata!") %></h1>
+      <p><%= tr("Il tuo documento è stato salvato e ricevuto dallo Studio Ops Demo.") %><br><%= tr("Puoi chiudere questa pagina: non devi inviarlo di nuovo.") %></p>
+      <p><%= tr("Lo studio controllerà il bonifico. La conferma riguarda la ricezione del documento.") %></p>
+      <a href="<%= formAction || ('/r/' + token) %>" class="cmc-submit"><%= tr("Invia un’altra ricevuta") %></a>
     </div>
   </template>
   <%- include('upload-script') %>

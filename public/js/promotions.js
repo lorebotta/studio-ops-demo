@@ -206,7 +206,7 @@
     const files = [...extract.elements.images.files];
     const total = files.length + Number(Boolean(entered));
     if (total < 1 || total > 12) {
-      status.textContent = total ? "Analizza al massimo 12 fonti per volta." : "Aggiungi il testo o un’immagine.";
+      status.textContent = total ? (document.documentElement.lang === "en" ? "Analyze up to 12 sources at a time." : "Analizza al massimo 12 fonti per volta.") : (document.documentElement.lang === "en" ? "Add text or an image." : "Aggiungi il testo o un’immagine.");
       return;
     }
     const button = extract.querySelector("button");
@@ -227,7 +227,7 @@
         merge(source);
         completed++;
       }
-      status.textContent = "Materiale analizzato. Verifica i dati e salva la bozza.";
+      status.textContent = (document.documentElement.lang === "en" ? "Analyzed material. Check the data and save the draft." : "Materiale analizzato. Verifica i dati e salva la bozza.");
     } catch (error) {
       status.textContent = String(error.message || "Analisi non disponibile.") + " Fonti completate: " + completed + ".";
     } finally {

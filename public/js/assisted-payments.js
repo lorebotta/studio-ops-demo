@@ -1,6 +1,7 @@
 /* Assisted payments: incremental results, preserved drafts, explicit HTTP work. */
 (function () {
   'use strict';
+  const english = document.documentElement.lang === "en";
   const entry = document.querySelector('[data-assisted-entry]');
   const detail = document.querySelector('[data-assisted-detail]');
   if (!entry && !detail) return;
@@ -30,7 +31,7 @@
         name.textContent = file.name + ' · ' + (file.size / 1024 / 1024).toFixed(1) + ' MB';
         const remove = document.createElement('button');
         remove.type = 'button'; remove.className = 'btn btn-sm btn-link';
-        remove.textContent = 'Rimuovi'; remove.setAttribute('aria-label', 'Rimuovi ' + file.name);
+        remove.textContent = (english ? "Remove" : 'Rimuovi'); remove.setAttribute('aria-label', remove.textContent + ' ' + file.name);
         remove.onclick = () => { files.splice(index, 1); renderFiles(); };
         li.append(name, remove); fileList.append(li);
       });
@@ -39,14 +40,14 @@
       const added = [...files];
       for (const file of next) {
         if (!['application/pdf','image/jpeg','image/png','image/webp','image/heic','image/heif'].includes(file.type)) {
-          announce('Formato non supportato: ' + file.name, true); renderFiles(); return;
+          announce((english ? 'Unsupported format: ' : 'Formato non supportato: ') + file.name, true); renderFiles(); return;
         }
         if (file.size > Number(form.dataset.maxBytes) || !file.size) {
-          announce('File vuoto o troppo grande: ' + file.name, true); renderFiles(); return;
+          announce((english ? 'File is empty or too large: ' : 'File vuoto o troppo grande: ') + file.name, true); renderFiles(); return;
         }
         if (!added.some(f => f.name === file.name && f.size === file.size && f.lastModified === file.lastModified)) added.push(file);
       }
-      if (added.length > Number(form.dataset.maxFiles)) { announce('Puoi caricare al massimo ' + form.dataset.maxFiles + ' file.', true); renderFiles(); return; }
+      if (added.length > Number(form.dataset.maxFiles)) { announce(english ? 'Maximum ' + form.dataset.maxFiles + ' files.' : 'Puoi caricare al massimo ' + form.dataset.maxFiles + ' file.', true); renderFiles(); return; }
       files = added; renderFiles(); announce('');
     }
     input.addEventListener('change', () => addFiles([...input.files]));
@@ -55,12 +56,12 @@
     dropzone.addEventListener('drop', e => { e.preventDefault(); dropzone.classList.remove('is-dragging'); if (!uploading) addFiles([...e.dataTransfer.files]); });
     textarea.addEventListener('input', () => {
       const n = textarea.value.split(/\r?\n/).filter(line => line.trim()).length;
-      form.querySelector('[data-line-count]').textContent = n + ' righe · massimo ' + form.dataset.maxLines;
+      form.querySelector('[data-line-count]').textContent = n + (english ? ' lines · maximum ' : ' righe · massimo ') + form.dataset.maxLines;
     });
     form.addEventListener('submit', e => {
       e.preventDefault();
       if (uploading) return;
-      if (!textarea.value.trim() && !files.length) { announce('Scrivi almeno un pagamento oppure scegli una ricevuta.', true); textarea.focus(); return; }
+      if (!textarea.value.trim() && !files.length) { announce(english ? 'Enter a payment or choose a receipt.' : 'Scrivi almeno un pagamento oppure scegli una ricevuta.', true); textarea.focus(); return; }
       uploading = true; announce('');
       const payload = new FormData(form);
       const controls = [...form.querySelectorAll('input,textarea,select,button')];
@@ -70,16 +71,16 @@
       xhr.open('POST', form.getAttribute('action')); xhr.setRequestHeader('Accept', 'application/json'); xhr.timeout = 120000;
       xhr.upload.onprogress = event => {
         if (event.lengthComputable) progress.querySelector('progress').value = event.loaded / event.total * 100;
-        progress.querySelector('span').textContent = event.loaded === event.total ? 'Salvataggio della bozza…' : 'Caricamento file…';
+        progress.querySelector('span').textContent = event.loaded === event.total ? (english ? "Saving draft..." : 'Salvataggio della bozza…') : (english ? 'Uploading files…' : 'Caricamento file…');
       };
       function fail(text) { uploading = false; controls.forEach(el => el.disabled = false); progress.hidden = true; announce(text, true); }
       xhr.onload = () => {
         let data; try { data = JSON.parse(xhr.responseText); } catch (_) {}
         if (xhr.status >= 200 && xhr.status < 300 && data && data.ok && data.redirect) window.location.assign(data.redirect);
-        else fail(data?.error || (xhr.status === 413 ? 'Caricamento troppo grande. Dividi i file in più importazioni.' : 'Caricamento non riuscito. Il testo e i file sono ancora qui; controlla la connessione e la sessione.'));
+        else fail(data?.error || (xhr.status === 413 ? (english ? "The upload is too large. Split the files into smaller batches." : 'Caricamento troppo grande. Dividi i file in più importazioni.') : (english ? "Upload failed. Your text and files are still here. Check your connection and sign-in session." : 'Caricamento non riuscito. Il testo e i file sono ancora qui; controlla la connessione e la sessione.')));
       };
-      xhr.onerror = () => fail('Connessione interrotta. Il testo e i file sono conservati: puoi riprovare.');
-      xhr.ontimeout = () => fail('Il salvataggio impiega troppo tempo. Controlla le importazioni recenti prima di riprovare.');
+      xhr.onerror = () => fail(english ? 'Connection lost. Your text and files are still here. You can try again.' : 'Connessione interrotta. Il testo e i file sono conservati: puoi riprovare.');
+      xhr.ontimeout = () => fail((english ? "Saving takes too long. Check recent imports before you try again." : 'Il salvataggio impiega troppo tempo. Controlla le importazioni recenti prima di riprovare.'));
       xhr.send(payload);
     });
     return;
@@ -103,7 +104,7 @@
       if (dirty.has(row.dataset.itemId)) {
         const form = row.querySelector('[data-item-form]');
         if (form) {
-          row.querySelector('.ap-status').textContent = 'Modifiche da salvare';
+          row.querySelector('.ap-status').textContent = (english ? "Unsaved changes" : 'Modifiche da salvare');
           const amount = form.elements.amount.value.trim();
           row.querySelector('.ap-item-value > strong').textContent = amount ? '€ ' + amount : '—';
           const client = form.elements.clientId.selectedOptions[0];
@@ -183,7 +184,7 @@
       const choice = form.querySelector('[data-price-choice]');
       if (event.target.name === 'amount' && choice && choice.value !== 'custom') choice.value = 'auto';
       const preview = form.querySelector('[data-price-preview]');
-      if (preview && ['amount', 'clientId'].includes(event.target.name)) preview.textContent = choice?.value === 'custom' ? 'Importo personalizzato' : 'La voce verrà riconosciuta al salvataggio.';
+      if (preview && ['amount', 'clientId'].includes(event.target.name)) preview.textContent = choice?.value === 'custom' ? (english ? "Custom amount" : 'Importo personalizzato') : (english ? "We’ll match the price item when you save." : 'La voce verrà riconosciuta al salvataggio.');
       dirty.add(form.dataset.itemForm); syncFilters();
     }
   });
@@ -195,7 +196,7 @@
         const option = event.target.selectedOptions[0];
         if (option?.dataset.amountCents != null) form.elements.amount.value = (Number(option.dataset.amountCents) / 100).toFixed(2).replace('.', ',');
         const preview = form.querySelector('[data-price-preview]');
-        if (preview) preview.textContent = event.target.value === 'auto' ? 'La voce verrà riconosciuta al salvataggio.' : option.textContent;
+        if (preview) preview.textContent = event.target.value === 'auto' ? (english ? "We’ll match the price item when you save." : 'La voce verrà riconosciuta al salvataggio.') : option.textContent;
       }
       dirty.add(form.dataset.itemForm); syncFilters();
     }

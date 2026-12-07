@@ -1,3 +1,4 @@
+<% const tr = typeof t === "function" ? t : (message) => message; %>
         <%- include('../partials/head') %>
         <%- include('../partials/nav') %>
 
@@ -12,7 +13,7 @@
                 <div class="d-flex flex-wrap gap-2 mt-2">
                   <% const tel = telHref(client.phone); const wa = whatsappHref(client.phone); %>
                   <% if (tel) { %>
-                    <a class="btn btn-sm btn-outline-primary" href="<%= tel %>">Chiama</a>
+                    <a class="btn btn-sm btn-outline-primary" href="<%= tel %>"><%= tr("Chiama") %></a>
                   <% } %>
                   <% if (wa) { %>
                     <a class="btn btn-sm btn-outline-whatsapp" href="<%= wa %>" target="_blank" rel="noopener">WhatsApp</a>
@@ -20,23 +21,23 @@
 
                   <form method="post" action="/due-payments/<%= client.id %>/contacted" class="d-inline" data-once-submit="1">
                     <input type="hidden" name="returnTo" value="/clients/<%= client.id %>">
-                    <button class="btn btn-sm btn-outline-secondary" name="nextDays" value="0">Segna contattato</button>
+                    <button class="btn btn-sm btn-outline-secondary" name="nextDays" value="0"><%= tr("Segna contattato") %></button>
                   </form>
 
                   <% if (client.lastContactedAt) { %>
                     <span class="small-muted align-self-center">
-                      Ultimo contatto: <strong><%= client.lastContactedAt.substring(0,16).replace('T',' ') %></strong>
+                      <%= tr("Ultimo contatto:") %> <strong><%= client.lastContactedAt.substring(0,16).replace('T',' ') %></strong>
                     </span>
                   <% } %>
                 </div>
               </div>
 
               <div class="d-flex gap-2 flex-wrap">
-                <a class="btn btn-outline-secondary" href="/clients">Torna ai clienti</a>
-                <a class="btn btn-outline-primary" href="/clients/<%= client.id %>/edit">Modifica</a>
+                <a class="btn btn-outline-secondary" href="/clients"><%= tr("Torna ai clienti") %></a>
+                <a class="btn btn-outline-primary" href="/clients/<%= client.id %>/edit"><%= tr("Modifica") %></a>
 
                 <% if (canSeeMoney) { %>
-                  <a class="btn btn-primary" href="/payments/new?clientId=<%= client.id %>">Registra pagamento</a>
+                  <a class="btn btn-primary" href="/payments/new?clientId=<%= client.id %>"><%= tr("Registra pagamento") %></a>
                 <% } %>
               </div>
             </div>
@@ -49,57 +50,57 @@
 
                     <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
                       <div>
-                        <div class="small-muted">Stato</div>
+                        <div class="small-muted"><%= tr("Stato") %></div>
                         <div class="h5 mb-0"><span class="badge <%= b.cls %>"><%= b.text %></span></div>
                       </div>
 
                       <div class="w-100 w-lg-auto">
-                        <div class="small-muted mb-2"><strong>Rinnovo veloce</strong></div>
+                        <div class="small-muted mb-2"><strong><%= tr("Rinnovo veloce") %></strong></div>
                         <% const todayIso = new Date().toISOString().slice(0, 10); %>
                         <% const expiredForRenew = !!client.endDate && client.endDate < todayIso; %>
                         <% if (renewalsV2Enabled) { %>
                           <form method="post" action="/clients/<%= client.id %>/renew" class="row g-2 align-items-end" data-once-submit="1">
                             <% if (expiredForRenew) { %>
                               <div class="col-12">
-                                <label class="form-label mb-1">Cliente scaduto: da dove ripartire?</label>
+                                <label class="form-label mb-1"><%= tr("Cliente scaduto: da dove ripartire?") %></label>
                                 <select class="form-select" name="gapPolicy" required>
-                                  <option value="">Seleziona...</option>
-                                  <option value="from_previous_end">Continuita dalla scadenza precedente</option>
-                                  <option value="from_payment">Riparti dalla data del rinnovo</option>
+                                  <option value=""><%= tr("Seleziona...") %></option>
+                                  <option value="from_previous_end"><%= tr("Continuita dalla scadenza precedente") %></option>
+                                  <option value="from_payment"><%= tr("Riparti dalla data del rinnovo") %></option>
                                 </select>
                               </div>
                             <% } %>
                             <div class="col-12 col-md-4">
-                              <button class="btn btn-accent w-100" name="renewalMode" value="one_month">Rinnova 1 mese</button>
+                              <button class="btn btn-accent w-100" name="renewalMode" value="one_month"><%= tr("Rinnova 1 mese") %></button>
                             </div>
                             <div class="col-12 col-md-5">
                               <label class="form-label mb-1">Data custom</label>
                               <input class="form-control" type="date" name="customEndDate" value="<%= client.endDate || '' %>">
                             </div>
                             <div class="col-12 col-md-3">
-                              <button class="btn btn-outline-primary w-100" name="renewalMode" value="custom">Applica data</button>
+                              <button class="btn btn-outline-primary w-100" name="renewalMode" value="custom"><%= tr("Applica data") %></button>
                             </div>
                           </form>
-                          <div class="small-muted mt-2">Lo stato torna automaticamente su Attivo e la prova viene chiusa.</div>
+                          <div class="small-muted mt-2"><%= tr("Lo stato torna automaticamente su Attivo e la prova viene chiusa.") %></div>
                         <% } else { %>
                           <form method="post" action="/clients/<%= client.id %>/renew" class="row g-2 align-items-end">
                             <div class="col-12 col-md-5">
-                              <label class="form-label mb-1">Rinnova fino a</label>
+                              <label class="form-label mb-1"><%= tr("Rinnova fino a") %></label>
                               <input class="form-control" type="date" name="endDate" value="<%= client.endDate %>">
                             </div>
                             <div class="col-12 col-md-5">
-                              <label class="form-label mb-1">Nuovo stato</label>
+                              <label class="form-label mb-1"><%= tr("Nuovo stato") %></label>
                               <select class="form-select" name="status">
-                                <option value="active" selected>Attivo</option>
-                                <option value="trial">In prova</option>
-                                <option value="suspended">Sospeso</option>
+                                <option value="active" selected><%= tr("Attivo") %></option>
+                                <option value="trial"><%= tr("In prova") %></option>
+                                <option value="suspended"><%= tr("Sospeso") %></option>
                               </select>
                             </div>
                             <div class="col-12 col-md-2">
-                              <button class="btn btn-accent w-100">Applica</button>
+                              <button class="btn btn-accent w-100"><%= tr("Applica") %></button>
                             </div>
                           </form>
-                          <div class="small-muted mt-2">Suggerimento: se rinnovi, imposta "Attivo".</div>
+                          <div class="small-muted mt-2"><%= tr("Suggerimento: se rinnovi, imposta \"Attivo\".") %></div>
                         <% } %>
                       </div>
                     </div>
@@ -110,7 +111,7 @@
 
                     <div class="row g-2">
                       <div class="col-md-6">
-                        <div class="small-muted">Servizio</div>
+                        <div class="small-muted"><%= tr("Servizio") %></div>
                         <div>
                           <strong data-client-derived-service-text>
                             <%= serviceSummary.serviceText || serviceLabel(client.service) %>
@@ -118,8 +119,8 @@
                         </div>
                       </div>
                       <div class="col-md-6">
-                        <div class="small-muted">Insegnante</div>
-                        <div><strong><%= instructorLabel(client.instructor) %></strong></div>
+                        <div class="small-muted"><%= tr("Insegnante") %></div>
+                        <div><strong><%= tr(instructorLabel(client.instructor)) %></strong></div>
                       </div>
 
                       <div class="col-md-6">
@@ -137,7 +138,7 @@
                             <%= serviceSummary.pilatesActive ? 'Attivo' : '—' %>
                           </strong>
                           <span class="small-muted ms-2">
-                            Sottotipo:
+                            <%= tr("Sottotipo:") %>
                             <strong data-client-derived-pilates-subtype>
                               <%= serviceSummary.pilatesSubtypeText || '—' %>
                             </strong>
@@ -146,11 +147,11 @@
                       </div>
 
                       <div class="col-md-6">
-                        <div class="small-muted">Tipo piano</div>
+                        <div class="small-muted"><%= tr("Tipo piano") %></div>
                         <div><strong><%= client.planKind === 'monthly' ? 'Mensile' : 'Pacchetto ingressi' %></strong></div>
                       </div>
                       <div class="col-md-6">
-                        <div class="small-muted">Frequenza</div>
+                        <div class="small-muted"><%= tr("Frequenza") %></div>
                         <div>
                           <strong data-client-derived-frequency>
                             <%= serviceSummary.weeklyFrequencyText || ((Number(client.weeklyFrequency || 0) > 0) ? (client.weeklyFrequency + ' / settimana') : '—') %>
@@ -159,20 +160,20 @@
                       </div>
 
                       <div class="col-md-6">
-                        <div class="small-muted">Inizio</div>
+                        <div class="small-muted"><%= tr("Inizio") %></div>
                         <div><strong><%= client.startDate || '—' %></strong></div>
                       </div>
                       <div class="col-md-6">
-                        <div class="small-muted">Fine</div>
+                        <div class="small-muted"><%= tr("Fine") %></div>
                         <div><strong><%= client.endDate || '—' %></strong></div>
                       </div>
 
                       <div class="col-md-6">
-                        <div class="small-muted">Pacchetto totale</div>
+                        <div class="small-muted"><%= tr("Pacchetto totale") %></div>
                         <div><strong><%= client.packageTotal || 0 %></strong></div>
                       </div>
                       <div class="col-md-6">
-                        <div class="small-muted">Pacchetto residuo</div>
+                        <div class="small-muted"><%= tr("Pacchetto residuo") %></div>
                         <div><strong><%= client.packageRemaining || 0 %></strong></div>
                       </div>
 
@@ -191,14 +192,14 @@
                   <div class="card card--static mb-3">
                     <div class="card-body">
                       <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
-                        <h2 class="h5 mb-0">Pagamenti</h2>
-                        <a class="btn btn-sm btn-outline-primary" href="/payments/new?clientId=<%= client.id %>">Aggiungi</a>
+                        <h2 class="h5 mb-0"><%= tr("Pagamenti") %></h2>
+                        <a class="btn btn-sm btn-outline-primary" href="/payments/new?clientId=<%= client.id %>"><%= tr("Aggiungi") %></a>
                       </div>
 
                       <% const serviceTotals = paymentServiceTotals || { counseling: 0, pilates: 0, matwork: 0, reformer: 0 }; %>
 
                       <div class="row g-2 mb-3">
-                        <% if (serviceTotals.prepost) { %><div class="col-12"><div class="border rounded p-2"><strong>Pre/Post Parto</strong><div class="h5 mb-0" data-client-service-total="prepost">&euro; <%= (serviceTotals.prepost / 100).toFixed(2) %></div></div></div><% } %>
+                        <% if (serviceTotals.prepost) { %><div class="col-12"><div class="border rounded p-2"><strong><%= tr("Pre/Post Parto") %></strong><div class="h5 mb-0" data-client-service-total="prepost">&euro; <%= (serviceTotals.prepost / 100).toFixed(2) %></div></div></div><% } %>
                         <div class="col-md-6">
                           <div class="border rounded p-2 h-100">
                             <div class="small-muted mb-1"><strong>Counseling</strong></div>
@@ -232,18 +233,18 @@
                       }[m] || (m || '—')); %>
 
                       <% if (!payments.length) { %>
-                        <div class="small-muted">Nessun pagamento registrato.</div>
+                        <div class="small-muted"><%= tr("Nessun pagamento registrato.") %></div>
                       <% } else { %>
                         <div class="table-responsive">
                           <table class="table table-sm mb-0">
                             <thead>
                               <tr>
-                                <th>Data</th>
-                                <th>Voce</th>
-                                <th>Servizi</th>
-                                <th>Importo</th>
-                                <th class="d-none d-md-table-cell">Metodo</th>
-                                <th class="text-end">Azioni</th>
+                                <th><%= tr("Data") %></th>
+                                <th><%= tr("Voce") %></th>
+                                <th><%= tr("Servizi") %></th>
+                                <th><%= tr("Importo") %></th>
+                                <th class="d-none d-md-table-cell"><%= tr("Metodo") %></th>
+                                <th class="text-end"><%= tr("Azioni") %></th>
                               </tr>
                             </thead>
                             <tbody>
@@ -252,7 +253,7 @@
                                   <td>
                                     <%= p.date %>
                                     <% if (p.competenceMonth && p.competenceMonth !== String(p.date || '').slice(0, 7)) { %>
-                                      <div class="small text-muted">Competenza <%= p.competenceMonth %></div>
+                                      <div class="small text-muted"><%= tr("Competenza") %> <%= p.competenceMonth %></div>
                                     <% } %>
                                   </td>
                                   <td class="small"><%= p.priceItemLabel || serviceLabel(p.service) %></td>
@@ -260,26 +261,26 @@
                                     <% if (Array.isArray(p.serviceBreakdown) && p.serviceBreakdown.length) { %>
                                       <% p.serviceBreakdown.forEach(part => { %>
                                         <div>
-                                          <%= serviceLabel(part.service) %>: &euro; <%= (part.amountCents / 100).toFixed(2) %>
+                                          <%= tr(serviceLabel(part.service)) %>: &euro; <%= (part.amountCents / 100).toFixed(2) %>
                                         </div>
                                       <% }) %>
                                     <% } else { %>
-                                      <%= serviceLabel(p.service) %>
+                                      <%= tr(serviceLabel(p.service)) %>
                                     <% } %>
                                   </td>
                                   <td><strong>€ <%= (p.amountCents/100).toFixed(2) %></strong></td>
                                   <td class="d-none d-md-table-cell"><%= methodLabel(p.method) %></td>
                                   <td class="text-end">
                                     <div class="d-flex gap-1 justify-content-end">
-                                      <a class="btn btn-sm btn-outline-primary" href="/payments/<%= p.id %>/edit" title="Modifica">Modifica</a>
-                                      <form method="post" action="/payments/<%= p.id %>?_method=DELETE" data-confirm="Eliminare questo pagamento?" style="display:inline;">
-                                        <button class="btn btn-sm btn-outline-danger" title="Elimina">Elimina</button>
+                                      <a class="btn btn-sm btn-outline-primary" href="/payments/<%= p.id %>/edit" title="<%= tr("Modifica") %>"><%= tr("Modifica") %></a>
+                                      <form method="post" action="/payments/<%= p.id %>?_method=DELETE" data-confirm="<%= tr("Eliminare questo pagamento?") %>" style="display:inline;">
+                                        <button class="btn btn-sm btn-outline-danger" title="<%= tr("Elimina") %>"><%= tr("Elimina") %></button>
                                       </form>
                                     </div>
                                   </td>
                                 </tr>
                                 <% if (p.notes) { %>
-                                  <tr><td colspan="6" class="small-muted">Nota: <%= p.notes %></td></tr>
+                                  <tr><td colspan="6" class="small-muted"><%= tr("Nota:") %> <%= p.notes %></td></tr>
                                 <% } %>
                               <% }) %>
                             </tbody>
@@ -292,8 +293,8 @@
                 <% } else { %>
                   <div class="card card--static mb-3">
                     <div class="card-body">
-                      <h2 class="h5 mb-1">Pagamenti</h2>
-                      <div class="small-muted">Non disponibili per questo utente.</div>
+                      <h2 class="h5 mb-1"><%= tr("Pagamenti") %></h2>
+                      <div class="small-muted"><%= tr("Non disponibili per questo utente.") %></div>
                     </div>
                   </div>
                 <% } %>
@@ -302,7 +303,7 @@
                 <div class="card card--static mb-3">
                   <div class="card-body">
                     <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
-                      <h2 class="h5 mb-0">Storico rinnovi</h2>
+                      <h2 class="h5 mb-0"><%= tr("Storico rinnovi") %></h2>
                     </div>
 
                     <% const renewalSourceLabel = (src) => ({
@@ -317,18 +318,18 @@
                     }[src] || src || 'Manuale'); %>
 
                     <% if (!renewals.length) { %>
-                      <div class="small-muted">Nessun rinnovo tracciato.</div>
+                      <div class="small-muted"><%= tr("Nessun rinnovo tracciato.") %></div>
                     <% } else { %>
                       <div class="table-responsive">
                         <table class="table table-sm mb-0">
                           <thead>
                             <tr>
-                              <th>Data</th>
-                              <th>Fonte</th>
+                              <th><%= tr("Data") %></th>
+                              <th><%= tr("Fonte") %></th>
                               <th>Da</th>
                               <th>A</th>
                               <th>Gap</th>
-                              <th>Operatore</th>
+                              <th><%= tr("Operatore") %></th>
                             </tr>
                           </thead>
                           <tbody>
@@ -345,9 +346,9 @@
                                 <td><strong><%= r.newEndDate || '—' %></strong></td>
                                 <td>
                                   <% if (r.gapPolicy === 'from_payment') { %>
-                                    Da pagamento
+                                    <%= tr("Da pagamento") %>
                                   <% } else if (r.gapPolicy === 'from_previous_end') { %>
-                                    Continuita
+                                    <%= tr("Continuita") %>
                                   <% } else { %>
                                     —
                                   <% } %>
@@ -356,7 +357,7 @@
                               </tr>
                               <% if (r.note) { %>
                                 <tr>
-                                  <td colspan="6" class="small-muted">Nota: <%= r.note %></td>
+                                  <td colspan="6" class="small-muted"><%= tr("Nota:") %> <%= r.note %></td>
                                 </tr>
                               <% } %>
                             <% }) %>
@@ -369,7 +370,7 @@
 
                 <div class="card card--static">
                   <div class="card-body">
-                    <h2 class="h5 mb-3">Prenotazioni e presenze</h2>
+                    <h2 class="h5 mb-3"><%= tr("Prenotazioni e presenze") %></h2>
 
                     <% const statusLabel = (s) => ({
                       booked: 'Prenotato',
@@ -379,16 +380,16 @@
                     }[s] || (s || '—')); %>
 
                     <% if (!enrollments.length) { %>
-                      <div class="small-muted">Nessuna prenotazione registrata.</div>
+                      <div class="small-muted"><%= tr("Nessuna prenotazione registrata.") %></div>
                     <% } else { %>
                       <div class="table-responsive">
                         <table class="table table-sm mb-0">
                           <thead>
                             <tr>
-                              <th>Data</th>
-                              <th>Orario</th>
+                              <th><%= tr("Data") %></th>
+                              <th><%= tr("Orario") %></th>
                               <th>Lezione/Appuntamento</th>
-                              <th>Stato</th>
+                              <th><%= tr("Stato") %></th>
                             </tr>
                           </thead>
                           <tbody>
@@ -396,8 +397,8 @@
                               <tr>
                                 <td><%= s.date %></td>
                                 <td><%= s.startTime %>–<%= s.endTime %></td>
-                                <td><a href="/sessions/<%= s.id %>"><%= serviceLabel(s.service) %></a></td>
-                                <td><strong><%= statusLabel(e.status) %></strong></td>
+                                <td><a href="/sessions/<%= s.id %>"><%= tr(serviceLabel(s.service)) %></a></td>
+                                <td><strong><%= tr(statusLabel(e.status)) %></strong></td>
                               </tr>
                             <% }) %>
                           </tbody>
@@ -414,7 +415,7 @@
                       <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
                         <h2 class="h5 mb-0">
                           <i class="fa-solid fa-file-invoice cmc-i cmc-title-icon" aria-hidden="true"></i>
-                          Ricevute bonifici
+                          <%= tr("Ricevute bonifici") %>
                         </h2>
                         <div class="d-flex align-items-center gap-2 flex-wrap">
                           <button
@@ -422,64 +423,64 @@
                             class="cmc-copy-btn"
                             id="copyLinkBtn"
                             data-link="<%= sharedReceiptUploadUrl %>"
-                            title="Copia il link unico da inviare al cliente"
+                            title="<%= tr("Copia il link unico da inviare al cliente") %>"
                           >
                             <i class="fa-solid fa-link" style="margin-right:4px;"></i>
-                            Copia link unico bonifici
+                            <%= tr("Copia link unico bonifici") %>
                           </button>
                         </div>
                       </div>
 
                       <div class="small-muted mb-3">
-                        Questo è lo stesso link usato per tutti i clienti. L’IA legge il nome nel documento e associa il bonifico; i casi dubbi richiedono conferma nella pagina Bonifici.
+                        <%= tr("Questo è lo stesso link usato per tutti i clienti. L’IA legge il nome nel documento e associa il bonifico; i casi dubbi richiedono conferma nella pagina Bonifici.") %>
                       </div>
 
                       <% const linkActivity = receiptLinkActivity || { stage: 'never_used', badgeLabel: 'Nessun invio', badgeClass: 'text-bg-secondary', receiptCount: 0 }; %>
                       <div class="border rounded-3 p-3 mb-3 bg-body-tertiary"
                            data-receipt-link-activity-stage="<%= linkActivity.stage %>">
                         <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-2">
-                          <div class="small-muted">Attività ricevute del cliente</div>
+                          <div class="small-muted"><%= tr("Attività ricevute del cliente") %></div>
                           <div class="d-flex align-items-center gap-2 flex-wrap">
                             <span class="badge <%= linkActivity.badgeClass %>"><%= linkActivity.badgeLabel %></span>
                           </div>
                         </div>
                         <div class="row g-2 small">
                           <div class="col-md-3">
-                            <div class="small-muted">Ultimo accesso link storico</div>
+                            <div class="small-muted"><%= tr("Ultimo accesso link storico") %></div>
                             <div><%= linkActivity.lastUsedAt ? linkActivity.lastUsedAt.substring(0,16).replace('T',' ') : 'Mai' %></div>
                           </div>
                           <div class="col-md-3">
-                            <div class="small-muted">Upload avviato</div>
+                            <div class="small-muted"><%= tr("Upload avviato") %></div>
                             <div><%= (linkActivity.uploadConfirmedAt || linkActivity.uploadInitIssuedAt) ? String(linkActivity.uploadConfirmedAt || linkActivity.uploadInitIssuedAt).substring(0,16).replace('T',' ') : 'Mai' %></div>
                           </div>
                           <div class="col-md-3">
-                            <div class="small-muted">Ultima ricevuta</div>
+                            <div class="small-muted"><%= tr("Ultima ricevuta") %></div>
                             <div><%= linkActivity.latestReceiptCreatedAt ? linkActivity.latestReceiptCreatedAt.substring(0,16).replace('T',' ') : 'Nessuna' %></div>
                           </div>
                           <div class="col-md-3">
-                            <div class="small-muted">Totale ricevute</div>
+                            <div class="small-muted"><%= tr("Totale ricevute") %></div>
                             <div><strong><%= Number(linkActivity.receiptCount || 0) %></strong></div>
                           </div>
                         </div>
                         <% if (linkActivity.latestReceipt && linkActivity.latestReceipt.filename) { %>
                           <div class="small-muted mt-2">
-                            Ultimo file: <strong><%= linkActivity.latestReceipt.filename %></strong>
+                            <%= tr("Ultimo file:") %> <strong><%= linkActivity.latestReceipt.filename %></strong>
                             <% if (linkActivity.latestReceipt.competenceMonth) { %>
-                              · Mese <strong><%= linkActivity.latestReceipt.competenceMonth %></strong>
+                              <%= tr("· Mese") %> <strong><%= linkActivity.latestReceipt.competenceMonth %></strong>
                             <% } %>
                           </div>
                         <% } else if (linkActivity.isUploadStarted) { %>
-                          <div class="small-muted mt-2">Il cliente ha iniziato la procedura di upload ma non risulta ancora una ricevuta salvata.</div>
+                          <div class="small-muted mt-2"><%= tr("Il cliente ha iniziato la procedura di upload ma non risulta ancora una ricevuta salvata.") %></div>
                         <% } else if (linkActivity.isOpened) { %>
-                          <div class="small-muted mt-2">Il link risulta aperto/usato, ma non c'è ancora una ricevuta caricata.</div>
+                          <div class="small-muted mt-2"><%= tr("Il link risulta aperto/usato, ma non c'è ancora una ricevuta caricata.") %></div>
                         <% } else { %>
-                          <div class="small-muted mt-2">Il link non risulta ancora aperto dal cliente.</div>
+                          <div class="small-muted mt-2"><%= tr("Il link non risulta ancora aperto dal cliente.") %></div>
                         <% } %>
                       </div>
 
                       <% const safeReceipts = (typeof receipts !== 'undefined' && Array.isArray(receipts)) ? receipts : []; %>
                       <% if (!safeReceipts.length) { %>
-                        <div class="small-muted">Nessuna ricevuta caricata.</div>
+                        <div class="small-muted"><%= tr("Nessuna ricevuta caricata.") %></div>
                       <% } else { %>
                         <% safeReceipts.forEach(r => { %>
                           <% const confidencePct = r.extractionConfidence != null ? Math.round(Number(r.extractionConfidence) * 100) : null; %>
@@ -503,19 +504,18 @@
                                 <% if (r.note) { %> &middot; <%= r.note %><% } %>
                               </div>
                               <div class="small-muted mt-1">
-                                Mese: <strong><%= r.competenceMonth || '-' %></strong>
-                                &middot;
-                                Data: <strong><%= r.transferDate || '-' %></strong>
-                                &middot; Importo: <strong><%= r.amountCentsExtracted != null ? ('€ ' + (Number(r.amountCentsExtracted) / 100).toFixed(2).replace('.', ',')) : '-' %></strong>
+                                <%= tr("Mese:") %> <strong><%= r.competenceMonth || '-' %></strong>
+                                <%= tr("·\n                                Data:") %> <strong><%= r.transferDate || '-' %></strong>
+                                <%= tr("· Importo:") %> <strong><%= r.amountCentsExtracted != null ? ('€ ' + (Number(r.amountCentsExtracted) / 100).toFixed(2).replace('.', ',')) : '-' %></strong>
                                 &middot; Conf.: <strong><%= confidencePct != null ? confidencePct + '%' : '-' %></strong>
                               </div>
                               <div class="small-muted mt-1">
                                 <span class="badge <%= aiStatusCls %>"><%= aiStatusLabel %></span>
                                 <% if (wasReplaced) { %>
-                                  <span class="badge text-bg-info">Sostituita dal cliente</span>
+                                  <span class="badge text-bg-info"><%= tr("Sostituita dal cliente") %></span>
                                 <% } %>
                                 <% if (needsReview) { %>
-                                  <span class="badge text-bg-warning">Da verificare</span>
+                                  <span class="badge text-bg-warning"><%= tr("Da verificare") %></span>
                                 <% } %>
                                 <% if (aiStatus === 'error') { %>
                                   <% const publicAiError = String(r.extractionError || '').trim() || 'Verifica manuale richiesta'; %>
@@ -523,11 +523,11 @@
                                 <% } %>
                               </div>
                             </div>
-                            <a class="btn btn-sm btn-outline-primary" href="/receipts/<%= r.id %>/file" target="_blank" title="Visualizza">
+                            <a class="btn btn-sm btn-outline-primary" href="/receipts/<%= r.id %>/file" target="_blank" title="<%= tr("Visualizza") %>">
                               <i class="fa-solid fa-eye"></i>
                             </a>
-                            <form method="post" action="/receipts/<%= r.id %>?_method=DELETE&returnTo=/clients/<%= client.id %>" data-confirm="Eliminare questa ricevuta?" style="display:inline;">
-                              <button class="btn btn-sm btn-outline-danger" title="Elimina">
+                            <form method="post" action="/receipts/<%= r.id %>?_method=DELETE&returnTo=/clients/<%= client.id %>" data-confirm="<%= tr("Eliminare questa ricevuta?") %>" style="display:inline;">
+                              <button class="btn btn-sm btn-outline-danger" title="<%= tr("Elimina") %>">
                                 <i class="fa-solid fa-trash"></i>
                               </button>
                             </form>
@@ -547,12 +547,12 @@
         <% if (typeof clientPromotions !== 'undefined' && clientPromotions.length) { %>
           <section class="container pb-4">
             <div class="card card--static"><div class="card-body">
-              <h2 class="h5">Promozioni</h2>
+              <h2 class="h5"><%= tr("Promozioni") %></h2>
               <div class="list-group list-group-flush">
                 <% clientPromotions.forEach(row => { %>
                   <a class="list-group-item list-group-item-action px-0" href="/promozioni/<%= row.campaignId %>#adesione-<%= row.id %>">
                     <strong><%= row.terms.name %></strong>
-                    <div class="small text-muted"><%= row.terms.startsOn %> – <%= row.terms.endsOn %> · Saldo € <%= ((row.totalCents - row.paidCents) / 100).toFixed(2) %></div>
+                    <div class="small text-muted"><%= row.terms.startsOn %> – <%= row.terms.endsOn %> <%= tr("· Saldo €") %> <%= ((row.totalCents - row.paidCents) / 100).toFixed(2) %></div>
                     <% if (row.terms.coverage === 'package') { %>
                       <div class="small"><% if (row.terms.services.matwork) { %>Matwork <%= row.terms.services.matwork - row.matworkUsed %> <% } %><% if (row.terms.services.reformer) { %>Reformer <%= row.terms.services.reformer - row.reformerUsed %><% } %></div>
                     <% } %>

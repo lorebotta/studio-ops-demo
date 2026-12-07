@@ -1,3 +1,4 @@
+<% const tr = typeof t === "function" ? t : (message) => message; %>
 <%- include('../partials/head') %>
 <%- include('../partials/nav') %>
 
@@ -17,37 +18,37 @@
   <div class="container container-max py-4">
     <div class="d-flex justify-content-between align-items-end flex-wrap gap-2 mb-3">
       <div>
-        <h1 class="page-title h3 mb-1">Quietanze PDF</h1>
-        <div class="small-muted">Gestione quietanze non fiscali con link pubblico condivisibile.</div>
+        <h1 class="page-title h3 mb-1"><%= tr("Quietanze PDF") %></h1>
+        <div class="small-muted"><%= tr("Gestione quietanze non fiscali con link pubblico condivisibile.") %></div>
       </div>
-      <a class="btn btn-outline-secondary" href="/payments">Vai ai pagamenti</a>
+      <a class="btn btn-outline-secondary" href="/payments"><%= tr("Vai ai pagamenti") %></a>
     </div>
 
     <% if (oneTimePublicUrl) { %>
       <div class="alert alert-success">
-        <div class="fw-semibold mb-1">Link pubblico generato</div>
+        <div class="fw-semibold mb-1"><%= tr("Link pubblico generato") %></div>
         <div class="small mb-2"><%= oneTimePublicUrl %></div>
         <button class="btn btn-sm btn-outline-success" type="button" id="copyOneTimeLinkBtn" data-link="<%= oneTimePublicUrl %>">
-          Copia link
+          <%= tr("Copia link") %>
         </button>
       </div>
     <% } %>
 
     <form class="row g-2 mb-3" method="get" action="/quietanze">
       <div class="col-md-2">
-        <label class="form-label">Anno</label>
+        <label class="form-label"><%= tr("Anno") %></label>
         <input class="form-control" type="number" min="2000" max="2999" name="year" value="<%= filtersSafe.year || '' %>">
       </div>
       <div class="col-md-2">
-        <label class="form-label">Mese</label>
+        <label class="form-label"><%= tr("Mese") %></label>
         <input class="form-control" type="month" name="month" value="<%= filtersSafe.month || '' %>">
       </div>
       <div class="col-md-4">
-        <label class="form-label">Cliente</label>
-        <input class="form-control" type="text" name="client" value="<%= filtersSafe.client || '' %>" placeholder="Nome cliente">
+        <label class="form-label"><%= tr("Cliente") %></label>
+        <input class="form-control" type="text" name="client" value="<%= filtersSafe.client || '' %>" placeholder="<%= tr("Nome cliente") %>">
       </div>
       <div class="col-md-2 d-flex align-items-end">
-        <button class="btn btn-outline-primary w-100">Filtra</button>
+        <button class="btn btn-outline-primary w-100"><%= tr("Filtra") %></button>
       </div>
     </form>
 
@@ -55,8 +56,8 @@
       <div class="cmc-empty mt-3">
         <i class="fa-solid fa-file-pdf" aria-hidden="true"></i>
         <div>
-          <div style="font-weight:900; color: var(--cmc-ink);">Nessuna quietanza trovata</div>
-          <div class="small-muted mt-1">Crea una quietanza partendo dalla lista pagamenti.</div>
+          <div style="font-weight:900; color: var(--cmc-ink);"><%= tr("Nessuna quietanza trovata") %></div>
+          <div class="small-muted mt-1"><%= tr("Crea una quietanza partendo dalla lista pagamenti.") %></div>
         </div>
       </div>
     <% } else { %>
@@ -64,12 +65,12 @@
         <table class="table table-hover mb-0">
           <thead>
             <tr>
-              <th>Numero</th>
-              <th>Emissione</th>
-              <th>Cliente</th>
-              <th>Importo</th>
-              <th class="d-none d-md-table-cell">Metodo</th>
-              <th class="text-end">Azioni</th>
+              <th><%= tr("Numero") %></th>
+              <th><%= tr("Emissione") %></th>
+              <th><%= tr("Cliente") %></th>
+              <th><%= tr("Importo") %></th>
+              <th class="d-none d-md-table-cell"><%= tr("Metodo") %></th>
+              <th class="text-end"><%= tr("Azioni") %></th>
             </tr>
           </thead>
           <tbody>
@@ -83,7 +84,7 @@
                 <td class="text-end">
                   <div class="d-flex gap-1 justify-content-end">
                     <a class="btn btn-sm btn-outline-primary" href="/quietanze/<%= r.id %>/pdf" target="_blank">PDF</a>
-                    <a class="btn btn-sm btn-outline-secondary" href="/quietanze/<%= r.id %>">Dettaglio</a>
+                    <a class="btn btn-sm btn-outline-secondary" href="/quietanze/<%= r.id %>"><%= tr("Dettaglio") %></a>
                     <% if (isAdmin) { %>
                       <button
                         class="btn btn-sm btn-outline-secondary"
@@ -91,11 +92,11 @@
                         data-receipt-copy
                         data-receipt-id="<%= r.id %>"
                       >
-                        Copia link
+                        <%= tr("Copia link") %>
                       </button>
-                      <form method="post" action="/quietanze/<%= r.id %>/delete" data-confirm="Eliminare definitivamente questa quietanza?" data-once-submit="1">
+                      <form method="post" action="/quietanze/<%= r.id %>/delete" data-confirm="<%= tr("Eliminare definitivamente questa quietanza?") %>" data-once-submit="1">
                         <input type="hidden" name="returnTo" value="/quietanze">
-                        <button class="btn btn-sm btn-outline-danger">Elimina</button>
+                        <button class="btn btn-sm btn-outline-danger"><%= tr("Elimina") %></button>
                       </form>
                     <% } %>
                   </div>
@@ -168,7 +169,7 @@
         }, 1600);
         return;
       } catch (err) {
-        alert((err && err.message) ? err.message : "Errore durante la copia del link.");
+        alert((err && err.message) ? err.message : (document.documentElement.lang === "en" ? "Error while copying the link." : "Errore durante la copia del link."));
       }
       btn.textContent = oldText;
       btn.disabled = false;

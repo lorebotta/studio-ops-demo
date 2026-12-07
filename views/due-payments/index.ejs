@@ -1,3 +1,4 @@
+<% const tr = typeof t === "function" ? t : (message) => message; %>
 <%- include('../partials/head') %>
 <%- include('../partials/nav') %>
 
@@ -18,80 +19,80 @@
       <div>
         <h1 class="page-title h3 mb-1">
           <i class="fa-solid fa-wallet cmc-i" aria-hidden="true"></i>
-          <span>Da incassare</span>
+          <span><%= tr("Da incassare") %></span>
         </h1>
         <div class="small-muted">
-          Mese selezionato: <strong><%= monthSafe %></strong> · Oggi: <strong><%= today %></strong>
+          <%= tr("Mese selezionato:") %> <strong><%= monthSafe %></strong> <%= tr("· Oggi:") %> <strong><%= today %></strong>
         </div>
       </div>
 
       <div class="d-flex gap-2 flex-wrap">
-        <a class="btn btn-outline-secondary" href="/due-payments?month=<%= encodeURIComponent(monthSafe) %>">Reset filtri</a>
-        <a class="btn btn-accent" href="/clients">Apri clienti</a>
+        <a class="btn btn-outline-secondary" href="/due-payments?month=<%= encodeURIComponent(monthSafe) %>"><%= tr("Reset filtri") %></a>
+        <a class="btn btn-accent" href="/clients"><%= tr("Apri clienti") %></a>
       </div>
     </div>
 
-    <div class="cmc-followups-summary cmc-due-summary" role="status" aria-label="Riepilogo incassi">
+    <div class="cmc-followups-summary cmc-due-summary" role="status" aria-label="<%= tr("Riepilogo incassi") %>">
       <div class="cmc-followups-stat cmc-followups-stat--expired cmc-due-stat">
-        <span>Da incassare (visibili)</span>
+        <span><%= tr("Da incassare (visibili)") %></span>
         <span class="cmc-followups-stat__count"><%= Number(countersSafe.dueVisible || 0) %></span>
       </div>
       <div class="cmc-followups-stat cmc-followups-stat--expiring cmc-due-stat">
-        <span>Da incassare (totale)</span>
+        <span><%= tr("Da incassare (totale)") %></span>
         <span class="cmc-followups-stat__count"><%= Number(countersSafe.dueTotal || 0) %></span>
       </div>
       <div class="cmc-followups-stat cmc-followups-stat--trial cmc-due-stat">
-        <span>Pagato ma manca ricevuta</span>
+        <span><%= tr("Pagato ma manca ricevuta") %></span>
         <span class="cmc-followups-stat__count"><%= Number(countersSafe.paidMissingReceiptVisible || 0) %></span>
       </div>
     </div>
 
     <div class="small-muted mt-2 mb-3 cmc-due-hidden-note">
-      Nascosti dai filtri: <strong><%= Number(countersSafe.hiddenBySnooze || 0) %></strong> rimandati,
-      <strong><%= Number(countersSafe.hiddenByRecentContact || 0) %></strong> contattati di recente.
+      <%= tr("Nascosti dai filtri:") %> <strong><%= Number(countersSafe.hiddenBySnooze || 0) %></strong> <%= tr("rimandati,") %>
+      <strong><%= Number(countersSafe.hiddenByRecentContact || 0) %></strong> <%= tr("contattati di recente.") %>
     </div>
 
     <details class="cmc-details cmc-due-filters mb-3" open>
-      <summary class="cmc-details__summary">Filtri</summary>
+      <summary class="cmc-details__summary"><%= tr("Filtri") %></summary>
       <div class="cmc-details__body">
         <form class="row g-2 align-items-end" method="get" action="/due-payments">
           <div class="col-md-2">
-            <label class="form-label">Mese</label>
+            <label class="form-label"><%= tr("Mese") %></label>
             <input class="form-control" type="month" name="month" value="<%= monthSafe %>" required>
           </div>
 
           <div class="col-md-3">
-            <label class="form-label">Cerca (nome/telefono/email)</label>
-            <input class="form-control" name="q" value="<%= q %>" placeholder="Es. Maria / 333123..." data-focus-due-payments>
+            <label class="form-label"><%= tr("Cerca (nome/telefono/email)") %></label>
+            <input class="form-control" name="q" value="<%= q %>" placeholder="<%= tr("Es. Maria / 333123...") %>" data-focus-due-payments>
           </div>
 
           <div class="col-md-2">
-            <label class="form-label">Servizio</label>
+            <label class="form-label"><%= tr("Servizio") %></label>
             <select class="form-select" name="service">
-              <option value="all" <%= serviceFilter==='all'?'selected':'' %>>Tutti</option>
+              <option value="all" <%= serviceFilter==='all'?'selected':'' %>><%= tr("Tutti") %></option>
               <option value="counseling" <%= serviceFilter==='counseling'?'selected':'' %>>Counseling</option>
               <option value="matwork" <%= serviceFilter==='matwork'?'selected':'' %>>Pilates Matwork</option>
               <option value="reformer" <%= serviceFilter==='reformer'?'selected':'' %>>Pilates Reformer</option>
-              <option value="prepost" <%= serviceFilter==='prepost'?'selected':'' %>>Pre/Post Parto</option>
+              <option value="prepost" <%= serviceFilter==='prepost'?'selected':'' %>><%= tr("Pre/Post Parto") %></option>
             </select>
           </div>
 
           <div class="col-md-2">
-            <label class="form-label">Insegnante</label>
+            <label class="form-label"><%= tr("Insegnante") %></label>
             <select class="form-select" name="instructor">
-              <option value="all" <%= instructorFilter==='all'?'selected':'' %>>Tutti</option>
+              <option value="all" <%= instructorFilter==='all'?'selected':'' %>><%= tr("Tutti") %></option>
               <%- include('../partials/instructor-options', { selected: instructorFilter }) %>
             </select>
           </div>
 
           <div class="col-md-2">
-            <label class="form-label">Ordina</label>
+            <label class="form-label"><%= tr("Ordina") %></label>
             <select class="form-select" name="sort">
-              <option value="priority" <%= sort==='priority'?'selected':'' %>>Priorita operativa</option>
-              <option value="name" <%= sort==='name'?'selected':'' %>>Nome</option>
-              <option value="lastContacted" <%= sort==='lastContacted'?'selected':'' %>>Ultimo contatto</option>
-              <option value="endDate" <%= sort==='endDate'?'selected':'' %>>Fine copertura</option>
-              <option value="latestPayment" <%= sort==='latestPayment'?'selected':'' %>>Ultimo pagamento</option>
+              <option value="priority" <%= sort==='priority'?'selected':'' %>><%= tr("Priorita operativa") %></option>
+              <option value="name" <%= sort==='name'?'selected':'' %>><%= tr("Nome") %></option>
+              <option value="lastContacted" <%= sort==='lastContacted'?'selected':'' %>><%= tr("Ultimo contatto") %></option>
+              <option value="endDate" <%= sort==='endDate'?'selected':'' %>><%= tr("Fine copertura") %></option>
+              <option value="latestPayment" <%= sort==='latestPayment'?'selected':'' %>><%= tr("Ultimo pagamento") %></option>
             </select>
           </div>
 
@@ -106,26 +107,26 @@
           <div class="col-md-3">
             <div class="form-check mt-4">
               <input class="form-check-input" type="checkbox" id="showRecent" name="showRecent" value="1" <%= showRecent ? 'checked' : '' %>>
-              <label class="form-check-label" for="showRecent">Mostra anche contattati di recente</label>
+              <label class="form-check-label" for="showRecent"><%= tr("Mostra anche contattati di recente") %></label>
             </div>
           </div>
 
           <div class="col-md-3">
             <div class="form-check mt-4">
               <input class="form-check-input" type="checkbox" id="showSnoozed" name="showSnoozed" value="1" <%= showSnoozed ? 'checked' : '' %>>
-              <label class="form-check-label" for="showSnoozed">Mostra anche rimandati</label>
+              <label class="form-check-label" for="showSnoozed"><%= tr("Mostra anche rimandati") %></label>
             </div>
           </div>
 
           <div class="col-md-3">
             <div class="form-check mt-4">
               <input class="form-check-input" type="checkbox" id="onlyWithPhone" name="onlyWithPhone" value="1" <%= onlyWithPhone ? 'checked' : '' %>>
-              <label class="form-check-label" for="onlyWithPhone">Solo con telefono</label>
+              <label class="form-check-label" for="onlyWithPhone"><%= tr("Solo con telefono") %></label>
             </div>
           </div>
 
           <div class="col-md-2">
-            <button class="btn btn-primary w-100">Applica</button>
+            <button class="btn btn-primary w-100"><%= tr("Applica") %></button>
           </div>
         </form>
       </div>
@@ -134,7 +135,7 @@
     <% if (typeof promotionInstallments !== 'undefined' && promotionInstallments.length) { %>
       <section class="card card--static mb-3">
         <div class="card-body">
-          <h2 class="h5 mb-2">Rate promozionali da incassare</h2>
+          <h2 class="h5 mb-2"><%= tr("Rate promozionali da incassare") %></h2>
           <div class="list-group list-group-flush">
             <% promotionInstallments.forEach(line => { %>
               <a class="list-group-item list-group-item-action px-0" href="/promozioni/rate/<%= line.id %>/pagamento">
@@ -152,29 +153,29 @@
         <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
           <h2 class="h5 mb-0">
             <i class="fa-solid fa-euro-sign cmc-i" aria-hidden="true"></i>
-            <span>Da incassare (<%= Number(countersSafe.dueVisible || 0) %>/<%= Number(countersSafe.dueTotal || 0) %>)</span>
+            <span><%= tr("Da incassare (") %><%= Number(countersSafe.dueVisible || 0) %>/<%= Number(countersSafe.dueTotal || 0) %>)</span>
           </h2>
-          <div class="small-muted">Clienti attesi nel mese o bonifici caricati senza pagamento registrato.</div>
+          <div class="small-muted"><%= tr("Clienti attesi nel mese o bonifici caricati senza pagamento registrato.") %></div>
         </div>
 
         <% if (!dueRowsSafe.length) { %>
-          <div class="small-muted">Nessun insoluto visibile con i filtri correnti.</div>
+          <div class="small-muted"><%= tr("Nessun insoluto visibile con i filtri correnti.") %></div>
         <% } else { %>
           <div class="table-responsive mt-3 cmc-due-table-wrap">
             <table class="table table-sm mb-0">
               <thead>
                 <tr>
-                  <th>Cliente</th>
-                  <th class="d-none d-md-table-cell">Telefono</th>
+                  <th><%= tr("Cliente") %></th>
+                  <th class="d-none d-md-table-cell"><%= tr("Telefono") %></th>
                   <th class="d-none d-lg-table-cell">Email</th>
-                  <th class="d-none d-lg-table-cell">Servizio</th>
-                  <th class="d-none d-lg-table-cell">Insegnante</th>
-                  <th>Stato</th>
-                  <th>Fine</th>
-                  <th class="d-none d-md-table-cell">Ultimo contatto</th>
-                  <th class="d-none d-lg-table-cell">Rimandato</th>
-                  <th class="d-none d-lg-table-cell">Ultimo pagamento</th>
-                  <th class="text-end">Azioni</th>
+                  <th class="d-none d-lg-table-cell"><%= tr("Servizio") %></th>
+                  <th class="d-none d-lg-table-cell"><%= tr("Insegnante") %></th>
+                  <th><%= tr("Stato") %></th>
+                  <th><%= tr("Fine") %></th>
+                  <th class="d-none d-md-table-cell"><%= tr("Ultimo contatto") %></th>
+                  <th class="d-none d-lg-table-cell"><%= tr("Rimandato") %></th>
+                  <th class="d-none d-lg-table-cell"><%= tr("Ultimo pagamento") %></th>
+                  <th class="text-end"><%= tr("Azioni") %></th>
                 </tr>
               </thead>
               <tbody>
@@ -188,31 +189,31 @@
                     <td class="d-none d-lg-table-cell"><%= row.client.email || '—' %></td>
                     <td class="d-none d-lg-table-cell"><%= row.serviceText %></td>
                     <td class="d-none d-lg-table-cell"><%= row.instructorText %></td>
-                    <td><span class="badge bg-light text-dark"><%= row.client.statusLabel %></span></td>
+                    <td><span class="badge bg-light text-dark"><%= tr(row.client.statusLabel) %></span></td>
                     <td><strong><%= row.client.endDate || '—' %></strong></td>
                     <td class="d-none d-md-table-cell"><%= row.lastContactedLabel || '—' %></td>
                     <td class="d-none d-lg-table-cell"><%= row.snoozeLabel || '—' %></td>
                     <td class="d-none d-lg-table-cell">
                       <%= row.latestPaymentLabel || '—' %>
                       <% if (row.receipt) { %>
-                        <div class="small-muted">Bonifico: <strong><%= row.receiptReviewLabel || 'Da verificare' %></strong></div>
+                        <div class="small-muted"><%= tr("Bonifico:") %> <strong><%= tr(row.receiptReviewLabel || 'Da verificare' ) %></strong></div>
                       <% } %>
                     </td>
                     <td class="text-end">
                       <div class="cmc-followup-actions cmc-due-actions">
-                        <% if (row.tel) { %><a class="btn btn-sm btn-outline-primary" href="<%= row.tel %>"><i class="fa-solid fa-phone cmc-i" aria-hidden="true"></i><span>Chiama</span></a><% } %>
+                        <% if (row.tel) { %><a class="btn btn-sm btn-outline-primary" href="<%= row.tel %>"><i class="fa-solid fa-phone cmc-i" aria-hidden="true"></i><span><%= tr("Chiama") %></span></a><% } %>
                         <% if (row.wa) { %><a class="btn btn-sm btn-outline-whatsapp" href="<%= row.wa %>" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp cmc-i" aria-hidden="true"></i><span>WhatsApp</span></a><% } %>
 
                         <form method="post" action="/due-payments/<%= row.client.id %>/contacted" class="d-inline cmc-due-action-form" data-once-submit="1">
                           <input type="hidden" name="month" value="<%= monthSafe %>">
                           <input type="hidden" name="returnTo" value="<%= returnToSafe %>">
                           <input type="hidden" name="nextDays" value="0">
-                          <button class="btn btn-sm btn-outline-secondary"><i class="fa-solid fa-check cmc-i" aria-hidden="true"></i><span>Fatto</span></button>
+                          <button class="btn btn-sm btn-outline-secondary"><i class="fa-solid fa-check cmc-i" aria-hidden="true"></i><span><%= tr("Fatto") %></span></button>
                         </form>
 
-                        <a class="btn btn-sm btn-outline-success" href="/payments/new?clientId=<%= row.client.id %>&amp;month=<%= encodeURIComponent(monthSafe) %>"><i class="fa-solid fa-plus cmc-i" aria-hidden="true"></i><span>Registra pagamento</span></a>
+                        <a class="btn btn-sm btn-outline-success" href="/payments/new?clientId=<%= row.client.id %>&amp;month=<%= encodeURIComponent(monthSafe) %>"><i class="fa-solid fa-plus cmc-i" aria-hidden="true"></i><span><%= tr("Registra pagamento") %></span></a>
                         <% if (row.receipt) { %>
-                          <a class="btn btn-sm btn-outline-primary" href="<%= row.bonificiUrl %>"><i class="fa-solid fa-up-right-from-square cmc-i" aria-hidden="true"></i><span>Apri Bonifici</span></a>
+                          <a class="btn btn-sm btn-outline-primary" href="<%= row.bonificiUrl %>"><i class="fa-solid fa-up-right-from-square cmc-i" aria-hidden="true"></i><span><%= tr("Apri Bonifici") %></span></a>
                         <% } %>
 
                         <button type="button" class="btn btn-sm btn-outline-danger"
@@ -220,7 +221,7 @@
                                 data-suspend-action="/due-payments/<%= row.client.id %>/suspend"
                                 data-client-name="<%= row.client.fullName %>"
                                 aria-haspopup="dialog" aria-controls="suspend-dialog">
-                          <i class="fa-solid fa-pause cmc-i" aria-hidden="true"></i><span>Segna sospeso</span>
+                          <i class="fa-solid fa-pause cmc-i" aria-hidden="true"></i><span><%= tr("Segna sospeso") %></span>
                         </button>
                       </div>
                     </td>
@@ -238,26 +239,26 @@
         <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
           <h2 class="h5 mb-0">
             <i class="fa-solid fa-file-circle-xmark cmc-i" aria-hidden="true"></i>
-            <span>Pagato ma manca ricevuta (<%= Number(countersSafe.paidMissingReceiptVisible || 0) %>/<%= Number(countersSafe.paidMissingReceiptTotal || 0) %>)</span>
+            <span><%= tr("Pagato ma manca ricevuta (") %><%= Number(countersSafe.paidMissingReceiptVisible || 0) %>/<%= Number(countersSafe.paidMissingReceiptTotal || 0) %>)</span>
           </h2>
-          <div class="small-muted">Pagamenti bonifico presenti nel mese, ma senza ricevuta del mese.</div>
+          <div class="small-muted"><%= tr("Pagamenti bonifico presenti nel mese, ma senza ricevuta del mese.") %></div>
         </div>
 
         <% if (!paidMissingRowsSafe.length) { %>
-          <div class="small-muted">Nessun caso aperto di ricevuta mancante con i filtri correnti.</div>
+          <div class="small-muted"><%= tr("Nessun caso aperto di ricevuta mancante con i filtri correnti.") %></div>
         <% } else { %>
           <div class="table-responsive mt-3 cmc-due-table-wrap">
             <table class="table table-sm mb-0">
               <thead>
                 <tr>
-                  <th>Cliente</th>
-                  <th class="d-none d-md-table-cell">Telefono</th>
-                  <th class="d-none d-lg-table-cell">Servizio</th>
-                  <th class="d-none d-lg-table-cell">Insegnante</th>
-                  <th>Stato</th>
-                  <th class="d-none d-lg-table-cell">Ultimo bonifico</th>
-                  <th class="d-none d-lg-table-cell">Ultimo contatto</th>
-                  <th class="text-end">Azioni</th>
+                  <th><%= tr("Cliente") %></th>
+                  <th class="d-none d-md-table-cell"><%= tr("Telefono") %></th>
+                  <th class="d-none d-lg-table-cell"><%= tr("Servizio") %></th>
+                  <th class="d-none d-lg-table-cell"><%= tr("Insegnante") %></th>
+                  <th><%= tr("Stato") %></th>
+                  <th class="d-none d-lg-table-cell"><%= tr("Ultimo bonifico") %></th>
+                  <th class="d-none d-lg-table-cell"><%= tr("Ultimo contatto") %></th>
+                  <th class="text-end"><%= tr("Azioni") %></th>
                 </tr>
               </thead>
               <tbody>
@@ -270,7 +271,7 @@
                     <td class="d-none d-md-table-cell"><%= row.client.phone || '—' %></td>
                     <td class="d-none d-lg-table-cell"><%= row.serviceText %></td>
                     <td class="d-none d-lg-table-cell"><%= row.instructorText %></td>
-                    <td><span class="badge bg-warning-subtle text-dark">Ricevuta mancante</span></td>
+                    <td><span class="badge bg-warning-subtle text-dark"><%= tr("Ricevuta mancante") %></span></td>
                     <td class="d-none d-lg-table-cell">
                       <% if (row.latestTransferPaymentThisMonth) { %>
                         <strong><%= row.latestTransferPaymentThisMonth.date %></strong>
@@ -281,25 +282,25 @@
                     <td class="d-none d-lg-table-cell"><%= row.lastContactedLabel || '—' %></td>
                     <td class="text-end">
                       <div class="cmc-followup-actions cmc-due-actions">
-                        <% if (row.tel) { %><a class="btn btn-sm btn-outline-primary" href="<%= row.tel %>"><i class="fa-solid fa-phone cmc-i" aria-hidden="true"></i><span>Chiama</span></a><% } %>
+                        <% if (row.tel) { %><a class="btn btn-sm btn-outline-primary" href="<%= row.tel %>"><i class="fa-solid fa-phone cmc-i" aria-hidden="true"></i><span><%= tr("Chiama") %></span></a><% } %>
                         <% if (row.wa) { %><a class="btn btn-sm btn-outline-whatsapp" href="<%= row.wa %>" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp cmc-i" aria-hidden="true"></i><span>WhatsApp</span></a><% } %>
 
                         <form method="post" action="/due-payments/<%= row.client.id %>/contacted" class="d-inline cmc-due-action-form" data-once-submit="1">
                           <input type="hidden" name="month" value="<%= monthSafe %>">
                           <input type="hidden" name="returnTo" value="<%= returnToSafe %>">
                           <input type="hidden" name="nextDays" value="0">
-                          <button class="btn btn-sm btn-outline-secondary"><i class="fa-solid fa-check cmc-i" aria-hidden="true"></i><span>Fatto</span></button>
+                          <button class="btn btn-sm btn-outline-secondary"><i class="fa-solid fa-check cmc-i" aria-hidden="true"></i><span><%= tr("Fatto") %></span></button>
                         </form>
 
-                        <a class="btn btn-sm btn-outline-success" href="/payments/new?clientId=<%= row.client.id %>&amp;month=<%= encodeURIComponent(monthSafe) %>"><i class="fa-solid fa-plus cmc-i" aria-hidden="true"></i><span>Registra pagamento</span></a>
-                        <a class="btn btn-sm btn-outline-primary" href="<%= row.bonificiUrl %>"><i class="fa-solid fa-up-right-from-square cmc-i" aria-hidden="true"></i><span>Apri Bonifici</span></a>
+                        <a class="btn btn-sm btn-outline-success" href="/payments/new?clientId=<%= row.client.id %>&amp;month=<%= encodeURIComponent(monthSafe) %>"><i class="fa-solid fa-plus cmc-i" aria-hidden="true"></i><span><%= tr("Registra pagamento") %></span></a>
+                        <a class="btn btn-sm btn-outline-primary" href="<%= row.bonificiUrl %>"><i class="fa-solid fa-up-right-from-square cmc-i" aria-hidden="true"></i><span><%= tr("Apri Bonifici") %></span></a>
 
                         <button type="button" class="btn btn-sm btn-outline-danger"
                                 data-suspend-open="1"
                                 data-suspend-action="/due-payments/<%= row.client.id %>/suspend"
                                 data-client-name="<%= row.client.fullName %>"
                                 aria-haspopup="dialog" aria-controls="suspend-dialog">
-                          <i class="fa-solid fa-pause cmc-i" aria-hidden="true"></i><span>Segna sospeso</span>
+                          <i class="fa-solid fa-pause cmc-i" aria-hidden="true"></i><span><%= tr("Segna sospeso") %></span>
                         </button>
                       </div>
                     </td>
@@ -317,17 +318,17 @@
 <dialog id="suspend-dialog" class="cmc-suspend-dialog" aria-labelledby="suspend-title" aria-describedby="suspend-description">
   <form method="post" data-once-submit="1" id="suspend-dialog-form">
     <div class="d-flex justify-content-between align-items-center gap-3 mb-2">
-      <h2 id="suspend-title" class="h5 mb-0">Segna sospeso</h2>
-      <button type="button" class="btn-close" data-suspend-close aria-label="Chiudi"></button>
+      <h2 id="suspend-title" class="h5 mb-0"><%= tr("Segna sospeso") %></h2>
+      <button type="button" class="btn-close" data-suspend-close aria-label="<%= tr("Chiudi") %>"></button>
     </div>
-    <p id="suspend-description" class="small-muted mb-3">Inserisci il motivo della sospensione per <strong id="suspend-client-name"></strong>.</p>
+    <p id="suspend-description" class="small-muted mb-3"><%= tr("Inserisci il motivo della sospensione per") %> <strong id="suspend-client-name"></strong>.</p>
     <input type="hidden" name="month" value="<%= monthSafe %>">
     <input type="hidden" name="returnTo" value="<%= returnToSafe %>">
-    <label for="suspend-reason" class="form-label">Motivo della sospensione</label>
-    <textarea id="suspend-reason" name="reason" class="form-control" rows="3" maxlength="500" required autofocus placeholder="Scrivi il motivo..."></textarea>
+    <label for="suspend-reason" class="form-label"><%= tr("Motivo della sospensione") %></label>
+    <textarea id="suspend-reason" name="reason" class="form-control" rows="3" maxlength="500" required autofocus placeholder="<%= tr("Scrivi il motivo...") %>"></textarea>
     <div class="d-flex justify-content-end gap-2 mt-3">
-      <button type="button" class="btn btn-outline-secondary" data-suspend-close>Annulla</button>
-      <button type="submit" class="btn btn-danger" data-saving-text="Invio in corso...">Invia</button>
+      <button type="button" class="btn btn-outline-secondary" data-suspend-close><%= tr("Annulla") %></button>
+      <button type="submit" class="btn btn-danger" data-saving-text="<%= tr("Invio in corso...") %>"><%= tr("Invia") %></button>
     </div>
   </form>
 </dialog>
@@ -345,7 +346,7 @@
         form.reset();
         reason.setCustomValidity("");
         form.action = button.getAttribute("data-suspend-action");
-        document.getElementById("suspend-client-name").textContent = button.getAttribute("data-client-name") || "questo cliente";
+        document.getElementById("suspend-client-name").textContent = button.getAttribute("data-client-name") || (document.documentElement.lang === "en" ? "This client" : "questo cliente");
         dialog.showModal();
         reason.focus();
       });
@@ -364,7 +365,7 @@
       reason.value = reason.value.trim();
       if (!reason.value) {
         event.preventDefault();
-        reason.setCustomValidity("Inserisci il motivo della sospensione.");
+        reason.setCustomValidity((document.documentElement.lang === "en" ? "Enter the reason for the suspension." : "Inserisci il motivo della sospensione."));
         reason.reportValidity();
       }
     });

@@ -1,6 +1,7 @@
 <!doctype html>
+<% const tr = typeof t === "function" ? t : (message) => message; %>
 <% const assetSafe = (typeof asset === 'function') ? asset : (p) => p; %>
-<html lang="it">
+<html lang="<%= typeof language === 'string' ? language : 'it' %>">
   <head>
     <meta charset="utf-8">
 
@@ -13,13 +14,13 @@
     <meta name="robots" content="noindex, nofollow">
 
     <!-- Mobile app feel -->
-    <meta name="application-name" content="Studio Demo">
-    <meta name="apple-mobile-web-app-title" content="Studio Demo">
+    <meta name="application-name" content="Studio Ops Demo">
+    <meta name="apple-mobile-web-app-title" content="Studio Ops Demo">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="mobile-web-app-capable" content="yes">
 
-    <title><%= (typeof title !== 'undefined' && title) ? title : 'Studio Demo' %> - Studio Demo</title>
+    <title><%= typeof title !== 'undefined' && title ? tr(title) + ' · Studio Ops Demo' : 'Studio Ops Demo' %></title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

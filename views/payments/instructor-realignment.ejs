@@ -1,43 +1,44 @@
+<% const tr = typeof t === "function" ? t : (message) => message; %>
 <%- include('../partials/head') %>
 <%- include('../partials/nav') %>
 
 <%
-  const euro = (cents) => (Number(cents || 0) / 100).toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const euro = (cents) => (Number(cents || 0) / 100).toLocaleString((typeof formatLocale === 'string' ? formatLocale : 'it-IT'), { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const dateIt = (iso) => /^\d{4}-\d{2}-\d{2}$/.test(String(iso || '')) ? String(iso).split('-').reverse().join('/') : (iso || '-');
   const who = (values) => `${serviceLabel(values.service)} · ${instructorLabel(values.instructor)}`;
 %>
 
 <main id="content">
   <div class="container container-max py-4">
-    <h1 class="page-title h3">Riallinea insegnanti</h1>
-    <p>Corregge insieme insegnante e servizio di pagamenti e clienti, partendo da un piano preparato sul calendario delle lezioni. Prima controlla il piano, poi applicalo: cambia solo insegnante e servizio, senza toccare importi, date, rinnovi o quietanze. Ogni pagamento modificato resta tracciato nello storico delle modifiche.</p>
+    <h1 class="page-title h3"><%= tr("Riallinea insegnanti") %></h1>
+    <p><%= tr("Corregge insieme insegnante e servizio di pagamenti e clienti, partendo da un piano preparato sul calendario delle lezioni. Prima controlla il piano, poi applicalo: cambia solo insegnante e servizio, senza toccare importi, date, rinnovi o quietanze. Ogni pagamento modificato resta tracciato nello storico delle modifiche.") %></p>
     <div class="d-flex flex-wrap gap-2 mb-3">
-      <a href="/payments" class="btn btn-outline-primary">Torna ai pagamenti</a>
-      <a href="<%= route %>/stato.json" class="btn btn-outline-primary">Esporta insegnanti attuali</a>
+      <a href="/payments" class="btn btn-outline-primary"><%= tr("Torna ai pagamenti") %></a>
+      <a href="<%= route %>/stato.json" class="btn btn-outline-primary"><%= tr("Esporta insegnanti attuali") %></a>
     </div>
 
-    <% if (error) { %><p class="alert alert-danger" role="alert"><%= error %></p><% } %>
+    <% if (error) { %><p class="alert alert-danger" role="alert"><%= tr(error) %></p><% } %>
 
     <% if (review) { const c = review.counts; %>
       <section class="card p-3 mb-3" aria-labelledby="realign-result">
         <h2 id="realign-result" class="h5"><%= applied ? 'Piano applicato' : 'Controllo del piano' %></h2>
         <% if (review.title) { %><p class="mb-2"><%= review.title %></p><% } %>
         <ul class="mb-2">
-          <li>Pagamenti da correggere: <strong><%= c.paymentsUpdated %></strong> (insegnante <%= c.paymentsInstructor %>, servizio <%= c.paymentsService %>)</li>
-          <li>Clienti da correggere: <strong><%= c.clientsUpdated %></strong></li>
-          <% if (c.unchanged) { %><li>Già corretti: <%= c.unchanged %></li><% } %>
-          <li><%= review.conflicts.length %> punti da ricontrollare</li>
+          <li><%= tr("Pagamenti da correggere:") %> <strong><%= c.paymentsUpdated %></strong> <%= tr("(insegnante") %> <%= c.paymentsInstructor %><%= tr(", servizio") %> <%= c.paymentsService %>)</li>
+          <li><%= tr("Clienti da correggere:") %> <strong><%= c.clientsUpdated %></strong></li>
+          <% if (c.unchanged) { %><li><%= tr("Già corretti:") %> <%= c.unchanged %></li><% } %>
+          <li><%= review.conflicts.length %> <%= tr("punti da ricontrollare") %></li>
         </ul>
         <% if (review.moves.length) { %>
-          <p class="mb-1">Incassi spostati tra insegnanti:</p>
+          <p class="mb-1"><%= tr("Incassi spostati tra insegnanti:") %></p>
           <ul class="mb-2">
             <% for (const move of review.moves) { %>
-              <li><%= instructorLabel(move.from) %> → <%= instructorLabel(move.to) %>: <%= move.count %> pagamenti, € <%= euro(move.amountCents) %></li>
+              <li><%= tr(instructorLabel(move.from)) %> → <%= tr(instructorLabel(move.to)) %>: <%= move.count %> <%= tr("pagamenti, €") %> <%= euro(move.amountCents) %></li>
             <% } %>
           </ul>
         <% } %>
         <% if (review.conflicts.length) { %>
-          <p class="mb-2">Il piano non è stato applicato. Questi record sono cambiati rispetto al piano: esporta di nuovo gli insegnanti attuali e prepara un piano aggiornato.</p>
+          <p class="mb-2"><%= tr("Il piano non è stato applicato. Questi record sono cambiati rispetto al piano: esporta di nuovo gli insegnanti attuali e prepara un piano aggiornato.") %></p>
           <ul class="mb-0">
             <% for (const conflict of review.conflicts.slice(0, 40)) { %>
               <li><%= conflict.reason %></li>
@@ -48,10 +49,10 @@
 
       <% if (review.changes.payments.length) { %>
         <section class="card p-3 mb-3" aria-labelledby="realign-payments">
-          <h2 id="realign-payments" class="h6">Pagamenti</h2>
+          <h2 id="realign-payments" class="h6"><%= tr("Pagamenti") %></h2>
           <div class="table-responsive">
             <table class="table table-sm align-middle mb-0">
-              <thead><tr><th>Data</th><th>Cliente</th><th class="text-end">Importo</th><th>Prima</th><th>Dopo</th><th>Motivo</th></tr></thead>
+              <thead><tr><th><%= tr("Data") %></th><th><%= tr("Cliente") %></th><th class="text-end"><%= tr("Importo") %></th><th><%= tr("Prima") %></th><th><%= tr("Dopo") %></th><th><%= tr("Motivo") %></th></tr></thead>
               <tbody>
                 <% for (const change of review.changes.payments) { %>
                   <tr>
@@ -71,10 +72,10 @@
 
       <% if (review.changes.clients.length) { %>
         <section class="card p-3 mb-3" aria-labelledby="realign-clients">
-          <h2 id="realign-clients" class="h6">Clienti</h2>
+          <h2 id="realign-clients" class="h6"><%= tr("Clienti") %></h2>
           <div class="table-responsive">
             <table class="table table-sm align-middle mb-0">
-              <thead><tr><th>Cliente</th><th>Prima</th><th>Dopo</th><th>Motivo</th></tr></thead>
+              <thead><tr><th><%= tr("Cliente") %></th><th><%= tr("Prima") %></th><th><%= tr("Dopo") %></th><th><%= tr("Motivo") %></th></tr></thead>
               <tbody>
                 <% for (const change of review.changes.clients) { %>
                   <tr>
@@ -98,9 +99,9 @@
       <label for="realign-plan" class="form-label"><%= canApply ? 'Riseleziona il piano verificato' : 'File del piano (.json)' %></label>
       <input type="file" id="realign-plan" name="plan" accept=".json,application/json" class="form-control mb-3" required>
       <div class="d-flex flex-wrap gap-2">
-        <button class="btn <%= canApply ? 'btn-outline-primary' : 'btn-primary' %>" name="action" value="preview">Controlla piano</button>
+        <button class="btn <%= canApply ? 'btn-outline-primary' : 'btn-primary' %>" name="action" value="preview"><%= tr("Controlla piano") %></button>
         <% if (canApply) { %>
-          <button class="btn btn-primary" name="action" value="apply">Applica piano</button>
+          <button class="btn btn-primary" name="action" value="apply"><%= tr("Applica piano") %></button>
         <% } %>
       </div>
     </form>

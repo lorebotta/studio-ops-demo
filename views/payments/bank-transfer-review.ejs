@@ -1,3 +1,4 @@
+<% const tr = typeof t === "function" ? t : (message) => message; %>
 <%- include('../partials/head') %>
 <%- include('../partials/nav') %>
 
@@ -43,19 +44,19 @@
       <div class="cmc-empty mt-3">
         <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
         <div>
-          <div style="font-weight:900; color: var(--cmc-ink);">Ricevuta non trovata</div>
-          <a class="btn btn-sm btn-outline-primary mt-2" href="<%= returnToSafe %>">Torna alla lista</a>
+          <div style="font-weight:900; color: var(--cmc-ink);"><%= tr("Ricevuta non trovata") %></div>
+          <a class="btn btn-sm btn-outline-primary mt-2" href="<%= returnToSafe %>"><%= tr("Torna alla lista") %></a>
         </div>
       </div>
     <% } else { %>
       <div class="d-flex justify-content-between align-items-end flex-wrap gap-2 mb-3">
         <div>
-          <h1 class="page-title h3 mb-1">Revisione Bonifico</h1>
+          <h1 class="page-title h3 mb-1"><%= tr("Revisione Bonifico") %></h1>
           <div class="small-muted"><%= reviewSafe.client.fullName %> · <%= reviewSafe.filename %></div>
         </div>
         <div class="d-flex gap-2">
-          <a class="btn btn-outline-secondary" href="<%= returnToSafe %>">Torna alla lista</a>
-          <a class="btn btn-outline-primary" href="/receipts/<%= reviewSafe.id %>/file" target="_blank">Apri file</a>
+          <a class="btn btn-outline-secondary" href="<%= returnToSafe %>"><%= tr("Torna alla lista") %></a>
+          <a class="btn btn-outline-primary" href="/receipts/<%= reviewSafe.id %>/file" target="_blank"><%= tr("Apri file") %></a>
         </div>
       </div>
 
@@ -63,39 +64,39 @@
         <div class="col-lg-7">
           <div class="card card--static mb-3">
             <div class="card-body">
-              <h2 class="h5 mb-3">Dati estratti</h2>
+              <h2 class="h5 mb-3"><%= tr("Dati estratti") %></h2>
 
               <div class="row g-2 mb-2">
                 <div class="col-md-6">
-                  <div class="small-muted">Stato</div>
-                  <div><strong><%= statusLabel(reviewSafe.reviewStatus) %></strong></div>
+                  <div class="small-muted"><%= tr("Stato") %></div>
+                  <div><strong><%= tr(statusLabel(reviewSafe.reviewStatus)) %></strong></div>
                 </div>
                 <div class="col-md-6">
-                  <div class="small-muted">Mese competenza</div>
+                  <div class="small-muted"><%= tr("Mese competenza") %></div>
                   <div><strong><%= reviewSafe.competenceMonth || '-' %></strong></div>
                 </div>
                 <div class="col-md-6">
-                  <div class="small-muted">Importo estratto</div>
+                  <div class="small-muted"><%= tr("Importo estratto") %></div>
                   <div><strong><%= reviewSafe.amountCentsExtracted != null ? ('€ ' + euroFromCents(reviewSafe.amountCentsExtracted)) : '-' %></strong></div>
                 </div>
                 <div class="col-md-6">
-                  <div class="small-muted">Data estratta</div>
+                  <div class="small-muted"><%= tr("Data estratta") %></div>
                   <div><strong><%= reviewSafe.transferDate || '-' %></strong></div>
                 </div>
                 <div class="col-md-6">
-                  <div class="small-muted">Confidenza importo</div>
+                  <div class="small-muted"><%= tr("Confidenza importo") %></div>
                   <div><strong><%= reviewSafe.amountConfidence != null ? Math.round(Number(reviewSafe.amountConfidence) * 100) + '%' : '-' %></strong></div>
                 </div>
                 <div class="col-md-6">
-                  <div class="small-muted">Confidenza data</div>
+                  <div class="small-muted"><%= tr("Confidenza data") %></div>
                   <div><strong><%= reviewSafe.transferDateConfidence != null ? Math.round(Number(reviewSafe.transferDateConfidence) * 100) + '%' : '-' %></strong></div>
                 </div>
                 <div class="col-md-6">
-                  <div class="small-muted">Confidenza globale</div>
+                  <div class="small-muted"><%= tr("Confidenza globale") %></div>
                   <div><strong><%= reviewSafe.extractionConfidence != null ? Math.round(Number(reviewSafe.extractionConfidence) * 100) + '%' : '-' %></strong></div>
                 </div>
                 <div class="col-md-6">
-                  <div class="small-muted">Metodo estrazione</div>
+                  <div class="small-muted"><%= tr("Metodo estrazione") %></div>
                   <div><strong><%= reviewSafe.extractionMethod || '-' %></strong></div>
                 </div>
               </div>
@@ -106,9 +107,9 @@
 
               <% if ((reviewSafe.replacementCount || 0) > 0 || reviewSafe.replacedAt) { %>
                 <div class="alert alert-info mb-2">
-                  Ricevuta sostituita dal cliente
+                  <%= tr("Ricevuta sostituita dal cliente") %>
                   <% if ((reviewSafe.replacementCount || 0) > 0) { %>
-                    (<%= Number(reviewSafe.replacementCount || 0) %> sostituzioni)
+                    (<%= Number(reviewSafe.replacementCount || 0) %> <%= tr("sostituzioni)") %>
                   <% } %>.
                 </div>
               <% } %>
@@ -117,7 +118,7 @@
                 <div class="alert alert-danger mb-2"><%= reviewSafe.extractionError %></div>
               <% } %>
 
-              <label class="form-label mt-2">Raw text estratto</label>
+              <label class="form-label mt-2"><%= tr("Raw text estratto") %></label>
               <textarea class="form-control" rows="12" readonly><%= reviewSafe.extractionRawText || '' %></textarea>
             </div>
           </div>
@@ -126,10 +127,10 @@
         <div class="col-lg-5">
           <div class="card card--static mb-3">
             <div class="card-body">
-              <h2 class="h5 mb-3">Correzione manuale</h2>
+              <h2 class="h5 mb-3"><%= tr("Correzione manuale") %></h2>
 
               <% if (errorSafe) { %>
-                <div class="alert alert-danger"><%= errorSafe %></div>
+                <div class="alert alert-danger"><%= tr(errorSafe) %></div>
               <% } %>
 
               <form method="post" action="/bonifici/receipts/<%= reviewSafe.id %>/review">
@@ -137,19 +138,19 @@
                 <input type="hidden" name="month" value="<%= reviewSafe.competenceMonth || '' %>">
 
                 <div class="mb-2">
-                  <label class="form-label">Importo corretto (EUR)</label>
+                  <label class="form-label"><%= tr("Importo corretto (EUR)") %></label>
                   <input
                     class="form-control"
                     type="text"
                     name="amount"
                     value="<%= formSafe.amount %>"
-                    placeholder="es. 50,00"
+                    placeholder="<%= tr("es. 50,00") %>"
                     required
                   >
                 </div>
 
                 <div class="mb-2">
-                  <label class="form-label">Mese competenza</label>
+                  <label class="form-label"><%= tr("Mese competenza") %></label>
                   <input
                     class="form-control"
                     type="month"
@@ -160,7 +161,7 @@
                 </div>
 
                 <div class="mb-2">
-                  <label class="form-label">Data bonifico</label>
+                  <label class="form-label"><%= tr("Data bonifico") %></label>
                   <input
                     class="form-control"
                     type="date"
@@ -170,23 +171,23 @@
                   >
                 </div>
 
-                <button class="btn btn-primary w-100">Salva e rielabora</button>
+                <button class="btn btn-primary w-100"><%= tr("Salva e rielabora") %></button>
               </form>
 
               <hr>
 
               <div class="small-muted">
-                Se i dati sono corretti, la rielaborazione aggiorna automaticamente pagamento, mese competenza e stato revisione.
+                <%= tr("Se i dati sono corretti, la rielaborazione aggiorna automaticamente pagamento, mese competenza e stato revisione.") %>
               </div>
             </div>
           </div>
 
           <div class="card card--static">
             <div class="card-body">
-              <h2 class="h6 mb-2">Pagamenti collegati</h2>
+              <h2 class="h6 mb-2"><%= tr("Pagamenti collegati") %></h2>
 
               <% if (!linkedPaymentsSafe.length) { %>
-                <div class="small-muted mb-2">Nessun pagamento collegato.</div>
+                <div class="small-muted mb-2"><%= tr("Nessun pagamento collegato.") %></div>
               <% } %>
 
               <% linkedPaymentsSafe.forEach(function(payment) { %>
@@ -196,32 +197,32 @@
                       <div class="small-muted">
                         <strong>#<%= payment.id %></strong>
                         <% if (payment.isPrimary) { %>
-                          <span class="badge text-bg-primary ms-1">Principale</span>
+                          <span class="badge text-bg-primary ms-1"><%= tr("Principale") %></span>
                         <% } else { %>
-                          <span class="badge text-bg-light ms-1">Aggiuntivo</span>
+                          <span class="badge text-bg-light ms-1"><%= tr("Aggiuntivo") %></span>
                         <% } %>
                       </div>
-                      <div class="small-muted">Cliente: <strong><%= payment.clientFullName || ('#' + String(payment.clientId || '-')) %></strong></div>
-                      <div class="small-muted">Data pagamento: <strong><%= payment.date || '-' %></strong></div>
+                      <div class="small-muted"><%= tr("Cliente:") %> <strong><%= payment.clientFullName || ('#' + String(payment.clientId || '-')) %></strong></div>
+                      <div class="small-muted"><%= tr("Data pagamento:") %> <strong><%= payment.date || '-' %></strong></div>
                       <% if (payment.competenceMonth && payment.competenceMonth !== String(payment.date || '').slice(0, 7)) { %>
-                        <div class="small-muted">Competenza: <strong><%= payment.competenceMonth %></strong></div>
+                        <div class="small-muted"><%= tr("Competenza:") %> <strong><%= payment.competenceMonth %></strong></div>
                       <% } %>
-                      <div class="small-muted">Importo: <strong>€ <%= euroFromCents(payment.amountCents || 0) %></strong></div>
-                      <div class="small-muted">Metodo: <strong><%= payment.method || '-' %></strong></div>
-                      <div class="small-muted">Voce: <strong><%= payment.priceItemLabel || '-' %></strong></div>
+                      <div class="small-muted"><%= tr("Importo:") %> <strong>€ <%= euroFromCents(payment.amountCents || 0) %></strong></div>
+                      <div class="small-muted"><%= tr("Metodo:") %> <strong><%= payment.method || '-' %></strong></div>
+                      <div class="small-muted"><%= tr("Voce:") %> <strong><%= payment.priceItemLabel || '-' %></strong></div>
                     </div>
                     <div class="d-flex flex-column gap-1">
-                      <a class="btn btn-sm btn-outline-primary" href="/payments/<%= payment.id %>/edit">Modifica</a>
+                      <a class="btn btn-sm btn-outline-primary" href="/payments/<%= payment.id %>/edit"><%= tr("Modifica") %></a>
                       <% if (!payment.isPrimary) { %>
                         <form method="post" action="/bonifici/receipts/<%= reviewSafe.id %>/linked-payments/<%= payment.id %>/primary">
                           <input type="hidden" name="returnTo" value="<%= returnToSafe %>">
                           <input type="hidden" name="month" value="<%= reviewSafe.competenceMonth || '' %>">
-                          <button class="btn btn-sm btn-outline-secondary w-100">Imposta principale</button>
+                          <button class="btn btn-sm btn-outline-secondary w-100"><%= tr("Imposta principale") %></button>
                         </form>
                         <form method="post" action="/bonifici/receipts/<%= reviewSafe.id %>/linked-payments/<%= payment.id %>/unlink">
                           <input type="hidden" name="returnTo" value="<%= returnToSafe %>">
                           <input type="hidden" name="month" value="<%= reviewSafe.competenceMonth || '' %>">
-                          <button class="btn btn-sm btn-outline-danger w-100">Scollega</button>
+                          <button class="btn btn-sm btn-outline-danger w-100"><%= tr("Scollega") %></button>
                         </form>
                       <% } %>
                     </div>
@@ -232,20 +233,20 @@
               <form method="post" action="/bonifici/receipts/<%= reviewSafe.id %>/linked-payments">
                 <input type="hidden" name="returnTo" value="<%= returnToSafe %>">
                 <input type="hidden" name="month" value="<%= reviewSafe.competenceMonth || '' %>">
-                <label class="form-label">Collega pagamento esistente (ID)</label>
+                <label class="form-label"><%= tr("Collega pagamento esistente (ID)") %></label>
                 <div class="input-group">
                   <input
                     class="form-control"
                     type="number"
                     name="paymentId"
                     min="1"
-                    placeholder="es. 123"
+                    placeholder="<%= tr("es. 123") %>"
                     required
                   >
-                  <button class="btn btn-outline-primary">Collega</button>
+                  <button class="btn btn-outline-primary"><%= tr("Collega") %></button>
                 </div>
                 <div class="small-muted mt-2">
-                  Puoi collegare anche pagamenti di altri clienti.
+                  <%= tr("Puoi collegare anche pagamenti di altri clienti.") %>
                 </div>
               </form>
 
@@ -258,10 +259,10 @@
               >
                 <input type="hidden" name="returnTo" value="<%= returnToSafe %>">
                 <input type="hidden" name="month" value="<%= reviewSafe.competenceMonth || '' %>">
-                <label class="form-label">Crea e collega nuovo pagamento</label>
+                <label class="form-label"><%= tr("Crea e collega nuovo pagamento") %></label>
 
                 <div class="mb-2">
-                  <label class="form-label">Cliente pagamento</label>
+                  <label class="form-label"><%= tr("Cliente pagamento") %></label>
                   <% if (paymentClientsSafe.length) { %>
                     <select class="form-select" name="clientId" required>
                       <% paymentClientsSafe.forEach(function(client) { %>
@@ -284,24 +285,24 @@
                     >
                   <% } %>
                   <div class="small-muted mt-1">
-                    Puoi scegliere un cliente diverso dal titolare della ricevuta (es. bonifico condiviso).
+                    <%= tr("Puoi scegliere un cliente diverso dal titolare della ricevuta (es. bonifico condiviso).") %>
                   </div>
                 </div>
 
                 <div class="mb-2">
-                  <label class="form-label">Importo (EUR)</label>
+                  <label class="form-label"><%= tr("Importo (EUR)") %></label>
                   <input
                     class="form-control"
                     type="text"
                     name="amount"
                     value="<%= createPaymentAmountDefault %>"
-                    placeholder="es. 50,00"
+                    placeholder="<%= tr("es. 50,00") %>"
                     required
                   >
                 </div>
 
                 <div class="mb-2">
-                  <label class="form-label">Data pagamento</label>
+                  <label class="form-label"><%= tr("Data pagamento") %></label>
                   <input
                     class="form-control"
                     type="date"
@@ -313,45 +314,45 @@
 
                 <% if (reviewSafe.promotionOptions?.length) { %>
                   <div class="mb-2">
-                    <label class="form-label" for="receiptPromotionInstallment">Rata promozionale</label>
+                    <label class="form-label" for="receiptPromotionInstallment"><%= tr("Rata promozionale") %></label>
                     <select class="form-select" id="receiptPromotionInstallment" name="promotionInstallmentId">
-                      <% if (!reviewSafe.scopedPromotion) { %><option value="">Riconoscimento automatico</option><% } %>
+                      <% if (!reviewSafe.scopedPromotion) { %><option value=""><%= tr("Riconoscimento automatico") %></option><% } %>
                       <% reviewSafe.promotionOptions.forEach(line => { %>
                         <option value="<%= line.id %>"><%= line.terms.name %> · Rata <%= line.position %> · € <%= euroFromCents(line.amountCents) %> · <%= line.dueOn %></option>
                       <% }); %>
                     </select>
-                    <div class="form-text">Se è presente un movimento compatibile, verrà collegato alla rata.</div>
+                    <div class="form-text"><%= tr("Se è presente un movimento compatibile, verrà collegato alla rata.") %></div>
                   </div>
                 <% } %>
                 <% if (!reviewSafe.scopedPromotion) { %>
                   <label class="form-check mb-2">
                     <input class="form-check-input" type="checkbox" name="ordinaryPayment" value="1">
-                    <span class="form-check-label">Registra come pagamento ordinario</span>
+                    <span class="form-check-label"><%= tr("Registra come pagamento ordinario") %></span>
                   </label>
                 <% } %>
                 <div class="mb-2">
-                  <label class="form-label" for="linkedPaymentCompetenceMonth">Mese di competenza</label>
+                  <label class="form-label" for="linkedPaymentCompetenceMonth"><%= tr("Mese di competenza") %></label>
                   <input class="form-control" type="month" id="linkedPaymentCompetenceMonth" name="competenceMonth" value="<%= reviewSafe.competenceMonth || '' %>">
-                  <div class="form-text">Se vuoto, usa il mese della data di pagamento.</div>
+                  <div class="form-text"><%= tr("Se vuoto, usa il mese della data di pagamento.") %></div>
                 </div>
 
                 <div class="mb-2">
-                  <label class="form-label">Nota (opzionale)</label>
+                  <label class="form-label"><%= tr("Nota (opzionale)") %></label>
                   <input
                     class="form-control"
                     type="text"
                     name="notes"
                     maxlength="300"
                     value="<%= createPaymentNoteDefault %>"
-                    placeholder="es. Bonifico marzo"
+                    placeholder="<%= tr("es. Bonifico marzo") %>"
                   >
                 </div>
 
                 <div class="small-muted mb-2">
-                  Ricevuta caricata da: <strong><%= reviewSafe.client.fullName %></strong> · Metodo: <strong>Bonifico</strong>
+                  <%= tr("Ricevuta caricata da:") %> <strong><%= reviewSafe.client.fullName %></strong> <%= tr("· Metodo:") %> <strong><%= tr("Bonifico") %></strong>
                 </div>
 
-                <button class="btn btn-outline-primary w-100">Registra e collega pagamento</button>
+                <button class="btn btn-outline-primary w-100"><%= tr("Registra e collega pagamento") %></button>
               </form>
             </div>
           </div>

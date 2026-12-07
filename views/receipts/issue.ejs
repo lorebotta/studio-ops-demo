@@ -1,3 +1,4 @@
+<% const tr = typeof t === "function" ? t : (message) => message; %>
 <%- include('../partials/head') %>
 <%- include('../partials/nav') %>
 
@@ -19,26 +20,26 @@
   <div class="container container-max py-4">
     <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
       <div>
-        <h1 class="page-title h3 mb-1">Crea quietanza</h1>
-        <div class="small-muted">Documento non fiscale per attivita istituzionale verso soci.</div>
+        <h1 class="page-title h3 mb-1"><%= tr("Crea quietanza") %></h1>
+        <div class="small-muted"><%= tr("Documento non fiscale per attivita istituzionale verso soci.") %></div>
       </div>
-      <a class="btn btn-outline-secondary" href="<%= returnToSafe %>">Torna indietro</a>
+      <a class="btn btn-outline-secondary" href="<%= returnToSafe %>"><%= tr("Torna indietro") %></a>
     </div>
 
     <% if (error) { %>
-      <div class="alert alert-danger"><%= error %></div>
+      <div class="alert alert-danger"><%= tr(error) %></div>
     <% } %>
 
     <div class="row g-3">
       <div class="col-lg-5">
         <div class="card card--static h-100">
           <div class="card-body">
-            <h2 class="h6 mb-3">Riferimento pagamento</h2>
-            <div class="small-muted mb-1">Cliente</div>
+            <h2 class="h6 mb-3"><%= tr("Riferimento pagamento") %></h2>
+            <div class="small-muted mb-1"><%= tr("Cliente") %></div>
             <div class="mb-2"><strong><%= clientSafe.fullName || ('#' + (paymentSafe.clientId || '-')) %></strong></div>
 
             <% if (clientSafe.phone) { %>
-              <div class="small-muted mb-1">Telefono</div>
+              <div class="small-muted mb-1"><%= tr("Telefono") %></div>
               <div class="mb-2"><%= clientSafe.phone %></div>
             <% } %>
 
@@ -47,13 +48,13 @@
               <div class="mb-2"><%= clientSafe.email %></div>
             <% } %>
 
-            <div class="small-muted mb-1">Data pagamento</div>
+            <div class="small-muted mb-1"><%= tr("Data pagamento") %></div>
             <div class="mb-2"><%= paymentSafe.date || '-' %></div>
 
-            <div class="small-muted mb-1">Metodo</div>
+            <div class="small-muted mb-1"><%= tr("Metodo") %></div>
             <div class="mb-2"><%= methodLabel(paymentSafe.method) %></div>
 
-            <div class="small-muted mb-1">Importo</div>
+            <div class="small-muted mb-1"><%= tr("Importo") %></div>
             <div class="h5 mb-0">&euro; <%= euro(paymentSafe.amountCents) %></div>
           </div>
         </div>
@@ -66,41 +67,41 @@
               <input type="hidden" name="returnTo" value="<%= returnToSafe %>">
 
               <div class="mb-3">
-                <label class="form-label">Descrizione / Causale</label>
+                <label class="form-label"><%= tr("Descrizione / Causale") %></label>
                 <textarea class="form-control" name="description" rows="3" maxlength="600" required><%= formSafe.description || '' %></textarea>
               </div>
 
               <div class="row g-2">
                 <div class="col-md-6">
-                  <label class="form-label">Data emissione</label>
+                  <label class="form-label"><%= tr("Data emissione") %></label>
                   <input class="form-control" type="date" name="issuedAt" value="<%= formSafe.issuedAt || '' %>" required>
                 </div>
                 <div class="col-md-6 d-flex align-items-end">
                   <div class="form-check mb-2">
                     <input class="form-check-input" type="checkbox" value="1" id="bolloRequired" name="bolloRequired" <%= formSafe.bolloRequired ? 'checked' : '' %>>
-                    <label class="form-check-label" for="bolloRequired">Bollo richiesto</label>
+                    <label class="form-check-label" for="bolloRequired"><%= tr("Bollo richiesto") %></label>
                   </div>
                 </div>
               </div>
 
               <div class="mt-2 mb-3" id="bolloWrap">
-                <label class="form-label">Bollo (centesimi)</label>
+                <label class="form-label"><%= tr("Bollo (centesimi)") %></label>
                 <input class="form-control" type="number" min="0" step="1" name="bolloCents" id="bolloCents" value="<%= Number(formSafe.bolloCents || 0) %>">
-                <div class="form-text">Suggerito: 200 centesimi (EUR 2,00). Soglia orientativa: importi superiori a EUR 77,47.</div>
+                <div class="form-text"><%= tr("Suggerito: 200 centesimi (EUR 2,00). Soglia orientativa: importi superiori a EUR 77,47.") %></div>
               </div>
 
               <div class="mb-3">
-                <label class="form-label">Nota interna (facoltativa)</label>
+                <label class="form-label"><%= tr("Nota interna (facoltativa)") %></label>
                 <textarea class="form-control" name="notes" rows="2" maxlength="1000"><%= formSafe.notes || '' %></textarea>
               </div>
 
               <div class="alert alert-warning small mb-3">
-                Nel PDF verra indicato: "Non valido ai fini IVA / non documento commerciale".
+                <%= tr("Nel PDF verra indicato: \"Non valido ai fini IVA / non documento commerciale\".") %>
               </div>
 
               <div class="d-flex gap-2">
-                <button class="btn btn-primary" data-saving-text="Creazione in corso...">Crea quietanza PDF</button>
-                <a class="btn btn-outline-secondary" href="<%= returnToSafe %>">Annulla</a>
+                <button class="btn btn-primary" data-saving-text="<%= tr("Creazione in corso...") %>"><%= tr("Crea quietanza PDF") %></button>
+                <a class="btn btn-outline-secondary" href="<%= returnToSafe %>"><%= tr("Annulla") %></a>
               </div>
             </form>
           </div>

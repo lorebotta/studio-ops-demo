@@ -1,3 +1,4 @@
+<% const tr = typeof t === "function" ? t : (message) => message; %>
 <%
   const resolvedCardClass = (typeof cardClass === "string" && cardClass.trim()) ? cardClass.trim() : "card";
   const totalCents = Number((typeof monthTotalCents !== "undefined" ? monthTotalCents : 0) || 0);
@@ -20,20 +21,20 @@
         <div>
           <h2 class="h5 cmc-cardhead__title mb-0">
             <i class="fa-solid fa-euro-sign cmc-i cmc-title-icon" aria-hidden="true"></i>
-            <span>Ricavi mese <%= month %></span>
+            <span><%= tr("Ricavi mese") %> <%= month %></span>
           </h2>
-          <div class="cmc-cardhead__subtitle">Panoramica semplice e chiara</div>
+          <div class="cmc-cardhead__subtitle"><%= tr("Panoramica semplice e chiara") %></div>
         </div>
 
         <a class="btn btn-sm btn-outline-primary" href="/payments">
           <i class="fa-solid fa-list cmc-i" aria-hidden="true"></i>
-          <span>Pagamenti</span>
+          <span><%= tr("Pagamenti") %></span>
         </a>
       </div>
 
       <div class="cmc-revenue-grid">
-        <section class="cmc-revenue-hero" aria-label="Ricavi del mese">
-          <div class="cmc-revenue-hero__label">Incassato nel mese</div>
+        <section class="cmc-revenue-hero" aria-label="<%= tr("Ricavi del mese") %>">
+          <div class="cmc-revenue-hero__label"><%= tr("Incassato nel mese") %></div>
           <div class="cmc-revenue-hero__amount">&euro; <%= monthTotal %></div>
 
           <% if (typeof prevMonth !== "undefined" && prevMonth) { %>
@@ -52,7 +53,7 @@
               <% } %>
             </div>
 
-            <div class="cmc-revenue-compare-bars" aria-label="Confronto con mese precedente">
+            <div class="cmc-revenue-compare-bars" aria-label="<%= tr("Confronto con mese precedente") %>">
               <div>
                 <span><%= month %></span>
                 <div class="cmc-revenue-compare-bars__track"><b style="width:<%= currentWidth %>%"></b></div>
@@ -66,25 +67,25 @@
 
           <div class="cmc-revenue-highlights">
             <div>
-              <span>Servizio top</span>
+              <span><%= tr("Servizio top") %></span>
               <strong><%= topService ? topService.label : "—" %></strong>
             </div>
             <div>
-              <span>Insegnante top</span>
+              <span><%= tr("Insegnante top") %></span>
               <strong><%= topInstructor ? topInstructor.label : "—" %></strong>
             </div>
           </div>
         </section>
 
-        <section class="cmc-revenue-breakdowns" aria-label="Dettaglio ricavi del mese">
+        <section class="cmc-revenue-breakdowns" aria-label="<%= tr("Dettaglio ricavi del mese") %>">
           <div class="cmc-revenue-breakdown">
             <div class="cmc-revenue-breakdown__title">
               <i class="fa-solid fa-layer-group cmc-i" aria-hidden="true"></i>
-              <span>Per servizio</span>
+              <span><%= tr("Per servizio") %></span>
             </div>
 
             <% if (!services.length) { %>
-              <div class="cmc-revenue-emptyline">Nessun pagamento nel mese.</div>
+              <div class="cmc-revenue-emptyline"><%= tr("Nessun pagamento nel mese.") %></div>
             <% } else { %>
               <% services.slice(0, 4).forEach(x => { %>
                 <div class="cmc-revenue-row" style="--cmc-row:<%= rowPct(x) %>%;">
@@ -101,11 +102,11 @@
           <div class="cmc-revenue-breakdown">
             <div class="cmc-revenue-breakdown__title">
               <i class="fa-solid fa-user-group cmc-i" aria-hidden="true"></i>
-              <span>Per insegnante</span>
+              <span><%= tr("Per insegnante") %></span>
             </div>
 
             <% if (!instructors.length) { %>
-              <div class="cmc-revenue-emptyline">Nessun dato da mostrare.</div>
+              <div class="cmc-revenue-emptyline"><%= tr("Nessun dato da mostrare.") %></div>
             <% } else { %>
               <% instructors.slice(0, 4).forEach(x => { %>
                 <div class="cmc-revenue-row" style="--cmc-row:<%= rowPct(x) %>%;">
@@ -121,14 +122,14 @@
         </section>
       </div>
 
-      <section class="cmc-revenue-followups" aria-label="Prove in scadenza">
+      <section class="cmc-revenue-followups" aria-label="<%= tr("Prove in scadenza") %>">
         <div>
           <h3 class="h6 mb-1">
             <i class="fa-solid fa-hourglass-half cmc-i cmc-title-icon" aria-hidden="true"></i>
-            Prove che scadono entro 3 giorni
+            <%= tr("Prove che scadono entro 3 giorni") %>
           </h3>
           <% if (!trialRows.length) { %>
-            <div class="small-muted">Nessuna prova in scadenza imminente.</div>
+            <div class="small-muted"><%= tr("Nessuna prova in scadenza imminente.") %></div>
           <% } else { %>
             <div class="cmc-revenue-trials">
               <% trialRows.slice(0, 3).forEach(c => { %>
@@ -143,7 +144,7 @@
 
         <a class="btn btn-sm btn-outline-primary" href="/clients">
           <i class="fa-solid fa-users cmc-i" aria-hidden="true"></i>
-          <span>Apri clienti</span>
+          <span><%= tr("Apri clienti") %></span>
         </a>
       </section>
     </div>
@@ -153,9 +154,9 @@
     <div class="card-body">
       <h2 class="h5 mb-1">
         <i class="fa-solid fa-lock cmc-i cmc-title-icon" aria-hidden="true"></i>
-        Ricavi
+        <%= tr("Ricavi") %>
       </h2>
-      <div class="small-muted">Non disponibili per questo utente.</div>
+      <div class="small-muted"><%= tr("Non disponibili per questo utente.") %></div>
     </div>
   </div>
 <% } %>

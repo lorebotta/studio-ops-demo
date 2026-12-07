@@ -1,3 +1,4 @@
+<% const tr = typeof t === "function" ? t : (message) => message; %>
 <%- include('../partials/head') %>
 <%- include('../partials/nav') %>
 
@@ -150,10 +151,10 @@
   <div class="container container-max py-4">
     <div class="d-flex justify-content-between align-items-end flex-wrap gap-2 mb-3">
       <div>
-        <h1 class="page-title h3 mb-1">Bonifici</h1>
-        <div class="small-muted">Monitorati: clienti attivi, storici recenti o con bonifici/pagamenti nel mese.</div>
+        <h1 class="page-title h3 mb-1"><%= tr("Bonifici") %></h1>
+        <div class="small-muted"><%= tr("Monitorati: clienti attivi, storici recenti o con bonifici/pagamenti nel mese.") %></div>
       </div>
-      <a class="btn btn-outline-secondary" href="/payments?month=<%= encodeURIComponent(monthSafe) %>">Vai ai pagamenti</a>
+      <a class="btn btn-outline-secondary" href="/payments?month=<%= encodeURIComponent(monthSafe) %>"><%= tr("Vai ai pagamenti") %></a>
     </div>
 
     <div class="card card--static mb-3 border-primary">
@@ -162,10 +163,10 @@
           <div style="max-width:720px;">
             <div class="d-flex align-items-center gap-2 mb-1">
               <i class="fa-solid fa-link text-primary" aria-hidden="true"></i>
-              <h2 class="h5 mb-0">Link unico per inviare i bonifici</h2>
+              <h2 class="h5 mb-0"><%= tr("Link unico per inviare i bonifici") %></h2>
             </div>
             <div class="small-muted">
-              Invia questo stesso link a tutti i clienti. I documenti salvati compaiono qui sotto appena arrivano.
+              <%= tr("Invia questo stesso link a tutti i clienti. I documenti salvati compaiono qui sotto appena arrivano.") %>
             </div>
           </div>
           <button
@@ -175,7 +176,7 @@
             <%= sharedUploadUrlSafe ? '' : 'disabled' %>
           >
             <i class="fa-regular fa-copy me-1" aria-hidden="true"></i>
-            Copia link unico
+            <%= tr("Copia link unico") %>
           </button>
         </div>
         <div class="mt-3 p-2 rounded bg-body-tertiary small text-break">
@@ -187,15 +188,15 @@
     <% if (pendingSharedSubmissions.length) { %>
     <section class="card card--static mb-3" aria-labelledby="pending-shared-receipts-title">
         <div class="card-body">
-          <h2 class="h5 mb-2" id="pending-shared-receipts-title">Bonifici in analisi o da verificare</h2>
+          <h2 class="h5 mb-2" id="pending-shared-receipts-title"><%= tr("Bonifici in analisi o da verificare") %></h2>
           <div class="table-responsive">
             <table class="table table-sm align-middle mb-0">
               <thead>
                 <tr>
-                  <th>Invio</th>
-                  <th>Nome rilevato / dichiarato</th>
-                  <th>Stato</th>
-                  <th class="text-end">Azione</th>
+                  <th><%= tr("Invio") %></th>
+                  <th><%= tr("Nome rilevato / dichiarato") %></th>
+                  <th><%= tr("Stato") %></th>
+                  <th class="text-end"><%= tr("Azione") %></th>
                 </tr>
               </thead>
               <tbody>
@@ -219,7 +220,7 @@
                         <div>IA: <strong><%= submission.detectedPayerName %></strong></div>
                       <% } %>
                       <% if (submission.declaredClientName) { %>
-                        <div>Cliente: <strong><%= submission.declaredClientName %></strong></div>
+                        <div><%= tr("Cliente:") %> <strong><%= submission.declaredClientName %></strong></div>
                       <% } %>
                       <% if (!submission.detectedPayerName && !submission.declaredClientName) { %>
                         <span class="small-muted">—</span>
@@ -232,7 +233,7 @@
                       <% } %>
                       <% const retryAt = new Date(submission.retryAt || ''); %>
                       <% if (!needsReview && Number.isFinite(retryAt.getTime())) { %>
-                        <div class="small-muted">Nuovo tentativo dalle <time datetime="<%= submission.retryAt %>"><%= sharedSubmissionTime.format(retryAt) %></time></div>
+                        <div class="small-muted"><%= tr("Nuovo tentativo dalle") %> <time datetime="<%= submission.retryAt %>"><%= sharedSubmissionTime.format(retryAt) %></time></div>
                       <% } %>
                       <% if (submission.error) { %>
                         <div class="small text-danger"><%= submission.error %></div>
@@ -240,9 +241,9 @@
                     </td>
                     <td class="text-end">
                       <div class="d-flex gap-1 justify-content-end flex-wrap">
-                        <a class="btn btn-sm btn-outline-primary" href="/bonifici/submissions/<%= submission.id %>/file" target="_blank" rel="noopener">Apri file</a>
+                        <a class="btn btn-sm btn-outline-primary" href="/bonifici/submissions/<%= submission.id %>/file" target="_blank" rel="noopener"><%= tr("Apri file") %></a>
                         <% if (needsReview) { %>
-                          <a class="btn btn-sm btn-warning" href="/bonifici/submissions/<%= submission.id %>/review?returnTo=<%= encodeURIComponent(returnTo) %>">Verifica e associa</a>
+                          <a class="btn btn-sm btn-warning" href="/bonifici/submissions/<%= submission.id %>/review?returnTo=<%= encodeURIComponent(returnTo) %>"><%= tr("Verifica e associa") %></a>
                         <% } %>
                       </div>
                     </td>
@@ -258,7 +259,7 @@
     <% if (resendLink) { %>
       <div class="alert alert-success d-flex justify-content-between align-items-start flex-wrap gap-2">
         <div>
-          <div class="fw-semibold">Link unico pronto <%= resendClient ? `da reinviare a ${resendClient}` : '' %></div>
+          <div class="fw-semibold"><%= tr("Link unico pronto") %> <%= resendClient ? `da reinviare a ${resendClient}` : '' %></div>
           <div class="small" id="resendLinkText"><%= resendLink %></div>
         </div>
         <button
@@ -266,55 +267,55 @@
           type="button"
           data-copy-link="<%= resendLink %>"
         >
-          Copia link
+          <%= tr("Copia link") %>
         </button>
       </div>
     <% } %>
 
     <form class="row g-2 mb-3" method="get" action="/bonifici">
       <div class="col-md-2">
-        <label class="form-label">Mese</label>
+        <label class="form-label"><%= tr("Mese") %></label>
         <input class="form-control" type="month" name="month" value="<%= monthSafe %>">
       </div>
       <div class="col-md-2">
-        <label class="form-label">Ricerca cliente</label>
-        <input class="form-control" type="text" name="q" value="<%= qSafe %>" placeholder="Nome, telefono, email">
+        <label class="form-label"><%= tr("Ricerca cliente") %></label>
+        <input class="form-control" type="text" name="q" value="<%= qSafe %>" placeholder="<%= tr("Nome, telefono, email") %>">
       </div>
       <div class="col-md-2">
-        <label class="form-label">Ordina</label>
+        <label class="form-label"><%= tr("Ordina") %></label>
         <select class="form-select" name="sort">
-          <option value="name_asc" <%= sortSafe === 'name_asc' ? 'selected' : '' %>>Nome A-Z</option>
-          <option value="name_desc" <%= sortSafe === 'name_desc' ? 'selected' : '' %>>Nome Z-A</option>
-          <option value="upload_desc" <%= sortSafe === 'upload_desc' ? 'selected' : '' %>>Upload recente</option>
-          <option value="upload_asc" <%= sortSafe === 'upload_asc' ? 'selected' : '' %>>Upload meno recente</option>
+          <option value="name_asc" <%= sortSafe === 'name_asc' ? 'selected' : '' %>><%= tr("Nome A-Z") %></option>
+          <option value="name_desc" <%= sortSafe === 'name_desc' ? 'selected' : '' %>><%= tr("Nome Z-A") %></option>
+          <option value="upload_desc" <%= sortSafe === 'upload_desc' ? 'selected' : '' %>><%= tr("Upload recente") %></option>
+          <option value="upload_asc" <%= sortSafe === 'upload_asc' ? 'selected' : '' %>><%= tr("Upload meno recente") %></option>
         </select>
       </div>
       <div class="col-md-2">
-        <label class="form-label">Stato upload</label>
+        <label class="form-label"><%= tr("Stato upload") %></label>
         <select class="form-select" name="boardStatus" data-board-status-filter>
-          <option value="all" <%= boardStatusSafe === 'all' ? 'selected' : '' %>>Tutti</option>
-          <option value="uploaded" <%= boardStatusSafe === 'uploaded' ? 'selected' : '' %>>Caricati</option>
-          <option value="missing" <%= boardStatusSafe === 'missing' ? 'selected' : '' %>>Mancanti</option>
-          <option value="receipt_missing" <%= boardStatusSafe === 'receipt_missing' ? 'selected' : '' %>>Ricevuta mancante</option>
-          <option value="excluded" <%= boardStatusSafe === 'excluded' ? 'selected' : '' %>>Esclusi</option>
+          <option value="all" <%= boardStatusSafe === 'all' ? 'selected' : '' %>><%= tr("Tutti") %></option>
+          <option value="uploaded" <%= boardStatusSafe === 'uploaded' ? 'selected' : '' %>><%= tr("Caricati") %></option>
+          <option value="missing" <%= boardStatusSafe === 'missing' ? 'selected' : '' %>><%= tr("Mancanti") %></option>
+          <option value="receipt_missing" <%= boardStatusSafe === 'receipt_missing' ? 'selected' : '' %>><%= tr("Ricevuta mancante") %></option>
+          <option value="excluded" <%= boardStatusSafe === 'excluded' ? 'selected' : '' %>><%= tr("Esclusi") %></option>
         </select>
       </div>
       <div class="col-md-2">
-        <label class="form-label">Stato verifica</label>
+        <label class="form-label"><%= tr("Stato verifica") %></label>
         <select
           class="form-select"
           name="uploadedReview"
           data-uploaded-review-filter
           <%= boardStatusSafe === 'uploaded' ? '' : 'disabled' %>
         >
-          <option value="all" <%= uploadedReviewSafe === 'all' ? 'selected' : '' %>>Tutti i caricati</option>
-          <option value="verified" <%= uploadedReviewSafe === 'verified' ? 'selected' : '' %>>Già verificati</option>
-          <option value="to_review" <%= uploadedReviewSafe === 'to_review' ? 'selected' : '' %>>Da verificare</option>
-          <option value="replaced" <%= uploadedReviewSafe === 'replaced' ? 'selected' : '' %>>Sostituiti dal cliente</option>
+          <option value="all" <%= uploadedReviewSafe === 'all' ? 'selected' : '' %>><%= tr("Tutti i caricati") %></option>
+          <option value="verified" <%= uploadedReviewSafe === 'verified' ? 'selected' : '' %>><%= tr("Già verificati") %></option>
+          <option value="to_review" <%= uploadedReviewSafe === 'to_review' ? 'selected' : '' %>><%= tr("Da verificare") %></option>
+          <option value="replaced" <%= uploadedReviewSafe === 'replaced' ? 'selected' : '' %>><%= tr("Sostituiti dal cliente") %></option>
         </select>
       </div>
       <div class="col-md-2 d-flex align-items-end">
-        <button class="btn btn-outline-primary w-100">Applica</button>
+        <button class="btn btn-outline-primary w-100"><%= tr("Applica") %></button>
       </div>
     </form>
 
@@ -322,7 +323,7 @@
       <div class="col-6 col-md-3">
         <div class="card card--static">
           <div class="card-body py-3">
-            <div class="small-muted">Caricati</div>
+            <div class="small-muted"><%= tr("Caricati") %></div>
             <div class="h4 mb-0"><%= countersSafe.uploaded %></div>
           </div>
         </div>
@@ -330,7 +331,7 @@
       <div class="col-6 col-md-3">
         <div class="card card--static">
           <div class="card-body py-3">
-            <div class="small-muted">Mancanti</div>
+            <div class="small-muted"><%= tr("Mancanti") %></div>
             <div class="h4 mb-0"><%= countersSafe.missing %></div>
           </div>
         </div>
@@ -338,7 +339,7 @@
       <div class="col-6 col-md-3">
         <div class="card card--static">
           <div class="card-body py-3">
-            <div class="small-muted">Ricevuta mancante</div>
+            <div class="small-muted"><%= tr("Ricevuta mancante") %></div>
             <div class="h4 mb-0"><%= countersSafe.receiptMissing %></div>
           </div>
         </div>
@@ -346,7 +347,7 @@
       <div class="col-6 col-md-3">
         <div class="card card--static">
           <div class="card-body py-3">
-            <div class="small-muted">Esclusi</div>
+            <div class="small-muted"><%= tr("Esclusi") %></div>
             <div class="h4 mb-0"><%= countersSafe.excluded %></div>
           </div>
         </div>
@@ -354,7 +355,7 @@
       <div class="col-6 col-md-3">
         <div class="card card--static">
           <div class="card-body py-3">
-            <div class="small-muted">Monitorati</div>
+            <div class="small-muted"><%= tr("Monitorati") %></div>
             <div class="h4 mb-0"><%= countersSafe.totalExpected %></div>
           </div>
         </div>
@@ -363,25 +364,23 @@
 
     <% if (boardStatusSafe === 'uploaded') { %>
       <div class="small-muted mb-3">
-        Verificati: <strong><%= Number(countersSafe.uploadedVerified || 0) %></strong>
-        ·
-        Da verificare: <strong><%= Number(countersSafe.uploadedToReview || 0) %></strong>
-        ·
-        Sostituiti: <strong><%= Number(countersSafe.uploadedReplaced || 0) %></strong>
+        <%= tr("Verificati:") %> <strong><%= Number(countersSafe.uploadedVerified || 0) %></strong>
+        <%= tr("·\n        Da verificare:") %> <strong><%= Number(countersSafe.uploadedToReview || 0) %></strong>
+        <%= tr("·\n        Sostituiti:") %> <strong><%= Number(countersSafe.uploadedReplaced || 0) %></strong>
       </div>
     <% } %>
 
     <% if (totalRowsSafe > 0) { %>
       <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
         <div class="small-muted">
-          Mostrati <strong><%= pageStartSafe %>-<%= pageEndSafe %></strong> di <strong><%= totalRowsSafe %></strong> clienti.
+          <%= tr("Mostrati") %> <strong><%= pageStartSafe %>-<%= pageEndSafe %></strong> di <strong><%= totalRowsSafe %></strong> <%= tr("clienti.") %>
         </div>
         <% if (hasPagination) { %>
-          <nav class="d-flex align-items-center gap-1 flex-wrap justify-content-end" aria-label="Paginazione bonifici">
+          <nav class="d-flex align-items-center gap-1 flex-wrap justify-content-end" aria-label="<%= tr("Paginazione bonifici") %>">
             <% if (currentPageSafe > 1) { %>
-              <a class="btn btn-sm btn-outline-secondary" href="<%= pageUrl(currentPageSafe - 1) %>">Precedente</a>
+              <a class="btn btn-sm btn-outline-secondary" href="<%= pageUrl(currentPageSafe - 1) %>"><%= tr("Precedente") %></a>
             <% } else { %>
-              <button class="btn btn-sm btn-outline-secondary" type="button" disabled>Precedente</button>
+              <button class="btn btn-sm btn-outline-secondary" type="button" disabled><%= tr("Precedente") %></button>
             <% } %>
             <% visiblePages.forEach(function (p) { %>
               <% if (p === currentPageSafe) { %>
@@ -391,9 +390,9 @@
               <% } %>
             <% }) %>
             <% if (currentPageSafe < totalPagesSafe) { %>
-              <a class="btn btn-sm btn-outline-secondary" href="<%= pageUrl(currentPageSafe + 1) %>">Successiva</a>
+              <a class="btn btn-sm btn-outline-secondary" href="<%= pageUrl(currentPageSafe + 1) %>"><%= tr("Successiva") %></a>
             <% } else { %>
-              <button class="btn btn-sm btn-outline-secondary" type="button" disabled>Successiva</button>
+              <button class="btn btn-sm btn-outline-secondary" type="button" disabled><%= tr("Successiva") %></button>
             <% } %>
           </nav>
         <% } %>
@@ -404,8 +403,8 @@
       <div class="cmc-empty mt-3">
         <i class="fa-solid fa-file-invoice" aria-hidden="true"></i>
         <div>
-          <div style="font-weight:900; color: var(--cmc-ink);">Nessun cliente da mostrare</div>
-          <div class="small-muted mt-1">Cambia filtri o verifica clienti attivi, pagamenti del mese e ricevute.</div>
+          <div style="font-weight:900; color: var(--cmc-ink);"><%= tr("Nessun cliente da mostrare") %></div>
+          <div class="small-muted mt-1"><%= tr("Cambia filtri o verifica clienti attivi, pagamenti del mese e ricevute.") %></div>
         </div>
       </div>
     <% } else { %>
@@ -413,12 +412,12 @@
         <table class="table table-hover mb-0">
           <thead>
             <tr>
-              <th>Cliente</th>
-              <th>Stato mese</th>
+              <th><%= tr("Cliente") %></th>
+              <th><%= tr("Stato mese") %></th>
               <th>Upload</th>
-              <th>Estrazione</th>
-              <th class="d-none d-md-table-cell">Pagamenti mese</th>
-              <th class="text-end">Azioni</th>
+              <th><%= tr("Estrazione") %></th>
+              <th class="d-none d-md-table-cell"><%= tr("Pagamenti mese") %></th>
+              <th class="text-end"><%= tr("Azioni") %></th>
             </tr>
           </thead>
           <tbody>
@@ -434,9 +433,9 @@
                   <div><a href="/clients/<%= row.client.id %>"><strong><%= row.client.fullName %></strong></a></div>
                   <div class="small-muted"><%= row.client.phone || '-' %> · <%= row.client.email || '-' %></div>
                   <% if (row.expectedItem) { %>
-                    <div class="small-muted">Quota attesa: <strong><%= row.expectedItem.label %></strong></div>
+                    <div class="small-muted"><%= tr("Quota attesa:") %> <strong><%= row.expectedItem.label %></strong></div>
                   <% } %>
-                  <div class="small-muted">Criterio atteso: <strong><%= expectationLabel(row.transferExpectationSource) %></strong></div>
+                  <div class="small-muted"><%= tr("Criterio atteso:") %> <strong><%= expectationLabel(row.transferExpectationSource) %></strong></div>
                 </td>
                 <td>
                   <% if (row.boardStatus === 'uploaded') { %>
@@ -458,7 +457,7 @@
                     <% } %>
                     <% if (row.receiptCoverageSource === 'linked_payment_shared') { %>
                       <div class="small-muted">
-                        Ricevuta caricata da
+                        <%= tr("Ricevuta caricata da") %>
                         <strong>
                           <%= (receipt.sourceClientId && Number(receipt.sourceClientId) === Number(row.client.id))
                             ? row.client.fullName
@@ -468,42 +467,42 @@
                     <% } %>
                     <% if (wasReplaced) { %>
                       <div class="small-muted mt-1">
-                        <span class="badge text-bg-info">Sostituita dal cliente</span>
+                        <span class="badge text-bg-info"><%= tr("Sostituita dal cliente") %></span>
                         <% if (Number(receipt.replacementCount || 0) > 0) { %>
                           <span class="small-muted">x<%= Number(receipt.replacementCount || 0) %></span>
                         <% } %>
                       </div>
                     <% } %>
                     <div class="small-muted">
-                      Verifica:
+                      <%= tr("Verifica:") %>
                       <% if (isVerifiedReceipt) { %>
-                        <span class="badge bg-success">Già verificato</span>
+                        <span class="badge bg-success"><%= tr("Già verificato") %></span>
                       <% } else { %>
-                        <span class="badge bg-warning text-dark">Da verificare</span>
+                        <span class="badge bg-warning text-dark"><%= tr("Da verificare") %></span>
                       <% } %>
                     </div>
-                    <div class="small-muted">Stato: <strong><%= review %></strong></div>
+                    <div class="small-muted"><%= tr("Stato:") %> <strong><%= review %></strong></div>
                     <% if (receipt.reviewReason) { %>
                       <div class="small-muted"><%= receipt.reviewReason %></div>
                     <% } %>
                   <% } else { %>
-                    <span class="small-muted">Nessun file per il mese.</span>
+                    <span class="small-muted"><%= tr("Nessun file per il mese.") %></span>
                     <% if (linkActivity) { %>
                       <div class="small-muted mt-2">
                         <span class="badge <%= linkActivity.badgeClass %>"><%= linkActivity.stage === 'uploaded' ? 'Caricato in passato' : linkActivity.badgeLabel %></span>
                         <% if (linkActivity.linkStatus === 'disabled') { %>
-                          <span class="badge text-bg-danger">Link disattivato</span>
+                          <span class="badge text-bg-danger"><%= tr("Link disattivato") %></span>
                         <% } %>
                       </div>
                       <div class="small-muted">
-                        Ultimo uso: <strong><%= linkActivity.lastUsedAt ? linkActivity.lastUsedAt.substring(0,16).replace('T',' ') : 'mai' %></strong>
+                        <%= tr("Ultimo uso:") %> <strong><%= linkActivity.lastUsedAt ? linkActivity.lastUsedAt.substring(0,16).replace('T',' ') : 'mai' %></strong>
                       </div>
                       <div class="small-muted">
-                        Upload avviato: <strong><%= (linkActivity.uploadConfirmedAt || linkActivity.uploadInitIssuedAt) ? String(linkActivity.uploadConfirmedAt || linkActivity.uploadInitIssuedAt).substring(0,16).replace('T',' ') : 'mai' %></strong>
+                        <%= tr("Upload avviato:") %> <strong><%= (linkActivity.uploadConfirmedAt || linkActivity.uploadInitIssuedAt) ? String(linkActivity.uploadConfirmedAt || linkActivity.uploadInitIssuedAt).substring(0,16).replace('T',' ') : 'mai' %></strong>
                       </div>
                       <% if (linkActivity.latestReceiptCreatedAt) { %>
                         <div class="small-muted">
-                          Ultima ricevuta storica: <strong><%= linkActivity.latestReceiptCreatedAt.substring(0,16).replace('T',' ') %></strong>
+                          <%= tr("Ultima ricevuta storica:") %> <strong><%= linkActivity.latestReceiptCreatedAt.substring(0,16).replace('T',' ') %></strong>
                         </div>
                       <% } %>
                     <% } %>
@@ -511,9 +510,9 @@
                 </td>
                 <td>
                   <% if (hasReceipt) { %>
-                    <div class="small-muted">Importo: <strong><%= receipt.amountCentsExtracted != null ? ('€ ' + euroFromCents(receipt.amountCentsExtracted)) : '-' %></strong></div>
-                    <div class="small-muted">Data: <strong><%= receipt.transferDate || '-' %></strong></div>
-                    <div class="small-muted">Confidenza: <strong><%= receipt.extractionConfidence != null ? Math.round(Number(receipt.extractionConfidence) * 100) + '%' : '-' %></strong></div>
+                    <div class="small-muted"><%= tr("Importo:") %> <strong><%= receipt.amountCentsExtracted != null ? ('€ ' + euroFromCents(receipt.amountCentsExtracted)) : '-' %></strong></div>
+                    <div class="small-muted"><%= tr("Data:") %> <strong><%= receipt.transferDate || '-' %></strong></div>
+                    <div class="small-muted"><%= tr("Confidenza:") %> <strong><%= receipt.extractionConfidence != null ? Math.round(Number(receipt.extractionConfidence) * 100) + '%' : '-' %></strong></div>
                   <% } else { %>
                     <span class="small-muted">—</span>
                   <% } %>
@@ -524,24 +523,24 @@
                       <div class="small-muted">
                         <strong>€ <%= euroFromCents(p.amountCents) %></strong> · <%= methodLabel(p.method) %> · <%= p.date %>
                         <% if (p.promotionName) { %> · <%= p.promotionName %><% } %>
-                        <% if (p.actualAmountCents && p.amountCents !== p.actualAmountCents) { %> · Movimento € <%= euroFromCents(p.actualAmountCents) %><% } %>
+                        <% if (p.actualAmountCents && p.amountCents !== p.actualAmountCents) { %> <%= tr("· Movimento €") %> <%= euroFromCents(p.actualAmountCents) %><% } %>
                         <% if (p.competenceMonth && !p.date.startsWith(p.competenceMonth)) { %>
-                          · Competenza <%= p.competenceMonth %>
+                          <%= tr("· Competenza") %> <%= p.competenceMonth %>
                         <% } %>
                       </div>
                     <% }) %>
                   <% } else { %>
-                    <span class="small-muted">Nessun pagamento mese</span>
+                    <span class="small-muted"><%= tr("Nessun pagamento mese") %></span>
                   <% } %>
                 </td>
                 <td class="text-end">
                   <div class="d-flex gap-1 justify-content-end flex-wrap">
                     <% if (hasReceipt) { %>
-                      <a class="btn btn-sm btn-outline-primary" href="/receipts/<%= receipt.id %>/file" target="_blank">Apri file</a>
+                      <a class="btn btn-sm btn-outline-primary" href="/receipts/<%= receipt.id %>/file" target="_blank"><%= tr("Apri file") %></a>
                       <form method="post" action="/receipts/<%= receipt.id %>/analyze" style="display:inline;" data-analyze-form="1">
                         <input type="hidden" name="returnTo" value="<%= returnTo %>">
-                        <button class="btn btn-sm btn-outline-secondary" title="Analizza ricevuta" data-analyze-btn="1">
-                          Analizza
+                        <button class="btn btn-sm btn-outline-secondary" title="<%= tr("Analizza ricevuta") %>" data-analyze-btn="1">
+                          <%= tr("Analizza") %>
                         </button>
                       </form>
 
@@ -549,7 +548,7 @@
                         <form method="post" action="/bonifici/receipts/<%= receipt.id %>/verify" style="display:inline;">
                           <input type="hidden" name="month" value="<%= monthSafe %>">
                           <input type="hidden" name="returnTo" value="<%= returnTo %>">
-                          <button class="btn btn-sm btn-outline-success">Segna verificato</button>
+                          <button class="btn btn-sm btn-outline-success"><%= tr("Segna verificato") %></button>
                         </form>
                       <% } %>
 
@@ -557,14 +556,14 @@
                         class="btn btn-sm btn-outline-secondary"
                         href="/bonifici/receipts/<%= receipt.id %>/review?month=<%= encodeURIComponent(monthSafe) %>&returnTo=<%= encodeURIComponent(returnTo) %>"
                       >
-                        Correggi
+                        <%= tr("Correggi") %>
                       </a>
                     <% } %>
 
                     <form method="post" action="/bonifici/clients/<%= row.client.id %>/request-resend" style="display:inline;">
                       <input type="hidden" name="month" value="<%= monthSafe %>">
                       <input type="hidden" name="returnTo" value="<%= returnTo %>">
-                      <button class="btn btn-sm btn-outline-dark">Richiedi reinvio</button>
+                      <button class="btn btn-sm btn-outline-dark"><%= tr("Richiedi reinvio") %></button>
                     </form>
                   </div>
                 </td>
@@ -582,8 +581,8 @@
     <div class="cmc-ai-overlay__row">
       <div class="cmc-ai-overlay__spinner" aria-hidden="true"></div>
       <div>
-        <div class="cmc-ai-overlay__title">Analisi in corso</div>
-        <div class="cmc-ai-overlay__text">Sto leggendo la ricevuta con IA. Attendi la risposta prima di chiudere la pagina.</div>
+        <div class="cmc-ai-overlay__title"><%= tr("Analisi in corso") %></div>
+        <div class="cmc-ai-overlay__text"><%= tr("Sto leggendo la ricevuta con IA. Attendi la risposta prima di chiudere la pagina.") %></div>
       </div>
     </div>
   </div>

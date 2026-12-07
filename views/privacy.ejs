@@ -1,19 +1,19 @@
 <!doctype html>
-<html lang="it">
+<% const tr = typeof t === "function" ? t : (message) => message; %>
+<html lang="<%= typeof language === 'string' ? language : 'it' %>">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
-  <title>Privacy della demo</title>
+  <title><%= tr("Privacy della demo") %></title>
 </head>
 <body>
   <main>
-    <h1>Privacy della demo</h1>
-    <p>Usa soltanto nomi e documenti fittizi nei moduli di questa edizione.</p>
-    <p>Il database locale conserva i dati inseriti. L'analisi delle immagini
-       usa Groq, Inc. quando l'integrazione è configurata.</p>
-    <p>Per un'installazione che tratta dati reali, il gestore deve predisporre
-       l'informativa applicabile prima di mettere a disposizione il modulo.</p>
+    <%- include("partials/language-switch") %>
+    <h1><%= tr("Privacy della demo") %></h1>
+    <p><%= tr("Usa soltanto nomi e documenti fittizi nei moduli di questa edizione.") %></p>
+    <p><%= tr("Il database locale conserva i dati inseriti. L'analisi delle immagini\n       usa Groq, Inc. quando l'integrazione è configurata.") %></p>
+    <p><%= tr("Per un'installazione che tratta dati reali, il gestore deve predisporre\n       l'informativa applicabile prima di mettere a disposizione il modulo.") %></p>
   </main>
 </body>
 </html>

@@ -1,3 +1,4 @@
+<% const tr = typeof t === "function" ? t : (message) => message; %>
         <%- include('../partials/head') %>
         <%- include('../partials/nav') %>
 
@@ -9,69 +10,65 @@
                 <h1 class="page-title h3 mb-1">Lezione/Appuntamento</h1>
                 <div class="small-muted">
                   <strong><%= session.date %></strong> · <%= session.startTime %>–<%= session.endTime %> ·
-                  <%= serviceLabel(session.service) %> · <%= instructorLabel(session.instructor) %> ·
-                  Capienza <strong><%= session.capacity %></strong>
+                  <%= tr(serviceLabel(session.service)) %> · <%= tr(instructorLabel(session.instructor)) %> <%= tr("·\n                  Capienza") %> <strong><%= session.capacity %></strong>
                 </div>
 
                 <div class="small-muted mt-1">
-                  Stato: Prenotati <strong><%= stats.booked %></strong> ·
-                  Presenti <strong><%= stats.attended %></strong> ·
-                  Assenti <strong><%= stats.no_show %></strong> ·
-                  Cancellati <strong><%= stats.cancelled %></strong>
+                  <%= tr("Stato: Prenotati") %> <strong><%= stats.booked %></strong> <%= tr("·\n                  Presenti") %> <strong><%= stats.attended %></strong> <%= tr("·\n                  Assenti") %> <strong><%= stats.no_show %></strong> <%= tr("·\n                  Cancellati") %> <strong><%= stats.cancelled %></strong>
                   <% if (needsCreditCount) { %>
-                    · <span class="text-danger fw-semibold">Da regolare <%= needsCreditCount %></span>
+                    · <span class="text-danger fw-semibold"><%= tr("Da regolare") %> <%= needsCreditCount %></span>
                   <% } %>
                 </div>
               </div>
 
               <div class="d-flex gap-2 flex-wrap">
-                <a class="btn btn-outline-primary" href="/calendar?date=<%= session.date %>">Torna al calendario</a>
-                <a class="btn btn-outline-secondary" href="/sessions?from=<%= session.date %>&to=<%= session.date %>">Apri elenco</a>
+                <a class="btn btn-outline-primary" href="/calendar?date=<%= session.date %>"><%= tr("Torna al calendario") %></a>
+                <a class="btn btn-outline-secondary" href="/sessions?from=<%= session.date %>&to=<%= session.date %>"><%= tr("Apri elenco") %></a>
 
                 <form method="post" action="/sessions/<%= session.id %>?_method=DELETE"
-                      data-confirm="Eliminare questa lezione/appuntamento? Verranno eliminate le iscrizioni.">
-                  <button class="btn btn-outline-danger">Elimina</button>
+                      data-confirm="<%= tr("Eliminare questa lezione/appuntamento? Verranno eliminate le iscrizioni.") %>">
+                  <button class="btn btn-outline-danger"><%= tr("Elimina") %></button>
                 </form>
               </div>
             </div>
 
             <% if (notice) { %>
-              <div class="alert alert-success"><strong>Ok:</strong> <%= notice %></div>
+              <div class="alert alert-success"><strong><%= tr("Ok:") %></strong> <%= notice %></div>
             <% } %>
             <% if (info) { %>
               <div class="alert alert-info"><strong>Info:</strong> <%= info %></div>
             <% } %>
             <% if (warning) { %>
-              <div class="alert alert-warning"><strong>Attenzione:</strong> <%= warning %></div>
+              <div class="alert alert-warning"><strong><%= tr("Attenzione:") %></strong> <%= warning %></div>
             <% } %>
             <% if (error) { %>
-              <div class="alert alert-danger"><strong>Errore:</strong> <%= error %></div>
+              <div class="alert alert-danger"><strong><%= tr("Errore:") %></strong> <%= tr(error) %></div>
             <% } %>
 
             <div class="card card--static mb-3">
               <div class="card-body p-4">
-                <h2 class="h5 mb-2">Presenze rapide</h2>
+                <h2 class="h5 mb-2"><%= tr("Presenze rapide") %></h2>
                 <div class="small-muted mb-3">
-                  Un click per aggiornare tutti (tranne i cancellati). I pacchetti esauriti vengono marcati “Da regolare”.
+                  <%= tr("Un click per aggiornare tutti (tranne i cancellati). I pacchetti esauriti vengono marcati “Da regolare”.") %>
                 </div>
 
                 <div class="d-flex flex-wrap gap-2">
                   <form method="post" action="/sessions/<%= session.id %>/bulk-status"
-                        data-confirm="Segnare TUTTI come PRESENTI?">
+                        data-confirm="<%= tr("Segnare TUTTI come PRESENTI?") %>">
                     <input type="hidden" name="status" value="attended">
-                    <button class="btn btn-primary">Segna tutti presenti</button>
+                    <button class="btn btn-primary"><%= tr("Segna tutti presenti") %></button>
                   </form>
 
                   <form method="post" action="/sessions/<%= session.id %>/bulk-status"
-                        data-confirm="Segnare TUTTI come ASSENTI?">
+                        data-confirm="<%= tr("Segnare TUTTI come ASSENTI?") %>">
                     <input type="hidden" name="status" value="no_show">
-                    <button class="btn btn-outline-primary">Segna tutti assenti</button>
+                    <button class="btn btn-outline-primary"><%= tr("Segna tutti assenti") %></button>
                   </form>
 
                   <form method="post" action="/sessions/<%= session.id %>/bulk-status"
-                        data-confirm="Ripristinare TUTTI a PRENOTATO?">
+                        data-confirm="<%= tr("Ripristinare TUTTI a PRENOTATO?") %>">
                     <input type="hidden" name="status" value="booked">
-                    <button class="btn btn-outline-secondary">Ripristina prenotati</button>
+                    <button class="btn btn-outline-secondary"><%= tr("Ripristina prenotati") %></button>
                   </form>
                 </div>
               </div>
@@ -79,18 +76,18 @@
 
             <div class="card card--static mb-3">
               <div class="card-body p-4">
-                <h2 class="h5 mb-3">Iscrivi cliente</h2>
+                <h2 class="h5 mb-3"><%= tr("Iscrivi cliente") %></h2>
 
                 <form method="get" action="/sessions/<%= session.id %>" class="row g-2 align-items-end mb-3">
                   <div class="col-md-6">
-                    <label class="form-label">Cerca (nome, telefono, email)</label>
-                    <input class="form-control" name="q" value="<%= q || '' %>" placeholder="Es. Rossi oppure 333123...">
+                    <label class="form-label"><%= tr("Cerca (nome, telefono, email)") %></label>
+                    <input class="form-control" name="q" value="<%= q || '' %>" placeholder="<%= tr("Es. Rossi oppure 333123...") %>">
                   </div>
                   <div class="col-md-2">
-                    <button class="btn btn-outline-primary w-100">Cerca</button>
+                    <button class="btn btn-outline-primary w-100"><%= tr("Cerca") %></button>
                   </div>
                   <div class="col-md-4 d-flex align-items-center">
-                    <span class="small-muted">Iscritti: <strong><%= enrolledCount %></strong> / <strong><%= session.capacity %></strong></span>
+                    <span class="small-muted"><%= tr("Iscritti:") %> <strong><%= enrolledCount %></strong> / <strong><%= session.capacity %></strong></span>
                   </div>
                 </form>
 
@@ -99,8 +96,8 @@
                     <table class="table table-sm mb-0">
                       <thead>
                         <tr>
-                          <th>Risultati</th>
-                          <th class="d-none d-md-table-cell">Telefono</th>
+                          <th><%= tr("Risultati") %></th>
+                          <th class="d-none d-md-table-cell"><%= tr("Telefono") %></th>
                           <th class="text-end"></th>
                         </tr>
                       </thead>
@@ -112,7 +109,7 @@
                               <div class="small-muted">
                                 <%= c.planKind === 'package' ? ('Pacchetto · residuo ' + (c.packageRemaining ?? 0)) : 'Mensile' %>
                                 <% if (c.planKind === 'package' && Number(c.packageRemaining || 0) <= 0) { %>
-                                  · <span class="text-danger fw-semibold">pacchetto finito</span>
+                                  · <span class="text-danger fw-semibold"><%= tr("pacchetto finito") %></span>
                                 <% } %>
                               </div>
                             </td>
@@ -120,11 +117,11 @@
                             <td class="text-end">
                               <% const already = enrolledIds && enrolledIds.includes(c.id); %>
                               <% if (already) { %>
-                                <span class="small-muted">Già iscritto</span>
+                                <span class="small-muted"><%= tr("Già iscritto") %></span>
                               <% } else { %>
                                 <form method="post" action="/sessions/<%= session.id %>/enroll">
                                   <input type="hidden" name="clientId" value="<%= c.id %>">
-                                  <button class="btn btn-sm btn-primary">Iscrivi</button>
+                                  <button class="btn btn-sm btn-primary"><%= tr("Iscrivi") %></button>
                                 </form>
                               <% } %>
                             </td>
@@ -134,30 +131,30 @@
                     </table>
                   </div>
                 <% } else if (q) { %>
-                  <div class="small-muted mb-3">Nessun risultato. Puoi creare il cliente al volo qui sotto.</div>
+                  <div class="small-muted mb-3"><%= tr("Nessun risultato. Puoi creare il cliente al volo qui sotto.") %></div>
                 <% } %>
 
                 <details class="cmc-details">
-                  <summary class="cmc-details__summary">Crea cliente al volo + iscrivi</summary>
+                  <summary class="cmc-details__summary"><%= tr("Crea cliente al volo + iscrivi") %></summary>
                   <div class="cmc-details__body">
                     <form method="post" action="/sessions/<%= session.id %>/quick-client" class="row g-2 align-items-end mt-2">
                       <div class="col-md-5">
-                        <label class="form-label">Nome e Cognome *</label>
+                        <label class="form-label"><%= tr("Nome e Cognome *") %></label>
                         <input class="form-control" name="fullName" required>
                       </div>
                       <div class="col-md-3">
-                        <label class="form-label">Telefono *</label>
-                        <input class="form-control" name="phone" data-phone required value="<%= phoneAttempt || '' %>" placeholder="Es. 333 1234567">
+                        <label class="form-label"><%= tr("Telefono *") %></label>
+                        <input class="form-control" name="phone" data-phone required value="<%= phoneAttempt || '' %>" placeholder="<%= tr("Es. 333 1234567") %>">
                       </div>
                       <div class="col-md-4">
                         <label class="form-label">Email</label>
-                        <input class="form-control" name="email" type="email" placeholder="Opzionale">
+                        <input class="form-control" name="email" type="email" placeholder="<%= tr("Opzionale") %>">
                       </div>
                       <div class="col-12">
-                        <button class="btn btn-accent">Crea e iscrivi</button>
+                        <button class="btn btn-accent"><%= tr("Crea e iscrivi") %></button>
                       </div>
                       <div class="col-12 small-muted">
-                        Il cliente viene creato in “In prova” e allineato al servizio della sessione.
+                        <%= tr("Il cliente viene creato in “In prova” e allineato al servizio della sessione.") %>
                       </div>
                     </form>
                   </div>
@@ -168,7 +165,7 @@
 
             <div class="card card--static">
               <div class="card-body p-4">
-                <h2 class="h5 mb-3">Lista iscritti</h2>
+                <h2 class="h5 mb-3"><%= tr("Lista iscritti") %></h2>
 
                 <% const statusLabel = (s) => ({
                   booked: 'Prenotato',
@@ -178,17 +175,17 @@
                 }[s] || (s || '—')); %>
 
                 <% if (!enrollments.length) { %>
-                  <div class="small-muted">Nessuna iscrizione.</div>
+                  <div class="small-muted"><%= tr("Nessuna iscrizione.") %></div>
                 <% } else { %>
                   <div class="table-responsive">
                     <table class="table table-sm mb-0">
                       <thead>
                         <tr>
-                          <th>Cliente</th>
-                          <th class="d-none d-md-table-cell">Telefono</th>
-                          <th class="d-none d-lg-table-cell">Piano</th>
-                          <th>Stato</th>
-                          <th class="text-end">Aggiorna</th>
+                          <th><%= tr("Cliente") %></th>
+                          <th class="d-none d-md-table-cell"><%= tr("Telefono") %></th>
+                          <th class="d-none d-lg-table-cell"><%= tr("Piano") %></th>
+                          <th><%= tr("Stato") %></th>
+                          <th class="text-end"><%= tr("Aggiorna") %></th>
                         </tr>
                       </thead>
                       <tbody>
@@ -201,8 +198,8 @@
 
                               <% if (e.needsCredit) { %>
                                 <div class="mt-1">
-                                  <span class="badge bg-danger">Da regolare</span>
-                                  <span class="small-muted">Presenza segnata con pacchetto esaurito.</span>
+                                  <span class="badge bg-danger"><%= tr("Da regolare") %></span>
+                                  <span class="small-muted"><%= tr("Presenza segnata con pacchetto esaurito.") %></span>
                                 </div>
                               <% } %>
                             </td>
@@ -211,23 +208,23 @@
 
                             <td class="d-none d-lg-table-cell">
                               <% if ((c?.planKind || '') === 'package') { %>
-                                Pacchetto · residuo <strong><%= Number(c?.packageRemaining || 0) %></strong>
+                                <%= tr("Pacchetto · residuo") %> <strong><%= Number(c?.packageRemaining || 0) %></strong>
                               <% } else { %>
-                                Mensile
+                                <%= tr("Mensile") %>
                               <% } %>
                             </td>
 
-                            <td><strong><%= statusLabel(e.status) %></strong></td>
+                            <td><strong><%= tr(statusLabel(e.status)) %></strong></td>
 
                             <td class="text-end">
                               <form method="post" action="/enrollments/<%= e.id %>/status" class="d-inline-flex gap-2 align-items-center">
                                 <select class="form-select form-select-sm" name="status">
-                                  <option value="booked" <%= e.status==='booked'?'selected':'' %>>Prenotato</option>
-                                  <option value="attended" <%= e.status==='attended'?'selected':'' %>>Presente</option>
-                                  <option value="no_show" <%= e.status==='no_show'?'selected':'' %>>Assente</option>
-                                  <option value="cancelled" <%= e.status==='cancelled'?'selected':'' %>>Cancellato</option>
+                                  <option value="booked" <%= e.status==='booked'?'selected':'' %>><%= tr("Prenotato") %></option>
+                                  <option value="attended" <%= e.status==='attended'?'selected':'' %>><%= tr("Presente") %></option>
+                                  <option value="no_show" <%= e.status==='no_show'?'selected':'' %>><%= tr("Assente") %></option>
+                                  <option value="cancelled" <%= e.status==='cancelled'?'selected':'' %>><%= tr("Cancellato") %></option>
                                 </select>
-                                <button class="btn btn-sm btn-outline-primary">Salva</button>
+                                <button class="btn btn-sm btn-outline-primary"><%= tr("Salva") %></button>
                               </form>
                             </td>
                           </tr>
@@ -239,7 +236,7 @@
 
                 <% if (session.notes) { %>
                   <hr class="my-3">
-                  <div class="small-muted">Note: <%= session.notes %></div>
+                  <div class="small-muted"><%= tr("Note:") %> <%= session.notes %></div>
                 <% } %>
               </div>
             </div>

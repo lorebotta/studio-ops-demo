@@ -1,3 +1,4 @@
+<% const tr = typeof t === "function" ? t : (message) => message; %>
 <%
   const rowKey = String(rowIndex);
   const fieldPrefix = `rows[${rowKey}]`;
@@ -9,24 +10,24 @@
       <%= rowKey === '__INDEX__' ? '' : Number(rowKey) + 1 %>
     </span>
     <div>
-      <strong data-course-preset-row-label>Fascia <%= rowKey === '__INDEX__' ? '' : Number(rowKey) + 1 %></strong>
-      <small>Una combinazione di tipo, giorni e orario.</small>
+      <strong data-course-preset-row-label><%= tr("Fascia") %> <%= rowKey === '__INDEX__' ? '' : Number(rowKey) + 1 %></strong>
+      <small><%= tr("Una combinazione di tipo, giorni e orario.") %></small>
     </div>
     <button
       class="btn btn-sm btn-outline-danger course-preset-row-remove"
       type="button"
       data-course-preset-remove
-      aria-label="Rimuovi questa fascia"
+      aria-label="<%= tr("Rimuovi questa fascia") %>"
       <%= rowKey === '0' ? 'hidden' : '' %>
     >
       <i class="fa-regular fa-trash-can" aria-hidden="true"></i>
-      <span>Rimuovi</span>
+      <span><%= tr("Rimuovi") %></span>
     </button>
   </header>
 
   <div class="course-preset-builder-row__grid">
     <div class="course-preset-field course-preset-field--service">
-      <label for="preset-service-<%= rowKey %>">Tipo di attività</label>
+      <label for="preset-service-<%= rowKey %>"><%= tr("Tipo di attività") %></label>
       <select
         id="preset-service-<%= rowKey %>"
         class="form-select"
@@ -35,13 +36,13 @@
       >
         <option value="matwork">Pilates Matwork</option>
         <option value="reformer">Pilates Reformer</option>
-        <option value="prepost">Pre/Post Parto</option>
+        <option value="prepost"><%= tr("Pre/Post Parto") %></option>
         <option value="counseling">Counseling</option>
       </select>
     </div>
 
     <div class="course-preset-field">
-      <label for="preset-start-<%= rowKey %>">Ora di inizio</label>
+      <label for="preset-start-<%= rowKey %>"><%= tr("Ora di inizio") %></label>
       <input
         id="preset-start-<%= rowKey %>"
         class="form-control"
@@ -52,7 +53,7 @@
     </div>
 
     <div class="course-preset-field">
-      <label for="preset-instructor-<%= rowKey %>">Insegnante</label>
+      <label for="preset-instructor-<%= rowKey %>"><%= tr("Insegnante") %></label>
       <select
         id="preset-instructor-<%= rowKey %>"
         class="form-select"
@@ -64,7 +65,7 @@
     </div>
 
     <fieldset class="course-preset-days">
-      <legend>Giorni della settimana</legend>
+      <legend><%= tr("Giorni della settimana") %></legend>
       <div>
         <% weekdayOptions.forEach(day => { %>
           <label>
@@ -78,17 +79,17 @@
           </label>
         <% }) %>
       </div>
-      <small>Puoi selezionare più giorni per la stessa fascia.</small>
+      <small><%= tr("Puoi selezionare più giorni per la stessa fascia.") %></small>
     </fieldset>
   </div>
 
   <div class="course-preset-row-defaults" aria-live="polite">
     <i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i>
     <span>
-      Impostazioni automatiche:
-      <strong data-activity-default-summary>60 minuti · 9 partecipanti</strong>
+      <%= tr("Impostazioni automatiche:") %>
+      <strong data-activity-default-summary><%= tr("60 minuti · 9 partecipanti") %></strong>
     </span>
-    <small data-activity-end-preview>Inserisci l’ora di inizio.</small>
+    <small data-activity-end-preview><%= tr("Inserisci l’ora di inizio.") %></small>
   </div>
 
   <label class="course-preset-custom-toggle">
@@ -101,14 +102,14 @@
       data-activity-customize
     >
     <span>
-      <strong>Personalizza durata o posti</strong>
-      <small>Usa valori diversi solo per questa fascia.</small>
+      <strong><%= tr("Personalizza durata o posti") %></strong>
+      <small><%= tr("Usa valori diversi solo per questa fascia.") %></small>
     </span>
   </label>
 
   <div class="course-preset-custom-fields" data-activity-custom-fields hidden>
     <div class="course-preset-field">
-      <label for="preset-duration-<%= rowKey %>">Durata in minuti</label>
+      <label for="preset-duration-<%= rowKey %>"><%= tr("Durata in minuti") %></label>
       <input
         id="preset-duration-<%= rowKey %>"
         class="form-control"
@@ -122,7 +123,7 @@
       >
     </div>
     <div class="course-preset-field" data-activity-capacity-field>
-      <label for="preset-capacity-<%= rowKey %>">Partecipanti massimi</label>
+      <label for="preset-capacity-<%= rowKey %>"><%= tr("Partecipanti massimi") %></label>
       <input
         id="preset-capacity-<%= rowKey %>"
         class="form-control"
@@ -133,18 +134,18 @@
         value="9"
         disabled
       >
-      <small data-activity-capacity-help>Predefinito: 9.</small>
+      <small data-activity-capacity-help><%= tr("Predefinito: 9.") %></small>
     </div>
   </div>
 
   <details class="course-preset-row-options">
     <summary>
       <i class="fa-solid fa-sliders" aria-hidden="true"></i>
-      Validità e nota facoltativa
+      <%= tr("Validità e nota facoltativa") %>
     </summary>
     <div>
       <div class="course-preset-field">
-        <label for="preset-from-<%= rowKey %>">Valido dal</label>
+        <label for="preset-from-<%= rowKey %>"><%= tr("Valido dal") %></label>
         <input
           id="preset-from-<%= rowKey %>"
           class="form-control"
@@ -153,7 +154,7 @@
         >
       </div>
       <div class="course-preset-field">
-        <label for="preset-to-<%= rowKey %>">Valido fino al</label>
+        <label for="preset-to-<%= rowKey %>"><%= tr("Valido fino al") %></label>
         <input
           id="preset-to-<%= rowKey %>"
           class="form-control"
@@ -162,13 +163,13 @@
         >
       </div>
       <div class="course-preset-field course-preset-field--notes">
-        <label for="preset-notes-<%= rowKey %>">Nota da riportare nelle attività</label>
+        <label for="preset-notes-<%= rowKey %>"><%= tr("Nota da riportare nelle attività") %></label>
         <input
           id="preset-notes-<%= rowKey %>"
           class="form-control"
           name="<%= fieldPrefix %>[notes]"
           maxlength="500"
-          placeholder="Es. livello base, portare il tappetino…"
+          placeholder="<%= tr("Es. livello base, portare il tappetino…") %>"
         >
       </div>
     </div>

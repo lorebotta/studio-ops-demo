@@ -1,12 +1,13 @@
+<% const tr = typeof t === "function" ? t : (message) => message; %>
 <%- include('../partials/head') %><%- include('../partials/nav') %>
 <main id="content" class="container container-max py-4">
-  <a href="/promozioni">← Promozioni</a>
+  <a href="/promozioni"><%= tr("← Promozioni") %></a>
   <div class="d-flex flex-wrap align-items-end justify-content-between gap-2 my-3">
-    <div><h1 class="page-title h3 mb-1"><%= campaign.name %></h1><p class="small-muted mb-0"><%= statusLabel(campaign) %> · <%= dateLabel(campaign.startsAt.slice(0,10)) %> – <%= dateLabel(campaign.endsAt.slice(0,10)) %>, ore <%= campaign.endsAt.slice(11) %></p></div>
+    <div><h1 class="page-title h3 mb-1"><%= campaign.name %></h1><p class="small-muted mb-0"><%= tr(statusLabel(campaign)) %> · <%= dateLabel(campaign.startsAt.slice(0,10)) %> – <%= dateLabel(campaign.endsAt.slice(0,10)) %><%= tr(", ore") %> <%= campaign.endsAt.slice(11) %></p></div>
     <div class="d-flex flex-wrap gap-2">
-      <% if (campaign.status !== 'archived') { %><a class="btn btn-outline-primary" href="<%= returnTo %>/modifica">Modifica</a>
+      <% if (campaign.status !== 'archived') { %><a class="btn btn-outline-primary" href="<%= returnTo %>/modifica"><%= tr("Modifica") %></a>
       <form method="post" action="<%= returnTo %>/stato"><input type="hidden" name="revision" value="<%= campaign.revision %>"><button class="btn btn-outline-primary" name="status" value="<%= campaign.status === 'draft' ? 'active' : 'archived' %>"><%= campaign.status === 'draft' ? 'Attiva campagna' : 'Archivia' %></button></form><% } %>
-      <a class="btn btn-outline-secondary" href="<%= returnTo %>/esporta.csv">Esporta CSV</a>
+      <a class="btn btn-outline-secondary" href="<%= returnTo %>/esporta.csv"><%= tr("Esporta CSV") %></a>
     </div>
   </div>
   <% if (campaign.description) { %><p><%= campaign.description %></p><% } %>
@@ -14,7 +15,7 @@
     <div class="col-6 col-md"><div class="card card--static h-100 p-3"><dt class="small-muted"><%= label %></dt><dd class="h5 mb-0"><%= value %></dd></div></div><% }) %>
   </dl>
   <% if (receipts.length) { %><section class="card card--static p-3 mb-4">
-    <h2 class="h5">Bonifici promozionali da verificare (<%= receipts.length %>)</h2>
+    <h2 class="h5"><%= tr("Bonifici promozionali da verificare (") %><%= receipts.length %>)</h2>
     <ul class="list-unstyled mb-0">
       <% receipts.forEach(receipt => { %><li class="border-top py-2">
         <a href="/bonifici/receipts/<%= receipt.id %>/review?month=<%= receipt.competenceMonth %>"><%= receipt.fullName %> · <%= euro(receipt.amountCentsExtracted) %></a>
@@ -25,34 +26,34 @@
   </section><% } %>
   <% const offers = campaign.offers.filter(o => o.enabled); if (campaign.status === 'active') { %>
     <section class="card card--static mb-4" id="nuova-adesione"><div class="card-body">
-      <h2 class="h5">Registra adesione</h2>
+      <h2 class="h5"><%= tr("Registra adesione") %></h2>
       <form class="row g-3" method="post" action="<%= returnTo %>/adesioni" data-promotion-signup>
-        <label class="col-md-6">Cliente<select class="form-select" name="clientId" required><option value="">Seleziona</option><% clients.forEach(c => { %><option value="<%= c.id %>"><%= c.fullName %></option><% }) %></select></label>
-        <label class="col-md-6">Offerta<select class="form-select" name="offerId" required><option value="">Seleziona</option><% offers.forEach(o => { %><option value="<%= o.id %>"><%= o.terms.name %></option><% }) %></select></label>
-        <label class="col-md-6">Piano di pagamento<select class="form-select" name="planCode" required><option value="">Seleziona prima l’offerta</option></select>
+        <label class="col-md-6"><%= tr("Cliente") %><select class="form-select" name="clientId" required><option value=""><%= tr("Seleziona") %></option><% clients.forEach(c => { %><option value="<%= c.id %>"><%= c.fullName %></option><% }) %></select></label>
+        <label class="col-md-6"><%= tr("Offerta") %><select class="form-select" name="offerId" required><option value=""><%= tr("Seleziona") %></option><% offers.forEach(o => { %><option value="<%= o.id %>"><%= o.terms.name %></option><% }) %></select></label>
+        <label class="col-md-6"><%= tr("Piano di pagamento") %><select class="form-select" name="planCode" required><option value=""><%= tr("Seleziona prima l’offerta") %></option></select>
           <% offers.forEach(o => { %><template data-plans="<%= o.id %>"><% o.terms.plans.forEach(p => { %><option value="<%= p.code %>"><%= p.name %> · <%= euro(p.totalCents) %></option><% }) %></template><% }) %>
         </label>
-        <label class="col-md-6">Data di adesione<input type="date" class="form-control" name="joinedOn" max="<%= today %>" value="<%= today %>" required></label>
-        <label class="col-12">Motivazione <span class="small-muted">(per adesioni fuori finestra)</span><input class="form-control" name="exceptionReason" maxlength="500" <%= now > campaign.endsAt || now < campaign.startsAt ? 'required' : '' %>></label>
-        <div class="col-12 d-grid d-sm-block"><button class="btn btn-primary">Registra adesione</button></div>
+        <label class="col-md-6"><%= tr("Data di adesione") %><input type="date" class="form-control" name="joinedOn" max="<%= today %>" value="<%= today %>" required></label>
+        <label class="col-12"><%= tr("Motivazione") %> <span class="small-muted"><%= tr("(per adesioni fuori finestra)") %></span><input class="form-control" name="exceptionReason" maxlength="500" <%= now > campaign.endsAt || now < campaign.startsAt ? 'required' : '' %>></label>
+        <div class="col-12 d-grid d-sm-block"><button class="btn btn-primary"><%= tr("Registra adesione") %></button></div>
       </form>
     </div></section>
   <% } %>
-  <section class="mb-4"><h2 class="h5">Offerte e copertura</h2><div class="row g-2">
+  <section class="mb-4"><h2 class="h5"><%= tr("Offerte e copertura") %></h2><div class="row g-2">
     <% offers.forEach(({id,terms}) => { %><div class="col-md-6 col-xl-4"><article class="card card--static h-100"><div class="card-body">
       <p class="small-muted mb-1"><%= audienceLabels[terms.audience] %> · <%= terms.code %></p><h3 class="h6"><%= terms.name %></h3>
       <p class="mb-1"><strong><%= euro(terms.priceCents) %></strong> <% if (terms.basePriceCents) { %><del class="small-muted"><%= euro(terms.basePriceCents) %></del><% } %></p>
-      <p class="small-muted mb-1"><%= dateLabel(terms.startsOn) %> – <%= dateLabel(terms.endsOn) %><% if (terms.seats) { %> · <%= campaign.joins.filter(j => j.offerId === id && !j.cancelledAt).length %>/<%= terms.seats %> posti<% } %></p>
+      <p class="small-muted mb-1"><%= dateLabel(terms.startsOn) %> – <%= dateLabel(terms.endsOn) %><% if (terms.seats) { %> · <%= campaign.joins.filter(j => j.offerId === id && !j.cancelledAt).length %>/<%= terms.seats %> <%= tr("posti") %><% } %></p>
       <% if (terms.description) { %><p class="small mb-1"><%= terms.description %></p><% } %>
       <% terms.plans.filter(p => p.installments.length > 1).forEach(p => { %><p class="small mb-1"><%= p.name %> · <%= p.installments.map(l => euro(l.cents)).join(' + ') %></p><% }) %>
     </div></article></div><% }) %>
   </div></section>
-  <% if (candidates.length) { %><details class="card card--static p-3 mb-4"><summary>Movimenti da verificare (<%= candidates.length %>)</summary><ul class="mt-2 mb-0">
-    <% candidates.forEach(p => { %><li><a href="/promozioni/rate/<%= p.installmentId %>/pagamento?paymentId=<%= p.id %>"><%= p.fullName %> · <%= dateLabel(p.date) %> · <%= euro(p.amountCents) %></a> <span class="small-muted"><%= p.offerName %> · rata <%= p.position %></span></li><% }) %>
+  <% if (candidates.length) { %><details class="card card--static p-3 mb-4"><summary><%= tr("Movimenti da verificare (") %><%= candidates.length %>)</summary><ul class="mt-2 mb-0">
+    <% candidates.forEach(p => { %><li><a href="/promozioni/rate/<%= p.installmentId %>/pagamento?paymentId=<%= p.id %>"><%= p.fullName %> · <%= dateLabel(p.date) %> · <%= euro(p.amountCents) %></a> <span class="small-muted"><%= p.offerName %> <%= tr("· rata") %> <%= p.position %></span></li><% }) %>
   </ul></details><% } %>
-  <section><h2 class="h5">Adesioni</h2>
-    <% if (!campaign.joins.length) { %><p class="small-muted">Nessuna adesione registrata.</p><% } %>
+  <section><h2 class="h5"><%= tr("Adesioni") %></h2>
+    <% if (!campaign.joins.length) { %><p class="small-muted"><%= tr("Nessuna adesione registrata.") %></p><% } %>
     <% campaign.joins.forEach(join => { %><%- include('_registration', { join }) %><% }) %>
   </section>
-  <% if (campaign.events.length) { %><details class="my-4"><summary>Registro modifiche</summary><ul class="mt-2"><% campaign.events.forEach(e => { %><li><%= dateLabel(e.createdAt.slice(0,10)) %> · <%= e.actor %> · <%= e.action %><% if (e.details.reason) { %> · <%= e.details.reason %><% } %></li><% }) %></ul></details><% } %>
+  <% if (campaign.events.length) { %><details class="my-4"><summary><%= tr("Registro modifiche") %></summary><ul class="mt-2"><% campaign.events.forEach(e => { %><li><%= dateLabel(e.createdAt.slice(0,10)) %> · <%= e.actor %> · <%= e.action %><% if (e.details.reason) { %> · <%= e.details.reason %><% } %></li><% }) %></ul></details><% } %>
 </main><script src="<%= asset('/js/promotions.js') %>" defer></script><%- include('../partials/foot') %>

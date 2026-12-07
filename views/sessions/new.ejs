@@ -1,3 +1,4 @@
+<% const tr = typeof t === "function" ? t : (message) => message; %>
 <%- include('../partials/head') %>
 <%- include('../partials/nav') %>
 
@@ -12,23 +13,23 @@
 
 <main id="content" class="activity-create-page">
   <div class="container container-max py-4 py-lg-5">
-    <a class="cmc-back" href="/calendar?date=<%= values.date || dateDefault || today %>">Torna al calendario</a>
+    <a class="cmc-back" href="/calendar?date=<%= values.date || dateDefault || today %>"><%= tr("Torna al calendario") %></a>
 
     <header class="activity-create-hero">
       <div>
         <div class="calendar-eyebrow">
           <i class="fa-regular fa-calendar-plus" aria-hidden="true"></i>
-          Calendario
+          <%= tr("Calendario") %>
         </div>
-        <h1 class="page-title">Nuova attività</h1>
-        <p>Crea Matwork, Reformer o Counseling con pochi dati. Durata e posti sono già impostati correttamente.</p>
+        <h1 class="page-title"><%= tr("Nuova attività") %></h1>
+        <p><%= tr("Crea Matwork, Reformer o Counseling con pochi dati. Durata e posti sono già impostati correttamente.") %></p>
       </div>
     </header>
 
     <% if (error) { %>
       <div class="alert alert-danger activity-create-alert" role="alert">
         <i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i>
-        <div><strong>Controlla i dati:</strong> <%= error %></div>
+        <div><strong><%= tr("Controlla i dati:") %></strong> <%= tr(error) %></div>
       </div>
     <% } %>
 
@@ -43,24 +44,24 @@
         <div class="activity-create-card__heading">
           <span aria-hidden="true"><i class="fa-solid fa-list-check"></i></span>
           <div>
-            <h2 id="activity-main-title">Dati essenziali</h2>
-            <p>Ti bastano tipo, giorno, orario e insegnante.</p>
+            <h2 id="activity-main-title"><%= tr("Dati essenziali") %></h2>
+            <p><%= tr("Ti bastano tipo, giorno, orario e insegnante.") %></p>
           </div>
         </div>
 
         <div class="activity-create-grid">
           <div class="activity-create-field activity-create-field--service">
-            <label for="activity-service">Tipo di attività</label>
+            <label for="activity-service"><%= tr("Tipo di attività") %></label>
             <select id="activity-service" class="form-select" name="service" required>
               <option value="matwork" <%= selectedService === 'matwork' ? 'selected' : '' %>>Pilates Matwork</option>
               <option value="reformer" <%= selectedService === 'reformer' ? 'selected' : '' %>>Pilates Reformer</option>
-              <option value="prepost" <%= selectedService === 'prepost' ? 'selected' : '' %>>Pre/Post Parto</option>
+              <option value="prepost" <%= selectedService === 'prepost' ? 'selected' : '' %>><%= tr("Pre/Post Parto") %></option>
               <option value="counseling" <%= selectedService === 'counseling' ? 'selected' : '' %>>Counseling</option>
             </select>
           </div>
 
           <div class="activity-create-field">
-            <label for="activity-date">Data</label>
+            <label for="activity-date"><%= tr("Data") %></label>
             <input
               id="activity-date"
               class="form-control"
@@ -72,7 +73,7 @@
           </div>
 
           <div class="activity-create-field">
-            <label for="activity-start">Ora di inizio</label>
+            <label for="activity-start"><%= tr("Ora di inizio") %></label>
             <input
               id="activity-start"
               class="form-control"
@@ -84,7 +85,7 @@
           </div>
 
           <div class="activity-create-field">
-            <label for="activity-instructor">Insegnante</label>
+            <label for="activity-instructor"><%= tr("Insegnante") %></label>
             <select id="activity-instructor" class="form-select" name="instructor" required>
               <%- include('../partials/instructor-options', { selected: values.instructor || instructorDefault }) %>
             </select>
@@ -96,12 +97,12 @@
             <i class="fa-solid fa-wand-magic-sparkles"></i>
           </span>
           <div>
-            <strong>Impostazioni automatiche</strong>
+            <strong><%= tr("Impostazioni automatiche") %></strong>
             <span data-activity-default-summary>
-              <%= selectedDefaults.durationMinutes %> minuti · <%= selectedDefaults.capacity %>
+              <%= selectedDefaults.durationMinutes %> <%= tr("minuti ·") %> <%= selectedDefaults.capacity %>
               <%= selectedDefaults.capacity === 1 ? 'partecipante' : 'partecipanti' %>
             </span>
-            <small data-activity-end-preview>Inserisci l’ora di inizio per vedere l’orario di fine.</small>
+            <small data-activity-end-preview><%= tr("Inserisci l’ora di inizio per vedere l’orario di fine.") %></small>
           </div>
         </div>
       </section>
@@ -119,8 +120,8 @@
             <%= isCustomized ? 'checked' : '' %>
           >
           <span class="activity-custom-toggle__copy">
-            <strong>Personalizza durata o posti</strong>
-            <small>Attiva solo se questa attività è diversa dalle impostazioni automatiche.</small>
+            <strong><%= tr("Personalizza durata o posti") %></strong>
+            <small><%= tr("Attiva solo se questa attività è diversa dalle impostazioni automatiche.") %></small>
           </span>
           <span class="activity-custom-toggle__control" aria-hidden="true">
             <i class="fa-solid fa-chevron-down"></i>
@@ -133,7 +134,7 @@
           <%= isCustomized ? '' : 'hidden' %>
         >
           <div class="activity-create-field">
-            <label for="activity-duration">Durata in minuti</label>
+            <label for="activity-duration"><%= tr("Durata in minuti") %></label>
             <input
               id="activity-duration"
               class="form-control"
@@ -145,11 +146,11 @@
               value="<%= durationValue %>"
               <%= isCustomized ? '' : 'disabled' %>
             >
-            <small>Ad esempio 45, 75 o 90 minuti.</small>
+            <small><%= tr("Ad esempio 45, 75 o 90 minuti.") %></small>
           </div>
 
           <div class="activity-create-field" data-activity-capacity-field>
-            <label for="activity-capacity">Numero massimo di partecipanti</label>
+            <label for="activity-capacity"><%= tr("Numero massimo di partecipanti") %></label>
             <input
               id="activity-capacity"
               class="form-control"
@@ -160,30 +161,30 @@
               value="<%= capacityValue %>"
               <%= isCustomized ? '' : 'disabled' %>
             >
-            <small data-activity-capacity-help>Predefinito: <%= selectedDefaults.capacity %>.</small>
+            <small data-activity-capacity-help><%= tr("Predefinito:") %> <%= selectedDefaults.capacity %>.</small>
           </div>
         </div>
       </section>
 
       <section class="activity-create-card">
         <div class="activity-create-field">
-          <label for="activity-notes">Note <span>(facoltative)</span></label>
+          <label for="activity-notes">Note <span><%= tr("(facoltative)") %></span></label>
           <input
             id="activity-notes"
             class="form-control"
             name="notes"
             maxlength="500"
             value="<%= values.notes || '' %>"
-            placeholder="Es. livello base, portare il tappetino…"
+            placeholder="<%= tr("Es. livello base, portare il tappetino…") %>"
           >
         </div>
       </section>
 
       <div class="activity-create-actions">
-        <a class="btn btn-outline-secondary" href="/calendar?date=<%= values.date || dateDefault || today %>">Annulla</a>
-        <button class="btn btn-primary" type="submit" data-saving-text="Creazione…">
+        <a class="btn btn-outline-secondary" href="/calendar?date=<%= values.date || dateDefault || today %>"><%= tr("Annulla") %></a>
+        <button class="btn btn-primary" type="submit" data-saving-text="<%= tr("Creazione…") %>">
           <i class="fa-solid fa-plus" aria-hidden="true"></i>
-          Crea attività
+          <%= tr("Crea attività") %>
         </button>
       </div>
     </form>

@@ -1,3 +1,4 @@
+<% const tr = typeof t === "function" ? t : (message) => message; %>
 <%- include('../partials/head') %>
 <%- include('../partials/nav') %>
 
@@ -162,27 +163,27 @@
       <div>
         <h1 class="page-title h3 mb-1">
           <i class="fa-solid fa-users cmc-i" aria-hidden="true"></i>
-          <span>Clienti</span>
+          <span><%= tr("Clienti") %></span>
         </h1>
         <div class="small-muted">
-          Archivio clienti ordinato per priorita visive: identita, stato, copertura e azioni essenziali.
+          <%= tr("Archivio clienti ordinato per priorita visive: identita, stato, copertura e azioni essenziali.") %>
         </div>
       </div>
       <div class="d-flex flex-wrap gap-2">
         <% if (canUseReceiptTools) { %>
           <a class="btn btn-outline-secondary" href="/due-payments">
             <i class="fa-solid fa-wallet cmc-i" aria-hidden="true"></i>
-            <span>Da incassare</span>
+            <span><%= tr("Da incassare") %></span>
           </a>
         <% } %>
         <a class="btn btn-primary" href="/clients/new">
           <i class="fa-solid fa-plus cmc-i" aria-hidden="true"></i>
-          <span>Aggiungi cliente</span>
+          <span><%= tr("Aggiungi cliente") %></span>
         </a>
       </div>
     </section>
 
-    <section class="cmc-clients-summary mb-4" aria-label="Riepilogo clienti">
+    <section class="cmc-clients-summary mb-4" aria-label="<%= tr("Riepilogo clienti") %>">
       <% summaryItems.forEach((item) => { %>
         <article class="cmc-clients-summary__card cmc-clients-summary__card--<%= item.tone %>">
           <div class="cmc-clients-summary__icon" aria-hidden="true">
@@ -203,103 +204,103 @@
           <div>
             <h2 class="cmc-cardhead__title">
               <i class="fa-solid fa-sliders cmc-title-icon" aria-hidden="true"></i>
-              <span>Trova e filtra</span>
+              <span><%= tr("Trova e filtra") %></span>
             </h2>
             <div class="cmc-cardhead__subtitle">
-              Riduci il rumore e lascia in vista solo i clienti davvero rilevanti.
+              <%= tr("Riduci il rumore e lascia in vista solo i clienti davvero rilevanti.") %>
             </div>
           </div>
           <% if (hasActiveFilters) { %>
             <a class="btn btn-sm btn-outline-secondary" href="/clients">
               <i class="fa-solid fa-rotate-left cmc-i" aria-hidden="true"></i>
-              <span>Azzera filtri</span>
+              <span><%= tr("Azzera filtri") %></span>
             </a>
           <% } %>
         </div>
 
         <form class="row g-3 align-items-end cmc-clients-filter-form" method="get" action="/clients">
           <div class="col-12 col-lg-4">
-            <label class="form-label">Cerca</label>
+            <label class="form-label"><%= tr("Cerca") %></label>
             <input
               class="form-control"
               name="q"
-              placeholder="Es. Maria Rossi o 333..."
+              placeholder="<%= tr("Es. Maria Rossi o 333...") %>"
               value="<%= qSafe %>"
-              aria-label="Cerca cliente per nome o telefono">
+              aria-label="<%= tr("Cerca cliente per nome o telefono") %>">
           </div>
 
           <div class="col-6 col-md-4 col-lg-2">
-            <label class="form-label">Stato</label>
+            <label class="form-label"><%= tr("Stato") %></label>
             <select class="form-select" name="status">
-              <option value="all" <%= statusFilterSafe === 'all' ? 'selected' : '' %>>Tutti</option>
-              <option value="trial" <%= statusFilterSafe === 'trial' ? 'selected' : '' %>>In prova</option>
-              <option value="active" <%= statusFilterSafe === 'active' ? 'selected' : '' %>>Attivi</option>
-              <option value="expiring" <%= statusFilterSafe === 'expiring' ? 'selected' : '' %>>In scadenza</option>
-              <option value="expired" <%= statusFilterSafe === 'expired' ? 'selected' : '' %>>Scaduti</option>
-              <option value="suspended" <%= statusFilterSafe === 'suspended' ? 'selected' : '' %>>Sospesi</option>
+              <option value="all" <%= statusFilterSafe === 'all' ? 'selected' : '' %>><%= tr("Tutti") %></option>
+              <option value="trial" <%= statusFilterSafe === 'trial' ? 'selected' : '' %>><%= tr("In prova") %></option>
+              <option value="active" <%= statusFilterSafe === 'active' ? 'selected' : '' %>><%= tr("Attivi") %></option>
+              <option value="expiring" <%= statusFilterSafe === 'expiring' ? 'selected' : '' %>><%= tr("In scadenza") %></option>
+              <option value="expired" <%= statusFilterSafe === 'expired' ? 'selected' : '' %>><%= tr("Scaduti") %></option>
+              <option value="suspended" <%= statusFilterSafe === 'suspended' ? 'selected' : '' %>><%= tr("Sospesi") %></option>
             </select>
           </div>
 
           <div class="col-6 col-md-4 col-lg-2">
-            <label class="form-label">Servizio</label>
+            <label class="form-label"><%= tr("Servizio") %></label>
             <select class="form-select" name="service">
-              <option value="all" <%= serviceFilterSafe === 'all' ? 'selected' : '' %>>Tutti</option>
+              <option value="all" <%= serviceFilterSafe === 'all' ? 'selected' : '' %>><%= tr("Tutti") %></option>
               <option value="counseling" <%= serviceFilterSafe === 'counseling' ? 'selected' : '' %>>Counseling</option>
               <option value="matwork" <%= serviceFilterSafe === 'matwork' ? 'selected' : '' %>>Pilates Matwork</option>
               <option value="reformer" <%= serviceFilterSafe === 'reformer' ? 'selected' : '' %>>Pilates Reformer</option>
-              <option value="prepost" <%= serviceFilterSafe === 'prepost' ? 'selected' : '' %>>Pre/Post Parto</option>
+              <option value="prepost" <%= serviceFilterSafe === 'prepost' ? 'selected' : '' %>><%= tr("Pre/Post Parto") %></option>
               <option value="combo" <%= serviceFilterSafe === 'combo' ? 'selected' : '' %>>Pilates Combo</option>
             </select>
           </div>
 
           <div class="col-6 col-md-4 col-lg-2">
-            <label class="form-label">Rinnovo</label>
+            <label class="form-label"><%= tr("Rinnovo") %></label>
             <select class="form-select" name="renewal">
-              <option value="all" <%= renewalFilterSafe === 'all' ? 'selected' : '' %>>Tutti</option>
-              <option value="today" <%= renewalFilterSafe === 'today' ? 'selected' : '' %>>In rinnovo oggi</option>
+              <option value="all" <%= renewalFilterSafe === 'all' ? 'selected' : '' %>><%= tr("Tutti") %></option>
+              <option value="today" <%= renewalFilterSafe === 'today' ? 'selected' : '' %>><%= tr("In rinnovo oggi") %></option>
             </select>
           </div>
 
           <% if (canUseReceiptTools) { %>
             <div class="col-6 col-md-4 col-lg-2">
-              <label class="form-label">Link ricevute</label>
+              <label class="form-label"><%= tr("Link ricevute") %></label>
               <select class="form-select" name="receiptLinkActivity">
-                <option value="all" <%= receiptLinkActivityFilterSafe === 'all' ? 'selected' : '' %>>Tutti</option>
-                <option value="never_used" <%= receiptLinkActivityFilterSafe === 'never_used' ? 'selected' : '' %>>Mai aperto</option>
-                <option value="opened" <%= receiptLinkActivityFilterSafe === 'opened' ? 'selected' : '' %>>Solo aperto/usato</option>
-                <option value="upload_started" <%= receiptLinkActivityFilterSafe === 'upload_started' ? 'selected' : '' %>>Upload avviato</option>
-                <option value="uploaded" <%= receiptLinkActivityFilterSafe === 'uploaded' ? 'selected' : '' %>>Ricevuta caricata</option>
+                <option value="all" <%= receiptLinkActivityFilterSafe === 'all' ? 'selected' : '' %>><%= tr("Tutti") %></option>
+                <option value="never_used" <%= receiptLinkActivityFilterSafe === 'never_used' ? 'selected' : '' %>><%= tr("Mai aperto") %></option>
+                <option value="opened" <%= receiptLinkActivityFilterSafe === 'opened' ? 'selected' : '' %>><%= tr("Solo aperto/usato") %></option>
+                <option value="upload_started" <%= receiptLinkActivityFilterSafe === 'upload_started' ? 'selected' : '' %>><%= tr("Upload avviato") %></option>
+                <option value="uploaded" <%= receiptLinkActivityFilterSafe === 'uploaded' ? 'selected' : '' %>><%= tr("Ricevuta caricata") %></option>
               </select>
             </div>
           <% } %>
 
           <div class="col-6 col-md-4 col-lg-2">
-            <label class="form-label">Ordina</label>
+            <label class="form-label"><%= tr("Ordina") %></label>
             <select class="form-select" name="sort">
-              <option value="name_asc" <%= sortSafe === 'name_asc' ? 'selected' : '' %>>Nome A-Z</option>
-              <option value="name_desc" <%= sortSafe === 'name_desc' ? 'selected' : '' %>>Nome Z-A</option>
-              <option value="service_asc" <%= sortSafe === 'service_asc' ? 'selected' : '' %>>Servizio A-Z</option>
-              <option value="service_desc" <%= sortSafe === 'service_desc' ? 'selected' : '' %>>Servizio Z-A</option>
+              <option value="name_asc" <%= sortSafe === 'name_asc' ? 'selected' : '' %>><%= tr("Nome A-Z") %></option>
+              <option value="name_desc" <%= sortSafe === 'name_desc' ? 'selected' : '' %>><%= tr("Nome Z-A") %></option>
+              <option value="service_asc" <%= sortSafe === 'service_asc' ? 'selected' : '' %>><%= tr("Servizio A-Z") %></option>
+              <option value="service_desc" <%= sortSafe === 'service_desc' ? 'selected' : '' %>><%= tr("Servizio Z-A") %></option>
               <% if (canUseReceiptTools) { %>
-                <option value="price_desc" <%= sortSafe === 'price_desc' ? 'selected' : '' %>>Prezzo alto-basso</option>
-                <option value="price_asc" <%= sortSafe === 'price_asc' ? 'selected' : '' %>>Prezzo basso-alto</option>
+                <option value="price_desc" <%= sortSafe === 'price_desc' ? 'selected' : '' %>><%= tr("Prezzo alto-basso") %></option>
+                <option value="price_asc" <%= sortSafe === 'price_asc' ? 'selected' : '' %>><%= tr("Prezzo basso-alto") %></option>
               <% } %>
-              <option value="end_asc" <%= sortSafe === 'end_asc' ? 'selected' : '' %>>Fine piu vicina</option>
-              <option value="end_desc" <%= sortSafe === 'end_desc' ? 'selected' : '' %>>Fine piu lontana</option>
-              <option value="updated_desc" <%= sortSafe === 'updated_desc' ? 'selected' : '' %>>Aggiornati di recente</option>
+              <option value="end_asc" <%= sortSafe === 'end_asc' ? 'selected' : '' %>><%= tr("Fine piu vicina") %></option>
+              <option value="end_desc" <%= sortSafe === 'end_desc' ? 'selected' : '' %>><%= tr("Fine piu lontana") %></option>
+              <option value="updated_desc" <%= sortSafe === 'updated_desc' ? 'selected' : '' %>><%= tr("Aggiornati di recente") %></option>
             </select>
           </div>
 
           <div class="col-12 col-lg-2 cmc-clients-filter-form__actions">
-            <button class="btn btn-primary w-100" data-saving-text="Aggiorno...">
+            <button class="btn btn-primary w-100" data-saving-text="<%= tr("Aggiorno...") %>">
               <i class="fa-solid fa-filter cmc-i" aria-hidden="true"></i>
-              <span>Applica</span>
+              <span><%= tr("Applica") %></span>
             </button>
           </div>
         </form>
 
         <% if (activeFilters.length) { %>
-          <div class="cmc-clients-active-filters" aria-label="Filtri attivi">
+          <div class="cmc-clients-active-filters" aria-label="<%= tr("Filtri attivi") %>">
             <% activeFilters.forEach((filter) => { %>
               <span class="cmc-chip cmc-clients-active-filters__chip">
                 <i class="<%= filter.icon %> cmc-i" aria-hidden="true"></i>
@@ -313,19 +314,19 @@
 
     <% if (importFlashSafe) { %>
       <div class="alert alert-<%= importFlashSafe.type %> mb-3" style="white-space: pre-line;">
-        <strong>Import CSV:</strong> <%= importFlashSafe.text %>
+        <strong><%= tr("Import CSV:") %></strong> <%= importFlashSafe.text %>
       </div>
     <% } %>
 
     <details class="cmc-details cmc-clients-import mb-4" <%= importFlashSafe ? 'open' : '' %>>
       <summary class="cmc-details__summary">
         <i class="fa-solid fa-file-csv cmc-i" aria-hidden="true"></i>
-        Importa clienti da CSV
+        <%= tr("Importa clienti da CSV") %>
       </summary>
       <div class="cmc-details__body">
         <div class="small-muted mb-3">
-          Campi minimi: <strong>fullName</strong> e <strong>phone</strong>.
-          <a href="/clients/import-template">Scarica template CSV</a>
+          <%= tr("Campi minimi:") %> <strong><%= tr("fullName") %></strong> e <strong>phone</strong>.
+          <a href="/clients/import-template"><%= tr("Scarica template CSV") %></a>
         </div>
 
         <form
@@ -333,22 +334,22 @@
           method="post"
           action="/clients/import"
           enctype="multipart/form-data"
-          data-confirm="Vuoi importare questo CSV?">
+          data-confirm="<%= tr("Vuoi importare questo CSV?") %>">
           <div class="col-lg-5">
-            <label class="form-label">File CSV</label>
+            <label class="form-label"><%= tr("File CSV") %></label>
             <input class="form-control" type="file" name="file" accept=".csv,text/csv" required>
           </div>
           <div class="col-lg-5">
-            <label class="form-label">Modalita su telefono gia esistente</label>
+            <label class="form-label"><%= tr("Modalita su telefono gia esistente") %></label>
             <select class="form-select" name="updateMode">
-              <option value="replace" selected>Replace: sovrascrivi i dati del cliente</option>
-              <option value="merge">Merge: aggiorna solo i campi valorizzati nel CSV</option>
+              <option value="replace" selected><%= tr("Replace: sovrascrivi i dati del cliente") %></option>
+              <option value="merge"><%= tr("Merge: aggiorna solo i campi valorizzati nel CSV") %></option>
             </select>
           </div>
           <div class="col-lg-2">
-            <button class="btn btn-outline-primary w-100" data-saving-text="Importo...">
+            <button class="btn btn-outline-primary w-100" data-saving-text="<%= tr("Importo...") %>">
               <i class="fa-solid fa-upload cmc-i" aria-hidden="true"></i>
-              <span>Importa</span>
+              <span><%= tr("Importa") %></span>
             </button>
           </div>
         </form>
@@ -357,18 +358,18 @@
 
     <section class="cmc-clients-results mb-3">
       <div>
-        <h2 class="h5 mb-1">Elenco clienti</h2>
+        <h2 class="h5 mb-1"><%= tr("Elenco clienti") %></h2>
         <div class="small-muted">
           <% if (paginationSafe.totalClients > 0) { %>
-            Mostrati <strong><%= firstItem %>-<%= lastItem %></strong> di <strong><%= paginationSafe.totalClients %></strong> clienti.
+            <%= tr("Mostrati") %> <strong><%= firstItem %>-<%= lastItem %></strong> di <strong><%= paginationSafe.totalClients %></strong> <%= tr("clienti.") %>
           <% } else { %>
-            Nessun cliente da mostrare.
+            <%= tr("Nessun cliente da mostrare.") %>
           <% } %>
         </div>
       </div>
       <% if (paginationSafe.totalPages > 1) { %>
         <div class="cmc-clients-results__page">
-          Pagina <strong><%= paginationSafe.page %></strong> di <strong><%= paginationSafe.totalPages %></strong>
+          <%= tr("Pagina") %> <strong><%= paginationSafe.page %></strong> di <strong><%= paginationSafe.totalPages %></strong>
         </div>
       <% } %>
     </section>
@@ -378,19 +379,19 @@
         <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
         <div>
           <div class="cmc-clients-empty__title">
-            Nessun risultato <%= qSafe ? ('per "' + qSafe + '"') : 'con i filtri correnti' %>
+            <%= tr("Nessun risultato") %> <%= qSafe ? ('per "' + qSafe + '"') : 'con i filtri correnti' %>
           </div>
           <div class="small-muted mt-1">
-            Prova ad allargare i criteri di ricerca oppure riparti dalla lista completa.
+            <%= tr("Prova ad allargare i criteri di ricerca oppure riparti dalla lista completa.") %>
           </div>
           <div class="d-flex flex-wrap gap-2 mt-3">
             <a class="btn btn-sm btn-outline-secondary" href="/clients">
               <i class="fa-solid fa-rotate-left cmc-i" aria-hidden="true"></i>
-              <span>Mostra tutti</span>
+              <span><%= tr("Mostra tutti") %></span>
             </a>
             <a class="btn btn-sm btn-primary" href="/clients/new">
               <i class="fa-solid fa-plus cmc-i" aria-hidden="true"></i>
-              <span>Aggiungi cliente</span>
+              <span><%= tr("Aggiungi cliente") %></span>
             </a>
           </div>
         </div>
@@ -399,18 +400,18 @@
       <div class="cmc-empty cmc-clients-empty mt-3">
         <i class="fa-solid fa-users" aria-hidden="true"></i>
         <div>
-          <div class="cmc-clients-empty__title">Nessun cliente ancora</div>
+          <div class="cmc-clients-empty__title"><%= tr("Nessun cliente ancora") %></div>
           <div class="small-muted mt-1">
-            Inizia con un nuovo inserimento manuale oppure importa l'anagrafica da CSV.
+            <%= tr("Inizia con un nuovo inserimento manuale oppure importa l'anagrafica da CSV.") %>
           </div>
           <div class="d-flex flex-wrap gap-2 mt-3">
             <a class="btn btn-sm btn-primary" href="/clients/new">
               <i class="fa-solid fa-plus cmc-i" aria-hidden="true"></i>
-              <span>Aggiungi cliente</span>
+              <span><%= tr("Aggiungi cliente") %></span>
             </a>
             <a class="btn btn-sm btn-outline-secondary" href="/clients/import-template">
               <i class="fa-solid fa-file-arrow-down cmc-i" aria-hidden="true"></i>
-              <span>Scarica template</span>
+              <span><%= tr("Scarica template") %></span>
             </a>
           </div>
         </div>
@@ -421,41 +422,41 @@
         action="/clients/bulk"
         class="cmc-bulk"
         data-bulk-form="1"
-        data-confirm="Confermi l'azione di massa sui clienti selezionati?">
+        data-confirm="<%= tr("Confermi l'azione di massa sui clienti selezionati?") %>">
         <input type="hidden" name="returnTo" value="<%= returnToSafe %>">
 
         <div class="cmc-bulk__toolbar">
           <div class="cmc-bulk__left">
             <label class="cmc-bulk__selectall">
-              <input type="checkbox" class="form-check-input" data-bulk-select-all aria-label="Seleziona tutti i clienti nella pagina">
-              <span>Seleziona pagina</span>
+              <input type="checkbox" class="form-check-input" data-bulk-select-all aria-label="<%= tr("Seleziona tutti i clienti nella pagina") %>">
+              <span><%= tr("Seleziona pagina") %></span>
             </label>
             <div class="cmc-bulk__selection">
-              <span class="small-muted">Selezionati</span>
+              <span class="small-muted"><%= tr("Selezionati") %></span>
               <strong data-bulk-count>0</strong>
             </div>
           </div>
 
           <div class="cmc-bulk__right">
-            <select class="form-select form-select-sm" name="bulkAction" data-bulk-action aria-label="Azione di massa">
-              <option value="">Azione di massa</option>
-              <option value="set_status">Cambia stato</option>
-              <option value="set_service">Cambia servizio</option>
-              <option value="set_instructor">Cambia insegnante</option>
-              <option value="set_end_date">Cambia scadenza</option>
-              <option value="delete">Elimina selezionati</option>
+            <select class="form-select form-select-sm" name="bulkAction" data-bulk-action aria-label="<%= tr("Azione di massa") %>">
+              <option value=""><%= tr("Azione di massa") %></option>
+              <option value="set_status"><%= tr("Cambia stato") %></option>
+              <option value="set_service"><%= tr("Cambia servizio") %></option>
+              <option value="set_instructor"><%= tr("Cambia insegnante") %></option>
+              <option value="set_end_date"><%= tr("Cambia scadenza") %></option>
+              <option value="delete"><%= tr("Elimina selezionati") %></option>
             </select>
             <select class="form-select form-select-sm" name="bulkStatus" data-bulk-target="set_status" hidden>
-              <option value="trial">In prova</option>
-              <option value="active">Attivo</option>
-              <option value="expired">Scaduto</option>
-              <option value="suspended">Sospeso</option>
+              <option value="trial"><%= tr("In prova") %></option>
+              <option value="active"><%= tr("Attivo") %></option>
+              <option value="expired"><%= tr("Scaduto") %></option>
+              <option value="suspended"><%= tr("Sospeso") %></option>
             </select>
             <select class="form-select form-select-sm" name="bulkService" data-bulk-target="set_service" hidden>
               <option value="counseling">Counseling</option>
               <option value="matwork">Pilates Matwork</option>
               <option value="reformer">Pilates Reformer</option>
-              <option value="prepost">Pre/Post Parto</option>
+              <option value="prepost"><%= tr("Pre/Post Parto") %></option>
             </select>
             <select class="form-select form-select-sm" name="bulkInstructor" data-bulk-target="set_instructor" hidden>
               <%- include('../partials/instructor-options', { selected: '' }) %>
@@ -465,18 +466,18 @@
               type="date"
               name="bulkEndDate"
               data-bulk-target="set_end_date"
-              aria-label="Nuova data di scadenza"
-              title="Nuova data di scadenza"
+              aria-label="<%= tr("Nuova data di scadenza") %>"
+              title="<%= tr("Nuova data di scadenza") %>"
               hidden
               disabled>
-            <button class="btn btn-sm btn-primary" type="submit" data-bulk-submit disabled data-saving-text="Applico...">
+            <button class="btn btn-sm btn-primary" type="submit" data-bulk-submit disabled data-saving-text="<%= tr("Applico...") %>">
               <i class="fa-solid fa-wand-magic-sparkles cmc-i" aria-hidden="true"></i>
-              <span>Applica</span>
+              <span><%= tr("Applica") %></span>
             </button>
           </div>
         </div>
 
-        <div class="cmc-client-list" role="list" aria-label="Elenco clienti con dati principali, stato e azioni disponibili.">
+        <div class="cmc-client-list" role="list" aria-label="<%= tr("Elenco clienti con dati principali, stato e azioni disponibili.") %>">
           <% clientsSafe.forEach(c => {
             const b = statusBadge(c.computedStatus || c.status);
             const derivedServiceText = c.derivedServiceText || serviceLabel(c.service);
@@ -557,7 +558,7 @@
                     <i class="<%= serviceIcon %>"></i>
                   </div>
                   <div class="cmc-client-service__body">
-                    <div class="cmc-client-service__label">Servizio</div>
+                    <div class="cmc-client-service__label"><%= tr("Servizio") %></div>
                     <div class="cmc-client-service__title"><%= derivedServiceText %></div>
                     <div class="cmc-client-service__subtitle">
                       <span><%= instructorText %></span>
@@ -571,25 +572,25 @@
 
                 <dl class="cmc-client-facts">
                   <div class="cmc-client-fact">
-                    <dt class="cmc-client-fact__label">Frequenza</dt>
+                    <dt class="cmc-client-fact__label"><%= tr("Frequenza") %></dt>
                     <dd class="cmc-client-fact__value"><%= derivedFrequencyText %></dd>
                   </div>
                   <div class="cmc-client-fact">
-                    <dt class="cmc-client-fact__label">Piano</dt>
+                    <dt class="cmc-client-fact__label"><%= tr("Piano") %></dt>
                     <dd class="cmc-client-fact__value"><%= planKindLabel(c.planKind) %></dd>
                   </div>
                   <div class="cmc-client-fact">
-                    <dt class="cmc-client-fact__label">Fine copertura</dt>
+                    <dt class="cmc-client-fact__label"><%= tr("Fine copertura") %></dt>
                     <dd class="cmc-client-fact__value"><%= endDateText %></dd>
                   </div>
                   <% if (hasReceiptInfo) { %>
                     <div class="cmc-client-fact cmc-client-fact--wide">
-                      <dt class="cmc-client-fact__label">Link ricevute</dt>
+                      <dt class="cmc-client-fact__label"><%= tr("Link ricevute") %></dt>
                       <dd class="cmc-client-fact__value cmc-client-fact__value--stack">
                         <div class="cmc-client-fact__badges">
                           <span class="badge <%= c.receiptLinkActivity.badgeClass %> cmc-client-card__status-badge"><%= c.receiptLinkActivity.badgeLabel %></span>
                           <% if (c.receiptLinkActivity.isLinkDisabled) { %>
-                            <span class="badge text-bg-danger cmc-client-card__status-badge">Link disattivato</span>
+                            <span class="badge text-bg-danger cmc-client-card__status-badge"><%= tr("Link disattivato") %></span>
                           <% } %>
                         </div>
                         <span class="cmc-client-fact__meta"><%= receiptActivityMeta(c.receiptLinkActivity) %></span>
@@ -602,11 +603,11 @@
               <div class="cmc-client-card__actions">
                 <a class="btn btn-sm btn-primary" href="/clients/<%= c.id %>">
                   <i class="fa-regular fa-folder-open cmc-i" aria-hidden="true"></i>
-                  <span>Apri scheda</span>
+                  <span><%= tr("Apri scheda") %></span>
                 </a>
                 <a class="btn btn-sm btn-outline-secondary" href="/clients/<%= c.id %>/edit">
                   <i class="fa-regular fa-pen-to-square cmc-i" aria-hidden="true"></i>
-                  <span>Modifica</span>
+                  <span><%= tr("Modifica") %></span>
                 </a>
 
                 <% if (c.showRenewButton) { %>
@@ -614,7 +615,7 @@
                     <input type="hidden" name="renewalMode" value="one_month">
                     <button class="btn btn-sm btn-outline-success w-100" type="submit">
                       <i class="fa-solid fa-rotate cmc-i" aria-hidden="true"></i>
-                      <span>Rinnova 1 mese</span>
+                      <span><%= tr("Rinnova 1 mese") %></span>
                     </button>
                   </form>
                 <% } %>
@@ -630,7 +631,7 @@
                       title="Azioni link unico bonifici per <%= c.fullName %>"
                       data-copied-label="Copiato">
                       <i class="fa-solid fa-link cmc-i" aria-hidden="true"></i>
-                      <span>Ricevuta</span>
+                      <span><%= tr("Ricevuta") %></span>
                     </button>
                     <ul class="dropdown-menu dropdown-menu-end">
                       <li>
@@ -643,7 +644,7 @@
                           <%= waReceiptBase ? '' : 'disabled' %>
                           title="<%= waReceiptBase ? 'Apri WhatsApp con messaggio precompilato' : 'Numero non disponibile per WhatsApp' %>">
                           <i class="fa-brands fa-whatsapp me-2" aria-hidden="true"></i>
-                          Invia su WhatsApp
+                          <%= tr("Invia su WhatsApp") %>
                         </button>
                       </li>
                       <li>
@@ -653,7 +654,7 @@
                           data-receipt-copy-action
                           data-receipt-path="<%= receiptPath %>">
                           <i class="fa-solid fa-link me-2" aria-hidden="true"></i>
-                          Copia link unico bonifici
+                          <%= tr("Copia link unico bonifici") %>
                         </button>
                       </li>
                     </ul>
@@ -666,31 +667,31 @@
       </form>
 
       <% if (paginationSafe.totalPages > 1) { %>
-        <nav class="cmc-clients-pagination mt-4" aria-label="Paginazione clienti">
+        <nav class="cmc-clients-pagination mt-4" aria-label="<%= tr("Paginazione clienti") %>">
           <% if (paginationSafe.hasPrev) { %>
             <a class="btn btn-sm btn-outline-secondary" href="<%= pageHref(paginationSafe.page - 1) %>">
               <i class="fa-solid fa-arrow-left cmc-i" aria-hidden="true"></i>
-              <span>Pagina precedente</span>
+              <span><%= tr("Pagina precedente") %></span>
             </a>
           <% } else { %>
             <span class="btn btn-sm btn-outline-secondary disabled" aria-disabled="true" tabindex="-1">
               <i class="fa-solid fa-arrow-left cmc-i" aria-hidden="true"></i>
-              <span>Pagina precedente</span>
+              <span><%= tr("Pagina precedente") %></span>
             </span>
           <% } %>
 
           <div class="cmc-clients-pagination__status">
-            Pagina <strong><%= paginationSafe.page %></strong> di <strong><%= paginationSafe.totalPages %></strong>
+            <%= tr("Pagina") %> <strong><%= paginationSafe.page %></strong> di <strong><%= paginationSafe.totalPages %></strong>
           </div>
 
           <% if (paginationSafe.hasNext) { %>
             <a class="btn btn-sm btn-outline-secondary" href="<%= pageHref(paginationSafe.page + 1) %>">
-              <span>Pagina successiva</span>
+              <span><%= tr("Pagina successiva") %></span>
               <i class="fa-solid fa-arrow-right cmc-i" aria-hidden="true"></i>
             </a>
           <% } else { %>
             <span class="btn btn-sm btn-outline-secondary disabled" aria-disabled="true" tabindex="-1">
-              <span>Pagina successiva</span>
+              <span><%= tr("Pagina successiva") %></span>
               <i class="fa-solid fa-arrow-right cmc-i" aria-hidden="true"></i>
             </span>
           <% } %>

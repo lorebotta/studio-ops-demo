@@ -109,7 +109,10 @@ function itDayLabel(dateISO) {
   return `${names[d.day()]} ${d.format("DD/MM")}`;
 }
 
-function calendarDateParts(dateISO) {
+const englishWeekday = new Intl.DateTimeFormat("en-GB", { weekday: "long", timeZone: "UTC" });
+const englishMonth = new Intl.DateTimeFormat("en-GB", { month: "long", timeZone: "UTC" });
+
+function calendarDateParts(dateISO, locale) {
   const d = dayjs(dateISO);
   const weekdays = [
     "Domenica",
@@ -135,22 +138,26 @@ function calendarDateParts(dateISO) {
     "dicembre",
   ];
 
+  const date = new Date(d.format("YYYY-MM-DD") + "T12:00:00Z");
+  const weekday = locale === "en-GB" ? englishWeekday.format(date) : weekdays[d.day()];
+  const month = locale === "en-GB" ? englishMonth.format(date) : months[d.month()];
+
   return {
-    weekday: weekdays[d.day()],
-    weekdayShort: weekdays[d.day()].slice(0, 3),
+    weekday,
+    weekdayShort: weekday.slice(0, 3),
     dayNumber: d.format("D"),
-    month: months[d.month()],
-    monthShort: months[d.month()].slice(0, 3),
+    month,
+    monthShort: month.slice(0, 3),
     year: d.format("YYYY"),
-    human: `${weekdays[d.day()]} ${d.format("D")} ${months[d.month()]}`,
+    human: `${weekday} ${d.format("D")} ${month}`,
   };
 }
 
-function calendarWeekLabel(weekStartISO, weekEndISO) {
+function calendarWeekLabel(weekStartISO, weekEndISO, locale) {
   const start = dayjs(weekStartISO);
   const end = dayjs(weekEndISO);
-  const startParts = calendarDateParts(weekStartISO);
-  const endParts = calendarDateParts(weekEndISO);
+  const startParts = calendarDateParts(weekStartISO, locale);
+  const endParts = calendarDateParts(weekEndISO, locale);
 
   if (start.year() !== end.year()) {
     return `${start.format("D")} ${startParts.month} ${startParts.year} – ${end.format("D")} ${endParts.month} ${endParts.year}`;
@@ -161,8 +168,8 @@ function calendarWeekLabel(weekStartISO, weekEndISO) {
   return `${start.format("D")}–${end.format("D")} ${endParts.month} ${endParts.year}`;
 }
 
-function calendarMonthLabel(dateISO) {
-  const parts = calendarDateParts(dateISO);
+function calendarMonthLabel(dateISO, locale) {
+  const parts = calendarDateParts(dateISO, locale);
   return `${parts.month.charAt(0).toUpperCase()}${parts.month.slice(1)} ${parts.year}`;
 }
 
@@ -1257,6 +1264,7 @@ router.get(
     const calendarView = safeEnum(req.query.view, ["week", "month"], "week");
     const weekStartISO = mondayStart(dateParam);
     const weekEndISO = dayjs(weekStartISO).add(6, "day").format("YYYY-MM-DD");
+    const locale = res.locals?.formatLocale;
     const monthStartISO = dayjs(dateParam).startOf("month").format("YYYY-MM-DD");
     const monthEndISO = dayjs(dateParam).endOf("month").format("YYYY-MM-DD");
     const monthGridStartISO = mondayStart(monthStartISO);
@@ -1364,7 +1372,7 @@ router.get(
       days.push({
         date: d,
         label: itDayLabel(d),
-        ...calendarDateParts(d),
+        ...calendarDateParts(d, locale),
         isToday: d === nowDate,
         isSelected: d === dateParam,
         sessions: daySessions,
@@ -1389,7 +1397,7 @@ router.get(
       monthDays.push({
         date: d,
         label: itDayLabel(d),
-        ...calendarDateParts(d),
+        ...calendarDateParts(d, locale),
         isToday: d === nowDate,
         isSelected: d === dateParam,
         isCurrentMonth,
@@ -1474,10 +1482,10 @@ router.get(
       monthDays,
       weekStart: weekStartISO,
       weekEnd: weekEndISO,
-      weekLabel: calendarWeekLabel(weekStartISO, weekEndISO),
+      weekLabel: calendarWeekLabel(weekStartISO, weekEndISO, locale),
       monthStart: monthStartISO,
       monthEnd: monthEndISO,
-      monthLabel: calendarMonthLabel(monthStartISO),
+      monthLabel: calendarMonthLabel(monthStartISO, locale),
       periodStart: periodStartISO,
       periodEnd: periodEndISO,
       prevDate:

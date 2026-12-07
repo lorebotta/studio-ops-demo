@@ -1,3 +1,4 @@
+<% const tr = typeof t === "function" ? t : (message) => message; %>
 <%- include('../partials/head') %>
 <%- include('../partials/nav') %>
 
@@ -5,14 +6,14 @@
   <div class="container container-max py-4">
     <div class="d-flex align-items-end justify-content-between flex-wrap gap-2 mb-3">
       <div>
-        <h1 class="page-title h3 mb-1">Nuovo utente</h1>
-        <div class="small-muted">Crea un nuovo accesso</div>
+        <h1 class="page-title h3 mb-1"><%= tr("Nuovo utente") %></h1>
+        <div class="small-muted"><%= tr("Crea un nuovo accesso") %></div>
       </div>
-      <a class="btn btn-outline-secondary" href="/users">Torna agli utenti</a>
+      <a class="btn btn-outline-secondary" href="/users"><%= tr("Torna agli utenti") %></a>
     </div>
 
     <% if (error) { %>
-      <div class="alert alert-danger"><strong>Attenzione:</strong> <%= error %></div>
+      <div class="alert alert-danger"><strong><%= tr("Attenzione:") %></strong> <%= tr(error) %></div>
     <% } %>
 
     <div class="card card--static">
@@ -20,31 +21,31 @@
         <form method="post" action="/users" class="row g-3">
           <div class="col-12 col-md-6">
             <label class="form-label">Username</label>
-            <input class="form-control" name="username" placeholder="es. livia" required>
-            <div class="small-muted mt-1">3–24 caratteri: lettere, numeri, punto, trattino, underscore.</div>
+            <input class="form-control" name="username" placeholder="<%= tr("es. livia") %>" required>
+            <div class="small-muted mt-1"><%= tr("3–24 caratteri: lettere, numeri, punto, trattino, underscore.") %></div>
           </div>
 
           <div class="col-12 col-md-6">
-            <label class="form-label">Ruolo</label>
+            <label class="form-label"><%= tr("Ruolo") %></label>
             <select class="form-select" name="role">
-              <option value="staff" selected>staff (non vede prezzi/ricavi)</option>
-              <option value="admin">admin (vede tutto)</option>
+              <option value="staff" selected><%= tr("staff (non vede prezzi/ricavi)") %></option>
+              <option value="admin"><%= tr("admin (vede tutto)") %></option>
             </select>
           </div>
 
           <div class="col-12 col-md-6">
             <label class="form-label">Password</label>
             <input class="form-control" type="password" name="password" required>
-            <div class="small-muted mt-1">Minimo 8 caratteri.</div>
+            <div class="small-muted mt-1"><%= tr("Minimo 8 caratteri.") %></div>
           </div>
 
           <div class="col-12 col-md-6">
-            <label class="form-label">Conferma password</label>
+            <label class="form-label"><%= tr("Conferma password") %></label>
             <input class="form-control" type="password" name="password2" required>
           </div>
 
           <div class="col-12">
-            <button class="btn btn-primary w-100 w-md-auto">Crea utente</button>
+            <button class="btn btn-primary w-100 w-md-auto"><%= tr("Crea utente") %></button>
           </div>
         </form>
       </div>

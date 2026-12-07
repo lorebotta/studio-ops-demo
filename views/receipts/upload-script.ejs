@@ -52,9 +52,9 @@
   if (nameCheck) { nameCheck.addEventListener('change', syncName); syncName(); }
   function syncSubmit() {
     submit.disabled = uploading || !prepared || !privacy.checked;
-    label.textContent = !prepared ? 'Prima scegli la foto o il PDF'
-      : !privacy.checked ? 'Conferma la presa visione per inviare'
-      : 'Invia la tua ricevuta';
+    label.textContent = !prepared ? (document.documentElement.lang === "en" ? "First choose the photo or PDF" : 'Prima scegli la foto o il PDF')
+      : !privacy.checked ? (document.documentElement.lang === "en" ? "Confirm viewing capture to send" : 'Conferma la presa visione per inviare')
+      : (document.documentElement.lang === "en" ? "Send your receipt" : 'Invia la tua ricevuta');
   }
   privacy.addEventListener('change', syncSubmit);
   function mime(file) {
@@ -87,9 +87,9 @@
     if (uploading) return;
     var current = ++revision;
     prepared = null; syncSubmit(); clearError();
-    if (!file || !file.size) { showError('Il documento è vuoto. Scegli un altro file.'); return; }
-    if (!allowed.includes(mime(file))) { showError('Scegli una foto JPG, PNG, WEBP, HEIC oppure un PDF.'); return; }
-    if (file.size > 30 * 1024 * 1024) { showError('Questo file è troppo grande. Scegli il PDF della banca o una foto più piccola.'); return; }
+    if (!file || !file.size) { showError((document.documentElement.lang === "en" ? "The document is empty. Choose another file." : 'Il documento è vuoto. Scegli un altro file.')); return; }
+    if (!allowed.includes(mime(file))) { showError((document.documentElement.lang === "en" ? "Choose a photo JPG, PNG, WEBP, HEIC or a PDF." : 'Scegli una foto JPG, PNG, WEBP, HEIC oppure un PDF.')); return; }
+    if (file.size > 30 * 1024 * 1024) { showError((document.documentElement.lang === "en" ? "This file is too large. Choose the bank PDF or a smaller photo." : 'Questo file è troppo grande. Scegli il PDF della banca o una foto più piccola.')); return; }
     fileName.textContent = file.name; fileSize.textContent = size(file.size);
     fileStatus.textContent = 'Documento scelto';
     preview.style.display = 'flex'; dropzone.style.display = 'none';
@@ -105,11 +105,11 @@
     if (current !== revision) return;
     panel.hidden = true;
     if (result.size > maxBytes) {
-      label.textContent = 'Scegli un file più piccolo';
+      label.textContent = (document.documentElement.lang === "en" ? "Choose a smaller file" : 'Scegli un file più piccolo');
       showError('Il file supera il limite di ' + size(maxBytes) + '. Scegli il PDF della banca o una foto più piccola.'); return;
     }
     prepared = result;
-    fileStatus.textContent = result === file ? 'Pronto per l’invio' : 'Foto ottimizzata, pronta per l’invio';
+    fileStatus.textContent = result === file ? (document.documentElement.lang === "en" ? "Ready to ship" : 'Pronto per l’invio') : (document.documentElement.lang === "en" ? "Optimized photo, ready to send" : 'Foto ottimizzata, pronta per l’invio');
     fileSize.textContent = result === file ? size(file.size) : size(file.size) + ' → ' + size(result.size);
     syncSubmit();
   }
@@ -140,7 +140,7 @@
     uploading = false; form.removeAttribute('data-uploading');
     previousControls.forEach(function (item) { item.control.disabled = item.disabled; });
     syncSubmit();
-    label.textContent = 'Riprova l’invio'; panel.hidden = true;
+    label.textContent = (document.documentElement.lang === "en" ? "Retry Send" : 'Riprova l’invio'); panel.hidden = true;
   }
   function avoidLeaving(event) { if (uploading) { event.preventDefault(); event.returnValue = ''; } }
   window.addEventListener('beforeunload', avoidLeaving);
@@ -173,7 +173,7 @@
       lastProgress = Date.now(); progress('File trasferito. Salvataggio in corso', 'Attendi la conferma: non devi inviare di nuovo il documento.');
     };
     var slowTimer = setInterval(function () {
-      if (Date.now() - (lastProgress || Date.now()) > 12000) detail.textContent = 'La connessione sta impiegando più tempo. L’invio è ancora in corso: mantieni aperta la pagina.';
+      if (Date.now() - (lastProgress || Date.now()) > 12000) detail.textContent = (document.documentElement.lang === "en" ? "The connection is taking longer. Sending is still ongoing: keep the page open." : 'La connessione sta impiegando più tempo. L’invio è ancora in corso: mantieni aperta la pagina.');
     }, 3000);
     function failure(message) { clearInterval(slowTimer); restore(); showError(message); }
     xhr.onerror = function () { failure('La connessione si è interrotta. Il documento è ancora selezionato: controlla la connessione e riprova. Se era già arrivato, te lo segnaleremo.'); };
@@ -186,7 +186,7 @@
         uploading = false; window.removeEventListener('beforeunload', avoidLeaving);
         var success = document.getElementById('uploadSuccess').content.cloneNode(true);
         var card = document.querySelector('.cmc-upload-card'); card.replaceChildren(success);
-        document.title = 'Ricevuta inviata - Studio Demo'; card.querySelector('h1').focus();
+        document.title = (document.documentElement.lang === "en" ? "Received Sent - Studio Ops Demo" : 'Ricevuta inviata - Studio Ops Demo'); card.querySelector('h1').focus();
         return;
       }
       var message = response && response.error;

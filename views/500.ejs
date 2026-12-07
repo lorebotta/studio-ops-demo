@@ -1,3 +1,4 @@
+<% const tr = typeof t === "function" ? t : (message) => message; %>
 <%- include('partials/head') %>
 
 <%- include('partials/nav') %>
@@ -11,9 +12,9 @@
             <i class="fa-solid fa-bug" aria-hidden="true"></i>
           </div>
           <div class="cmc-error-code">500</div>
-          <h1 class="h4 mb-2">Errore interno</h1>
+          <h1 class="h4 mb-2"><%= tr("Errore interno") %></h1>
           <p class="small-muted mb-4">
-            Si &egrave; verificato un errore imprevisto. Riprova tra qualche istante. Se il problema persiste, contatta l'assistenza.
+            <%= tr("Si è verificato un errore imprevisto. Riprova tra qualche istante. Se il problema persiste, contatta l'assistenza.") %>
           </p>
           <div class="d-flex justify-content-center gap-3 flex-wrap">
             <a href="/" class="btn btn-primary">

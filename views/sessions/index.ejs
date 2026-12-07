@@ -1,3 +1,4 @@
+<% const tr = typeof t === "function" ? t : (message) => message; %>
     <%- include('../partials/head') %>
     <%- include('../partials/nav') %>
 
@@ -5,12 +6,12 @@
       <div class="container container-max py-4">
         <div class="d-flex justify-content-between align-items-end flex-wrap gap-2 mb-3">
           <div>
-            <h1 class="page-title h3 mb-1">Elenco lezioni e appuntamenti</h1>
-            <div class="small-muted">Qui vedi l’elenco. Per lavorare più veloce usa il Calendario.</div>
+            <h1 class="page-title h3 mb-1"><%= tr("Elenco lezioni e appuntamenti") %></h1>
+            <div class="small-muted"><%= tr("Qui vedi l’elenco. Per lavorare più veloce usa il Calendario.") %></div>
           </div>
           <div class="d-flex gap-2 flex-wrap">
-            <a class="btn btn-outline-primary" href="/calendar?date=<%= from %>">Apri calendario</a>
-            <a class="btn btn-accent" href="/sessions/new">Crea lezione/appuntamento</a>
+            <a class="btn btn-outline-primary" href="/calendar?date=<%= from %>"><%= tr("Apri calendario") %></a>
+            <a class="btn btn-accent" href="/sessions/new"><%= tr("Crea lezione/appuntamento") %></a>
           </div>
         </div>
 
@@ -24,7 +25,7 @@
             <input class="form-control" type="date" name="to" value="<%= to %>">
           </div>
           <div class="col-md-2 d-flex align-items-end">
-            <button class="btn btn-outline-primary w-100">Filtra</button>
+            <button class="btn btn-outline-primary w-100"><%= tr("Filtra") %></button>
           </div>
         </form>
 
@@ -32,30 +33,30 @@
           <table class="table table-hover mb-0">
             <thead>
               <tr>
-                <th>Data</th>
-                <th>Orario</th>
-                <th>Tipo</th>
-                <th class="d-none d-md-table-cell">Insegnante</th>
-                <th class="d-none d-lg-table-cell">Capienza</th>
-                <th>Iscritti</th>
+                <th><%= tr("Data") %></th>
+                <th><%= tr("Orario") %></th>
+                <th><%= tr("Tipo") %></th>
+                <th class="d-none d-md-table-cell"><%= tr("Insegnante") %></th>
+                <th class="d-none d-lg-table-cell"><%= tr("Capienza") %></th>
+                <th><%= tr("Iscritti") %></th>
                 <th class="text-end"></th>
               </tr>
             </thead>
             <tbody>
               <% if (!sessions.length) { %>
-                <tr><td colspan="7" class="p-4 small-muted">Nessuna lezione/appuntamento nel periodo selezionato.</td></tr>
+                <tr><td colspan="7" class="p-4 small-muted"><%= tr("Nessuna lezione/appuntamento nel periodo selezionato.") %></td></tr>
               <% } %>
 
               <% sessions.forEach(s => { %>
                 <tr>
                   <td><%= s.date %></td>
                   <td><%= s.startTime %>–<%= s.endTime %></td>
-                  <td><a href="/sessions/<%= s.id %>"><%= serviceLabel(s.service) %></a></td>
-                  <td class="d-none d-md-table-cell"><%= instructorLabel(s.instructor) %></td>
+                  <td><a href="/sessions/<%= s.id %>"><%= tr(serviceLabel(s.service)) %></a></td>
+                  <td class="d-none d-md-table-cell"><%= tr(instructorLabel(s.instructor)) %></td>
                   <td class="d-none d-lg-table-cell"><%= s.capacity %></td>
                   <td><strong><%= s.enrolled %></strong></td>
                   <td class="text-end">
-                    <a class="btn btn-sm btn-outline-primary" href="/sessions/<%= s.id %>">Apri</a>
+                    <a class="btn btn-sm btn-outline-primary" href="/sessions/<%= s.id %>"><%= tr("Apri") %></a>
                   </td>
                 </tr>
               <% }) %>

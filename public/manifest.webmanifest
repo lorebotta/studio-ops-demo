@@ -1,6 +1,6 @@
 {
-  "name": "Studio Demo",
-  "short_name": "Studio Demo",
+  "name": "Studio Ops Demo",
+  "short_name": "Studio Ops Demo",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

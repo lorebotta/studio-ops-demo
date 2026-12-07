@@ -1,3 +1,4 @@
+<% const tr = typeof t === "function" ? t : (message) => message; %>
             <%- include('partials/head') %>
             <%- include('partials/nav') %>
 
@@ -12,19 +13,19 @@
 
                       <div class="cmc-hero__meta small-muted">
                         <i class="fa-solid fa-calendar-days cmc-i cmc-title-icon" aria-hidden="true"></i>
-                        <span>Oggi: <strong><%= today %></strong></span>
+                        <span><%= tr("Oggi:") %> <strong><%= today %></strong></span>
                       </div>
                     </div>
 
                     <div class="d-flex align-items-center gap-2 flex-wrap">
                       <a class="btn btn-outline-secondary" href="/calendar?date=<%= today %>">
                         <i class="fa-solid fa-calendar-days cmc-i" aria-hidden="true"></i>
-                        <span>Calendario</span>
+                        <span><%= tr("Calendario") %></span>
                       </a>
                       <% if (canSeeMoney) { %>
                         <a class="btn btn-outline-secondary" href="/due-payments">
                           <i class="fa-solid fa-euro-sign cmc-i" aria-hidden="true"></i>
-                          <span>Da incassare</span>
+                          <span><%= tr("Da incassare") %></span>
                         </a>
                       <% } %>
                     </div>
@@ -34,18 +35,18 @@
                     <div class="cmc-actionsbar__block">
                       <div class="cmc-actionsbar__title">
                         <i class="fa-solid fa-bolt cmc-i cmc-title-icon" aria-hidden="true"></i>
-                        <span>Azioni rapide</span>
+                        <span><%= tr("Azioni rapide") %></span>
                       </div>
 
                       <div class="cmc-actionsbar__grid">
                         <a class="btn btn-primary" href="/clients/new">
                           <i class="fa-solid fa-user-plus cmc-i" aria-hidden="true"></i>
-                          <span>Aggiungi cliente</span>
+                          <span><%= tr("Aggiungi cliente") %></span>
                         </a>
 
                         <a class="btn btn-accent" href="/sessions/new">
                           <i class="fa-solid fa-calendar-plus cmc-i" aria-hidden="true"></i>
-                          <span>Crea lezione/appuntamento</span>
+                          <span><%= tr("Crea lezione/appuntamento") %></span>
                         </a>
                       </div>
                     </div>
@@ -53,25 +54,25 @@
                     <div class="cmc-actionsbar__block">
                       <div class="cmc-actionsbar__title">
                         <i class="fa-solid fa-sliders cmc-i cmc-title-icon" aria-hidden="true"></i>
-                        <span>Gestione</span>
+                        <span><%= tr("Gestione") %></span>
                       </div>
 
                       <div class="cmc-actionsbar__grid">
                         <% if (canSeeMoney) { %>
                           <a class="btn btn-outline-primary" href="/payments/new">
                             <i class="fa-solid fa-euro-sign cmc-i" aria-hidden="true"></i>
-                            <span>Registra pagamento</span>
+                            <span><%= tr("Registra pagamento") %></span>
                           </a>
                         <% } %>
 
                         <a class="btn btn-outline-secondary" href="/clients">
                           <i class="fa-solid fa-users cmc-i" aria-hidden="true"></i>
-                          <span>Clienti</span>
+                          <span><%= tr("Clienti") %></span>
                         </a>
 
                         <a class="btn btn-outline-secondary" href="/sessions">
                           <i class="fa-solid fa-dumbbell cmc-i" aria-hidden="true"></i>
-                          <span>Lezioni</span>
+                          <span><%= tr("Lezioni") %></span>
                         </a>
                       </div>
                     </div>
@@ -85,9 +86,9 @@
                       <div class="card-body">
                         <div class="cmc-stat__row">
                           <div>
-                            <div class="cmc-stat__label">Clienti attivi</div>
+                            <div class="cmc-stat__label"><%= tr("Clienti attivi") %></div>
                             <div class="cmc-stat__value"><%= activeCount %></div>
-                            <div class="cmc-stat__hint">Persone con piano valido</div>
+                            <div class="cmc-stat__hint"><%= tr("Persone con piano valido") %></div>
                           </div>
                           <div class="cmc-stat__icon">
                             <i class="fa-solid fa-user-check" aria-hidden="true"></i>
@@ -102,9 +103,9 @@
                       <div class="card-body">
                         <div class="cmc-stat__row">
                           <div>
-                            <div class="cmc-stat__label">In prova</div>
+                            <div class="cmc-stat__label"><%= tr("In prova") %></div>
                             <div class="cmc-stat__value"><%= trialCount %></div>
-                            <div class="cmc-stat__hint">Da seguire per conversione</div>
+                            <div class="cmc-stat__hint"><%= tr("Da seguire per conversione") %></div>
                           </div>
                           <div class="cmc-stat__icon">
                             <i class="fa-solid fa-hourglass-half" aria-hidden="true"></i>
@@ -119,9 +120,9 @@
                       <div class="card-body">
                         <div class="cmc-stat__row">
                           <div>
-                            <div class="cmc-stat__label">Scaduti</div>
+                            <div class="cmc-stat__label"><%= tr("Scaduti") %></div>
                             <div class="cmc-stat__value"><%= expiredCount %></div>
-                            <div class="cmc-stat__hint">Possibili rinnovi</div>
+                            <div class="cmc-stat__hint"><%= tr("Possibili rinnovi") %></div>
                           </div>
                           <div class="cmc-stat__icon">
                             <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
@@ -157,14 +158,14 @@
                           <div>
                             <h2 class="h5 cmc-cardhead__title mb-0">
                               <i class="fa-solid fa-calendar-days cmc-i cmc-title-icon" aria-hidden="true"></i>
-                              <span>Scadenze entro 7 giorni</span>
+                              <span><%= tr("Scadenze entro 7 giorni") %></span>
                             </h2>
-                            <div class="cmc-cardhead__subtitle">Rinnovi rapidi, zero sorprese</div>
+                            <div class="cmc-cardhead__subtitle"><%= tr("Rinnovi rapidi, zero sorprese") %></div>
                           </div>
 
                           <a class="btn btn-sm btn-outline-primary" href="/clients">
                             <i class="fa-solid fa-users cmc-i" aria-hidden="true"></i>
-                            <span>Vai ai clienti</span>
+                            <span><%= tr("Vai ai clienti") %></span>
                           </a>
                         </div>
 
@@ -172,8 +173,8 @@
                           <div class="cmc-empty">
                             <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
                             <div>
-                              <div style="font-weight:900; color: var(--cmc-ink);">Nessuna scadenza imminente</div>
-                              <div class="small-muted">Puoi concentrarti sulle lezioni.</div>
+                              <div style="font-weight:900; color: var(--cmc-ink);"><%= tr("Nessuna scadenza imminente") %></div>
+                              <div class="small-muted"><%= tr("Puoi concentrarti sulle lezioni.") %></div>
                             </div>
                           </div>
                         <% } else { %>
@@ -181,10 +182,10 @@
                             <table class="table table-sm mb-0">
                               <thead>
                                 <tr>
-                                  <th>Cliente</th>
-                                  <th class="d-none d-md-table-cell">Servizio</th>
-                                  <th class="d-none d-md-table-cell">Insegnante</th>
-                                  <th>Fine</th>
+                                  <th><%= tr("Cliente") %></th>
+                                  <th class="d-none d-md-table-cell"><%= tr("Servizio") %></th>
+                                  <th class="d-none d-md-table-cell"><%= tr("Insegnante") %></th>
+                                  <th><%= tr("Fine") %></th>
                                   <th class="text-end"></th>
                                 </tr>
                               </thead>
@@ -195,17 +196,17 @@
                                     <td class="d-none d-md-table-cell">
                                       <%= (c.service === 'counseling') ? 'Counseling' : ('Pilates ' + (c.service === 'matwork' ? 'Matwork' : 'Reformer')) %>
                                     </td>
-                                    <td class="d-none d-md-table-cell"><%= instructorLabel(c.instructor) %></td>
+                                    <td class="d-none d-md-table-cell"><%= tr(instructorLabel(c.instructor)) %></td>
                                     <td><strong><%= c.endDate %></strong></td>
                                     <td class="text-end">
                                       <div class="d-inline-flex gap-2">
                                         <form method="post" action="/clients/<%= c.id %>/renew" class="d-inline" data-once-submit="1">
                                           <input type="hidden" name="renewalMode" value="one_month">
-                                          <button class="btn btn-sm btn-outline-success">Rinnova 1 mese</button>
+                                          <button class="btn btn-sm btn-outline-success"><%= tr("Rinnova 1 mese") %></button>
                                         </form>
                                         <a class="btn btn-sm btn-outline-primary" href="/clients/<%= c.id %>">
                                           <i class="fa-solid fa-arrow-right cmc-i" aria-hidden="true"></i>
-                                          <span>Apri</span>
+                                          <span><%= tr("Apri") %></span>
                                         </a>
                                       </div>
                                     </td>
@@ -217,7 +218,7 @@
 
                           <div class="small-muted mt-2">
                             <i class="fa-solid fa-lightbulb cmc-i" aria-hidden="true"></i>
-                            Consiglio: apri il cliente e usa “Rinnovo veloce”.
+                            <%= tr("Consiglio: apri il cliente e usa “Rinnovo veloce”.") %>
                           </div>
                         <% } %>
                       </div>

@@ -1,22 +1,23 @@
+<% const tr = typeof t === "function" ? t : (message) => message; %>
 <%- include('../partials/head') %><%- include('../partials/nav') %>
 <main id="content" class="container container-max py-4">
   <a href="/promozioni/<%= installment.campaignId %>#adesione-<%= installment.registrationId %>">← <%= installment.campaignName %></a>
-  <h1 class="page-title h3 mt-3">Pagamento promozione</h1>
+  <h1 class="page-title h3 mt-3"><%= tr("Pagamento promozione") %></h1>
   <p><strong><%= client.fullName %></strong> · <%= installment.terms.name %> · Rata <%= installment.position %> · <%= euro(installment.amountCents) %></p>
-  <% if (installment.paymentId) { %><p>Rata già pagata. <a href="/payments/<%= installment.paymentId %>/edit">Apri pagamento</a></p>
+  <% if (installment.paymentId) { %><p><%= tr("Rata già pagata.") %> <a href="/payments/<%= installment.paymentId %>/edit"><%= tr("Apri pagamento") %></a></p>
   <% } else { %><div class="row g-3">
     <div class="col-lg-6"><section class="card card--static h-100"><div class="card-body">
-      <h2 class="h5">Collega un movimento esistente</h2>
-      <% if (candidates.length) { %><form method="post"><label class="d-block mb-3">Movimento<select class="form-select" name="paymentId" required><option value="">Seleziona</option><% candidates.forEach(p => { %><option value="<%= p.id %>" <%= p.id === suggestedPaymentId ? 'selected' : '' %>><%= dateLabel(p.date) %> · <%= p.method %> · #<%= p.id %></option><% }) %></select></label><button class="btn btn-outline-primary">Collega movimento</button></form>
-      <% } else { %><p class="small-muted mb-0">Nessun movimento compatibile già registrato.</p><% } %>
+      <h2 class="h5"><%= tr("Collega un movimento esistente") %></h2>
+      <% if (candidates.length) { %><form method="post"><label class="d-block mb-3"><%= tr("Movimento") %><select class="form-select" name="paymentId" required><option value=""><%= tr("Seleziona") %></option><% candidates.forEach(p => { %><option value="<%= p.id %>" <%= p.id === suggestedPaymentId ? 'selected' : '' %>><%= dateLabel(p.date) %> · <%= p.method %> · #<%= p.id %></option><% }) %></select></label><button class="btn btn-outline-primary"><%= tr("Collega movimento") %></button></form>
+      <% } else { %><p class="small-muted mb-0"><%= tr("Nessun movimento compatibile già registrato.") %></p><% } %>
     </div></section></div>
     <div class="col-lg-6"><section class="card card--static h-100"><div class="card-body">
-      <h2 class="h5">Registra un movimento</h2>
+      <h2 class="h5"><%= tr("Registra un movimento") %></h2>
       <form method="post" data-once-submit="1"><input type="hidden" name="token" value="<%= token %>">
-        <label class="d-block mb-2">Data effettiva<input class="form-control" type="date" name="date" value="<%= today %>" max="<%= today %>" min="<%= installment.joinedOn %>" required></label>
-        <label class="d-block mb-2">Metodo<select class="form-select" name="method"><option value="cash">Contanti</option><option value="card">Carta</option><option value="transfer">Bonifico</option><option value="other">Altro</option></select></label>
+        <label class="d-block mb-2"><%= tr("Data effettiva") %><input class="form-control" type="date" name="date" value="<%= today %>" max="<%= today %>" min="<%= installment.joinedOn %>" required></label>
+        <label class="d-block mb-2"><%= tr("Metodo") %><select class="form-select" name="method"><option value="cash"><%= tr("Contanti") %></option><option value="card"><%= tr("Carta") %></option><option value="transfer"><%= tr("Bonifico") %></option><option value="other"><%= tr("Altro") %></option></select></label>
         <label class="d-block mb-3">Note<textarea class="form-control" name="notes" maxlength="2000" rows="2"></textarea></label>
-        <button class="btn btn-primary">Registra <%= euro(installment.amountCents) %></button>
+        <button class="btn btn-primary"><%= tr("Registra") %> <%= euro(installment.amountCents) %></button>
       </form>
     </div></section></div>
   </div><% } %>

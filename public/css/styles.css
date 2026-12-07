@@ -7494,3 +7494,19 @@ main#main-content{
     white-space: nowrap;
   }
 }
+
+.studio-language-switch {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: .75rem;
+  padding: .5rem;
+  font-size: .875rem;
+}
+
+.studio-language-switch a[aria-current="true"] {
+  color: inherit;
+  font-weight: 700;
+  text-decoration: none;
+}
