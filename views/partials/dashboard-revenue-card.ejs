@@ -1,0 +1,161 @@
+<%
+  const resolvedCardClass = (typeof cardClass === "string" && cardClass.trim()) ? cardClass.trim() : "card";
+  const totalCents = Number((typeof monthTotalCents !== "undefined" ? monthTotalCents : 0) || 0);
+  const previousCents = Number((typeof prevMonthTotalCents !== "undefined" ? prevMonthTotalCents : 0) || 0);
+  const services = Array.isArray(byService) ? byService : [];
+  const instructors = Array.isArray(byInstructor) ? byInstructor : [];
+  const topService = services[0] || null;
+  const topInstructor = instructors[0] || null;
+  const compareMax = Math.max(totalCents, previousCents, 1);
+  const currentWidth = totalCents > 0 ? Math.max(6, Math.round((totalCents / compareMax) * 100)) : 0;
+  const previousWidth = previousCents > 0 ? Math.max(6, Math.round((previousCents / compareMax) * 100)) : 0;
+  const rowPct = (row) => Math.min(100, Math.max(0, Number(row && row.pct ? row.pct : 0)));
+  const trialRows = Array.isArray(trialsEndingSoon) ? trialsEndingSoon : [];
+%>
+<% if (canSeeMoney) { %>
+  <div class="<%= resolvedCardClass %> cmc-revenue-card">
+    <div class="card-body">
+
+      <div class="cmc-cardhead">
+        <div>
+          <h2 class="h5 cmc-cardhead__title mb-0">
+            <i class="fa-solid fa-euro-sign cmc-i cmc-title-icon" aria-hidden="true"></i>
+            <span>Ricavi mese <%= month %></span>
+          </h2>
+          <div class="cmc-cardhead__subtitle">Panoramica semplice e chiara</div>
+        </div>
+
+        <a class="btn btn-sm btn-outline-primary" href="/payments">
+          <i class="fa-solid fa-list cmc-i" aria-hidden="true"></i>
+          <span>Pagamenti</span>
+        </a>
+      </div>
+
+      <div class="cmc-revenue-grid">
+        <section class="cmc-revenue-hero" aria-label="Ricavi del mese">
+          <div class="cmc-revenue-hero__label">Incassato nel mese</div>
+          <div class="cmc-revenue-hero__amount">&euro; <%= monthTotal %></div>
+
+          <% if (typeof prevMonth !== "undefined" && prevMonth) { %>
+            <div class="cmc-revenue-compare">
+              <div>
+                <span class="small-muted">vs <%= prevMonth %></span>
+                <strong>&euro; <%= prevMonthTotal %></strong>
+              </div>
+
+              <% if (revenueDelta > 0) { %>
+                <span class="badge bg-success"><i class="fa-solid fa-arrow-up cmc-i" aria-hidden="true"></i> +<%= revenueDelta %>%</span>
+              <% } else if (revenueDelta < 0) { %>
+                <span class="badge bg-danger"><i class="fa-solid fa-arrow-down cmc-i" aria-hidden="true"></i> <%= revenueDelta %>%</span>
+              <% } else { %>
+                <span class="badge bg-secondary">0%</span>
+              <% } %>
+            </div>
+
+            <div class="cmc-revenue-compare-bars" aria-label="Confronto con mese precedente">
+              <div>
+                <span><%= month %></span>
+                <div class="cmc-revenue-compare-bars__track"><b style="width:<%= currentWidth %>%"></b></div>
+              </div>
+              <div>
+                <span><%= prevMonth %></span>
+                <div class="cmc-revenue-compare-bars__track is-previous"><b style="width:<%= previousWidth %>%"></b></div>
+              </div>
+            </div>
+          <% } %>
+
+          <div class="cmc-revenue-highlights">
+            <div>
+              <span>Servizio top</span>
+              <strong><%= topService ? topService.label : "—" %></strong>
+            </div>
+            <div>
+              <span>Insegnante top</span>
+              <strong><%= topInstructor ? topInstructor.label : "—" %></strong>
+            </div>
+          </div>
+        </section>
+
+        <section class="cmc-revenue-breakdowns" aria-label="Dettaglio ricavi del mese">
+          <div class="cmc-revenue-breakdown">
+            <div class="cmc-revenue-breakdown__title">
+              <i class="fa-solid fa-layer-group cmc-i" aria-hidden="true"></i>
+              <span>Per servizio</span>
+            </div>
+
+            <% if (!services.length) { %>
+              <div class="cmc-revenue-emptyline">Nessun pagamento nel mese.</div>
+            <% } else { %>
+              <% services.slice(0, 4).forEach(x => { %>
+                <div class="cmc-revenue-row" style="--cmc-row:<%= rowPct(x) %>%;">
+                  <div class="cmc-revenue-row__top">
+                    <span><%= x.label %></span>
+                    <strong>&euro; <%= x.value %></strong>
+                  </div>
+                  <div class="cmc-revenue-row__bar" aria-hidden="true"><span></span></div>
+                </div>
+              <% }) %>
+            <% } %>
+          </div>
+
+          <div class="cmc-revenue-breakdown">
+            <div class="cmc-revenue-breakdown__title">
+              <i class="fa-solid fa-user-group cmc-i" aria-hidden="true"></i>
+              <span>Per insegnante</span>
+            </div>
+
+            <% if (!instructors.length) { %>
+              <div class="cmc-revenue-emptyline">Nessun dato da mostrare.</div>
+            <% } else { %>
+              <% instructors.slice(0, 4).forEach(x => { %>
+                <div class="cmc-revenue-row" style="--cmc-row:<%= rowPct(x) %>%;">
+                  <div class="cmc-revenue-row__top">
+                    <span><%= x.label %></span>
+                    <strong>&euro; <%= x.value %></strong>
+                  </div>
+                  <div class="cmc-revenue-row__bar" aria-hidden="true"><span></span></div>
+                </div>
+              <% }) %>
+            <% } %>
+          </div>
+        </section>
+      </div>
+
+      <section class="cmc-revenue-followups" aria-label="Prove in scadenza">
+        <div>
+          <h3 class="h6 mb-1">
+            <i class="fa-solid fa-hourglass-half cmc-i cmc-title-icon" aria-hidden="true"></i>
+            Prove che scadono entro 3 giorni
+          </h3>
+          <% if (!trialRows.length) { %>
+            <div class="small-muted">Nessuna prova in scadenza imminente.</div>
+          <% } else { %>
+            <div class="cmc-revenue-trials">
+              <% trialRows.slice(0, 3).forEach(c => { %>
+                <a href="/clients/<%= c.id %>">
+                  <span><%= c.fullName %></span>
+                  <strong><%= c.endDate %></strong>
+                </a>
+              <% }) %>
+            </div>
+          <% } %>
+        </div>
+
+        <a class="btn btn-sm btn-outline-primary" href="/clients">
+          <i class="fa-solid fa-users cmc-i" aria-hidden="true"></i>
+          <span>Apri clienti</span>
+        </a>
+      </section>
+    </div>
+  </div>
+<% } else { %>
+  <div class="<%= resolvedCardClass %>">
+    <div class="card-body">
+      <h2 class="h5 mb-1">
+        <i class="fa-solid fa-lock cmc-i cmc-title-icon" aria-hidden="true"></i>
+        Ricavi
+      </h2>
+      <div class="small-muted">Non disponibili per questo utente.</div>
+    </div>
+  </div>
+<% } %>

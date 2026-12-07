@@ -1,0 +1,163 @@
+    <%- include('../partials/head') %>
+    <%- include('../partials/nav') %>
+
+    <main id="content">
+      <div class="container container-max py-4">
+
+        <div class="d-flex justify-content-between align-items-end flex-wrap gap-2 mb-3">
+          <div>
+            <h1 class="page-title h3 mb-1">Aggiungi cliente</h1>
+            <div class="small-muted">Compila solo quello che serve. Puoi aggiornare tutto anche dopo.</div>
+          </div>
+          <a class="btn btn-outline-secondary" href="<%= (prefill && prefill.returnTo) ? prefill.returnTo : '/clients' %>">
+            <%= (prefill && prefill.returnTo) ? 'Torna alla lezione' : 'Torna ai clienti' %>
+          </a>
+        </div>
+
+        <% if (prefill && prefill.returnTo && prefill.enrollSessionId) { %>
+          <div class="alert alert-info">
+            <strong>Info:</strong> stai creando un cliente per questa lezione. Dopo il salvataggio verrà iscritto automaticamente.
+          </div>
+        <% } %>
+
+        <% if (error) { %>
+          <div class="alert alert-danger"><strong>Attenzione:</strong> <%= error %></div>
+        <% } %>
+
+        <div class="card card--static">
+          <div class="card-body p-4">
+            <form method="post" action="/clients" class="row g-3" data-once-submit="1">
+
+              <% if (prefill && prefill.returnTo) { %>
+                <input type="hidden" name="returnTo" value="<%= prefill.returnTo %>">
+              <% } %>
+              <% if (prefill && prefill.enrollSessionId) { %>
+                <input type="hidden" name="enrollSessionId" value="<%= prefill.enrollSessionId %>">
+              <% } %>
+
+              <div class="col-12">
+                <h2 class="h6 mb-0">Dati cliente</h2>
+                <div class="small-muted">Nome e telefono sono obbligatori.</div>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label">Nome e Cognome *</label>
+                <input class="form-control" name="fullName" required value="<%= form?.fullName || '' %>">
+              </div>
+
+              <div class="col-md-3">
+                <label class="form-label">Telefono *</label>
+                <input class="form-control" name="phone" data-phone required placeholder="Es. 3331234567"
+                       value="<%= form?.phone || prefill?.phone || '' %>">
+              </div>
+
+              <div class="col-md-3">
+                <label class="form-label">Email</label>
+                <input class="form-control" name="email" type="email" placeholder="Opzionale" value="<%= form?.email || '' %>">
+              </div>
+
+              <div class="col-12 mt-2">
+                <h2 class="h6 mb-0">Tipo di attività</h2>
+                <div class="small-muted">Scegli servizio e insegnante.</div>
+              </div>
+
+              <% const vStatus = form?.status || 'trial'; %>
+              <% const vTrial = form?.trialType || 'free'; %>
+              <% const vService = form?.service || prefill?.service || 'matwork'; %>
+              <% const vInstructor = form?.instructor || prefill?.instructor || 'aurora'; %>
+              <% const vPlan = form?.planKind || 'monthly'; %>
+
+              <div class="col-md-3">
+                <label class="form-label">Stato</label>
+                <select class="form-select" name="status">
+                  <option value="trial" <%= vStatus==='trial'?'selected':'' %>>In prova</option>
+                  <option value="active" <%= vStatus==='active'?'selected':'' %>>Attivo</option>
+                  <option value="expired" <%= vStatus==='expired'?'selected':'' %>>Scaduto</option>
+                  <option value="suspended" <%= vStatus==='suspended'?'selected':'' %>>Sospeso</option>
+                </select>
+              </div>
+
+              <div class="col-md-3">
+                <label class="form-label">Tipo prova</label>
+                <select class="form-select" name="trialType">
+                  <option value="free" <%= vTrial==='free'?'selected':'' %>>Gratuita</option>
+                  <option value="paid" <%= vTrial==='paid'?'selected':'' %>>Pagata</option>
+                  <option value="none" <%= vTrial==='none'?'selected':'' %>>Nessuna</option>
+                </select>
+              </div>
+
+              <div class="col-md-3">
+                <label class="form-label">Servizio</label>
+                <select class="form-select" name="service">
+                  <option value="counseling" <%= vService==='counseling'?'selected':'' %>>Counseling</option>
+                  <option value="matwork" <%= vService==='matwork'?'selected':'' %>>Pilates Matwork</option>
+                  <option value="reformer" <%= vService==='reformer'?'selected':'' %>>Pilates Reformer</option>
+                  <option value="prepost" <%= vService==='prepost'?'selected':'' %>>Pre/Post Parto</option>
+                </select>
+                <div class="small-muted mt-1">"Pilates (Combo)" viene calcolato automaticamente dai pagamenti combo.</div>
+              </div>
+
+              <div class="col-md-3">
+                <label class="form-label">Insegnante</label>
+                <select class="form-select" name="instructor">
+                  <%- include('../partials/instructor-options', { selected: vInstructor }) %>
+                </select>
+              </div>
+
+              <div class="col-12 mt-2">
+                <h2 class="h6 mb-0">Piano</h2>
+                <div class="small-muted">Mensile oppure pacchetto ingressi.</div>
+              </div>
+
+              <div class="col-md-3">
+                <label class="form-label">Tipo piano</label>
+                <select class="form-select" name="planKind">
+                  <option value="monthly" <%= vPlan==='monthly'?'selected':'' %>>Mensile</option>
+                  <option value="package" <%= vPlan==='package'?'selected':'' %>>Pacchetto ingressi</option>
+                </select>
+              </div>
+
+              <div class="col-md-3">
+                <label class="form-label">Inizio</label>
+                <input class="form-control" name="startDate" type="date" value="<%= form?.startDate || today %>">
+              </div>
+
+              <div class="col-md-3">
+                <label class="form-label">Fine</label>
+                <input class="form-control" name="endDate" type="date" value="<%= form?.endDate || '' %>">
+                <div class="small-muted mt-1">Suggerimento: per i mensili verrà aggiornata dai rinnovi, qui usalo solo come data iniziale.</div>
+              </div>
+
+              <div class="col-md-3">
+                <label class="form-label">Frequenza (volte/settimana)</label>
+                <input class="form-control" name="weeklyFrequency" type="number" min="0" value="<%= form?.weeklyFrequency || '1' %>">
+              </div>
+
+              <div class="col-md-3">
+                <label class="form-label">Pacchetto totale</label>
+                <input class="form-control" name="packageTotal" type="number" min="0" value="<%= form?.packageTotal || '0' %>">
+              </div>
+
+              <div class="col-md-3">
+                <label class="form-label">Pacchetto residuo</label>
+                <input class="form-control" name="packageRemaining" type="number" min="0" value="<%= form?.packageRemaining || '0' %>">
+              </div>
+
+              <div class="col-12">
+                <label class="form-label">Note</label>
+                <textarea class="form-control" name="notes" rows="3" placeholder="Preferenze orari, note pratiche..."><%= form?.notes || '' %></textarea>
+              </div>
+
+              <div class="col-12 d-flex gap-2">
+                <button class="btn btn-primary" data-saving-text="Salvataggio in corso...">Salva cliente</button>
+                <a class="btn btn-outline-secondary" href="<%= (prefill && prefill.returnTo) ? prefill.returnTo : '/clients' %>">Annulla</a>
+              </div>
+
+            </form>
+          </div>
+        </div>
+
+      </div>
+    </main>
+
+    <%- include('../partials/foot') %>

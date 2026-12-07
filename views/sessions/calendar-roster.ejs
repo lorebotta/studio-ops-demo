@@ -1,0 +1,71 @@
+<%- include('../partials/head') %>
+<%- include('../partials/nav') %>
+
+<main id="content">
+  <div class="container container-max py-4">
+    <h1 class="page-title h3">Allineamento con Google Calendar</h1>
+    <p>Carica il piano preparato dal Google Calendar dello studio, controlla il riepilogo e poi applicalo: lezioni, insegnanti e iscritti vengono aggiornati tutti insieme.</p>
+    <div class="d-flex flex-wrap gap-2 mb-3">
+      <a href="/calendar" class="btn btn-outline-primary">Torna al calendario</a>
+      <a href="<%= rosterRoute %>/snapshot.json" class="btn btn-outline-primary">Esporta lezioni e iscrizioni</a>
+    </div>
+
+    <% if (error) { %><p class="alert alert-danger" role="alert"><%= error %></p><% } %>
+    <% if (review) { const c = review.counts; %>
+      <section class="card p-3 mb-3" aria-labelledby="roster-result">
+        <h2 id="roster-result" class="h5"><%= applied ? 'Piano applicato' : 'Controllo del piano' %></h2>
+        <% if (review.title) { %><p class="mb-2"><%= review.title %> · periodo <%= review.window.from %> – <%= review.window.through %></p><% } %>
+        <ul class="mb-2">
+          <li>Lezioni nel periodo dopo l’allineamento: <strong><%= c.lessonsAfter %></strong></li>
+          <li>Lezioni corrette: <%= c.lessonsUpdated %>
+            (insegnante <%= c.instructorChanged %>, tipo <%= c.serviceChanged %>, orario <%= c.timeChanged %>, posti <%= c.capacityChanged %>, nota <%= c.notesChanged %>)</li>
+          <li>Lezioni nuove: <%= c.lessonsCreated %></li>
+          <li>Voci tolte perché non sono lezioni (archiviate, ripristinabili): <%= c.lessonsRemoved %></li>
+          <li>Iscrizioni aggiunte: <%= c.enrollmentsAdded %> · tolte: <%= c.enrollmentsRemoved %></li>
+          <% if (c.clientsUpdated) { %><li>Clienti con insegnante di riferimento aggiornata: <%= c.clientsUpdated %></li><% } %>
+          <% if (c.presetsDeactivated) { %><li>Corsi predefiniti messi in pausa: <%= c.presetsDeactivated %></li><% } %>
+          <li><%= review.conflicts.length %> punti da ricontrollare</li>
+        </ul>
+        <% if (review.conflicts.length) { %>
+          <p class="mb-2">Il piano non è stato applicato. Rivedi questi punti e prepara un piano aggiornato:</p>
+          <ul class="mb-0">
+            <% for (const conflict of review.conflicts.slice(0, 30)) { %>
+              <li><% if (conflict.id) { %><a href="/sessions/<%= conflict.id %>">Lezione <%= conflict.id %></a> · <% } %><%= conflict.reason %></li>
+            <% } %>
+          </ul>
+        <% } %>
+      </section>
+    <% } %>
+
+    <% const hasWork = review && review.counts && (review.counts.lessonsUpdated || review.counts.lessonsCreated || review.counts.lessonsRemoved || review.counts.enrollmentsAdded || review.counts.enrollmentsRemoved || review.counts.clientsUpdated || review.counts.presetsDeactivated); %>
+    <% const canApply = review && !review.conflicts.length && !applied && hasWork; %>
+    <form method="post" action="<%= rosterRoute %>" enctype="multipart/form-data" class="card p-3">
+      <input type="hidden" name="token" value="<%= token %>">
+      <label for="roster-plan" class="form-label"><%= canApply ? 'Riseleziona il piano verificato' : 'File del piano (.json)' %></label>
+      <input type="file" id="roster-plan" name="plan" accept=".json,application/json" class="form-control mb-3" required>
+      <div class="d-flex flex-wrap gap-2">
+        <button class="btn <%= canApply ? 'btn-outline-primary' : 'btn-primary' %>" name="action" value="preview">Controlla piano</button>
+        <% if (canApply) { %>
+          <button class="btn btn-primary" name="action" value="apply">Applica piano</button>
+        <% } %>
+      </div>
+    </form>
+    <% if (archives.length) { %>
+      <section class="card p-3 mt-3" aria-labelledby="roster-archive">
+        <h2 id="roster-archive" class="h5">Archivio delle voci tolte dal calendario</h2>
+        <p class="mb-2">Le voci archiviate non compaiono nel calendario. Se serve, si possono rimettere.</p>
+        <% for (const archive of archives) { %>
+          <form method="post" action="<%= rosterRoute %>/restore" class="d-flex gap-2 flex-wrap align-items-center mb-2"
+            data-confirm="Vuoi rimettere nel calendario le voci di questo archivio?">
+            <input type="hidden" name="token" value="<%= token %>">
+            <input type="hidden" name="archiveId" value="<%= archive.id %>">
+            <span><%= archive.lessonCount %> voci · archiviate il <%= String(archive.archivedAt || '').slice(0, 10) %></span>
+            <button class="btn btn-outline-secondary" type="submit">Ripristina</button>
+          </form>
+        <% } %>
+      </section>
+    <% } %>
+  </div>
+</main>
+
+<%- include('../partials/foot') %>

@@ -1,0 +1,180 @@
+<%- include('../partials/head') %>
+<%- include('../partials/nav') %>
+
+<%
+  const receiptSafe = receipt || {};
+  const returnToSafe = (typeof returnTo !== 'undefined' && returnTo) ? returnTo : '/quietanze';
+  const publicUrlSafe = (typeof oneTimePublicUrl !== 'undefined' && oneTimePublicUrl) ? oneTimePublicUrl : '';
+  const euro = (cents) => ((Number(cents || 0) / 100).toFixed(2).replace('.', ','));
+  const methodLabel = (m) => ({
+    cash: 'Contanti',
+    card: 'Carta / POS',
+    transfer: 'Bonifico',
+    other: 'Altro'
+  }[m] || (m || '-'));
+%>
+
+<main id="content">
+  <div class="container container-max py-4">
+    <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
+      <div>
+        <h1 class="page-title h3 mb-1"><%= receiptSafe.number %></h1>
+        <div class="small-muted">Quietanza di pagamento non fiscale.</div>
+      </div>
+      <div class="d-flex gap-2">
+        <a class="btn btn-outline-secondary" href="<%= returnToSafe %>">Indietro</a>
+        <a class="btn btn-primary" href="/quietanze/<%= receiptSafe.id %>/pdf" target="_blank">Apri PDF</a>
+      </div>
+    </div>
+
+    <% if (publicUrlSafe) { %>
+      <div class="alert alert-success">
+        <div class="fw-semibold mb-1">Link pubblico generato (visibile una sola volta)</div>
+        <div class="small mb-2"><%= publicUrlSafe %></div>
+        <button class="btn btn-sm btn-outline-success" type="button" id="copyPublicLinkBtn" data-link="<%= publicUrlSafe %>">
+          Copia link
+        </button>
+      </div>
+    <% } %>
+
+    <div class="card card--static">
+      <div class="card-body">
+        <div class="row g-3">
+          <div class="col-md-4">
+            <div class="small-muted">Data emissione</div>
+            <div><strong><%= receiptSafe.issuedAt || '-' %></strong></div>
+          </div>
+          <div class="col-md-4">
+            <div class="small-muted">Cliente</div>
+            <div><strong><%= receiptSafe.clientName || '-' %></strong></div>
+          </div>
+          <div class="col-md-4">
+            <div class="small-muted">Importo</div>
+            <div><strong>&euro; <%= euro(receiptSafe.amountCents) %></strong></div>
+          </div>
+          <div class="col-md-4">
+            <div class="small-muted">Metodo</div>
+            <div><%= methodLabel(receiptSafe.method) %></div>
+          </div>
+          <div class="col-md-4">
+            <div class="small-muted">Data pagamento</div>
+            <div><%= receiptSafe.paidAt || '-' %></div>
+          </div>
+          <div class="col-md-4">
+            <div class="small-muted">Bollo</div>
+            <div>
+              <% if (receiptSafe.bolloRequired) { %>
+                Si (&euro; <%= euro(receiptSafe.bolloCents) %>)
+              <% } else { %>
+                No
+              <% } %>
+            </div>
+          </div>
+          <div class="col-12">
+            <div class="small-muted">Causale</div>
+            <div><%= receiptSafe.description || '-' %></div>
+          </div>
+          <% if (receiptSafe.notes) { %>
+            <div class="col-12">
+              <div class="small-muted">Nota interna</div>
+              <div><%= receiptSafe.notes %></div>
+            </div>
+          <% } %>
+        </div>
+
+        <% if (isAdmin) { %>
+          <hr class="my-3">
+          <div class="d-flex gap-2 flex-wrap">
+            <button
+              class="btn btn-outline-secondary"
+              type="button"
+              data-receipt-copy
+              data-receipt-id="<%= receiptSafe.id %>"
+            >
+              Copia link pubblico
+            </button>
+            <form method="post" action="/quietanze/<%= receiptSafe.id %>/delete" data-confirm="Eliminare definitivamente questa quietanza?" data-once-submit="1">
+              <input type="hidden" name="returnTo" value="/quietanze">
+              <button class="btn btn-outline-danger">Elimina quietanza</button>
+            </form>
+          </div>
+          <div class="form-text mt-2">Per motivi di sicurezza ogni copia genera un nuovo token pubblico.</div>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+  (function () {
+    function copyText(value) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        return navigator.clipboard.writeText(value);
+      }
+      return new Promise(function (resolve, reject) {
+        try {
+          var ta = document.createElement("textarea");
+          ta.value = value;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+          resolve();
+        } catch (err) {
+          reject(err);
+        }
+      });
+    }
+
+    var oneTimeBtn = document.getElementById("copyPublicLinkBtn");
+    if (oneTimeBtn) {
+      oneTimeBtn.addEventListener("click", function () {
+        var url = oneTimeBtn.getAttribute("data-link");
+        if (!url) return;
+        copyText(url).then(function () {
+          oneTimeBtn.textContent = "Link copiato";
+        });
+      });
+    }
+
+    async function handleRotateCopy(btn) {
+      var id = btn.getAttribute("data-receipt-id");
+      if (!id) return;
+      var oldText = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = "Generazione...";
+      try {
+        var res = await fetch("/quietanze/" + encodeURIComponent(id) + "/public-link", {
+          method: "POST",
+          headers: { "Accept": "application/json" },
+          credentials: "same-origin"
+        });
+        var data = await res.json();
+        if (!res.ok || !data || !data.url) {
+          throw new Error((data && data.error) ? data.error : "Errore generazione link");
+        }
+        await copyText(String(data.url));
+        btn.textContent = "Link copiato";
+        setTimeout(function () {
+          btn.disabled = false;
+          btn.textContent = oldText;
+        }, 1600);
+        return;
+      } catch (err) {
+        alert((err && err.message) ? err.message : "Errore durante la copia del link.");
+      }
+      btn.disabled = false;
+      btn.textContent = oldText;
+    }
+
+    document.addEventListener("click", function (ev) {
+      var btn = ev.target.closest("[data-receipt-copy]");
+      if (!btn) return;
+      handleRotateCopy(btn);
+    });
+  })();
+</script>
+
+<%- include('../partials/foot') %>

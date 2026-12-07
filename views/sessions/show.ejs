@@ -1,0 +1,250 @@
+        <%- include('../partials/head') %>
+        <%- include('../partials/nav') %>
+
+        <main id="content">
+          <div class="container container-max py-4">
+
+            <div class="d-flex justify-content-between align-items-end flex-wrap gap-2 mb-3">
+              <div>
+                <h1 class="page-title h3 mb-1">Lezione/Appuntamento</h1>
+                <div class="small-muted">
+                  <strong><%= session.date %></strong> · <%= session.startTime %>–<%= session.endTime %> ·
+                  <%= serviceLabel(session.service) %> · <%= instructorLabel(session.instructor) %> ·
+                  Capienza <strong><%= session.capacity %></strong>
+                </div>
+
+                <div class="small-muted mt-1">
+                  Stato: Prenotati <strong><%= stats.booked %></strong> ·
+                  Presenti <strong><%= stats.attended %></strong> ·
+                  Assenti <strong><%= stats.no_show %></strong> ·
+                  Cancellati <strong><%= stats.cancelled %></strong>
+                  <% if (needsCreditCount) { %>
+                    · <span class="text-danger fw-semibold">Da regolare <%= needsCreditCount %></span>
+                  <% } %>
+                </div>
+              </div>
+
+              <div class="d-flex gap-2 flex-wrap">
+                <a class="btn btn-outline-primary" href="/calendar?date=<%= session.date %>">Torna al calendario</a>
+                <a class="btn btn-outline-secondary" href="/sessions?from=<%= session.date %>&to=<%= session.date %>">Apri elenco</a>
+
+                <form method="post" action="/sessions/<%= session.id %>?_method=DELETE"
+                      data-confirm="Eliminare questa lezione/appuntamento? Verranno eliminate le iscrizioni.">
+                  <button class="btn btn-outline-danger">Elimina</button>
+                </form>
+              </div>
+            </div>
+
+            <% if (notice) { %>
+              <div class="alert alert-success"><strong>Ok:</strong> <%= notice %></div>
+            <% } %>
+            <% if (info) { %>
+              <div class="alert alert-info"><strong>Info:</strong> <%= info %></div>
+            <% } %>
+            <% if (warning) { %>
+              <div class="alert alert-warning"><strong>Attenzione:</strong> <%= warning %></div>
+            <% } %>
+            <% if (error) { %>
+              <div class="alert alert-danger"><strong>Errore:</strong> <%= error %></div>
+            <% } %>
+
+            <div class="card card--static mb-3">
+              <div class="card-body p-4">
+                <h2 class="h5 mb-2">Presenze rapide</h2>
+                <div class="small-muted mb-3">
+                  Un click per aggiornare tutti (tranne i cancellati). I pacchetti esauriti vengono marcati “Da regolare”.
+                </div>
+
+                <div class="d-flex flex-wrap gap-2">
+                  <form method="post" action="/sessions/<%= session.id %>/bulk-status"
+                        data-confirm="Segnare TUTTI come PRESENTI?">
+                    <input type="hidden" name="status" value="attended">
+                    <button class="btn btn-primary">Segna tutti presenti</button>
+                  </form>
+
+                  <form method="post" action="/sessions/<%= session.id %>/bulk-status"
+                        data-confirm="Segnare TUTTI come ASSENTI?">
+                    <input type="hidden" name="status" value="no_show">
+                    <button class="btn btn-outline-primary">Segna tutti assenti</button>
+                  </form>
+
+                  <form method="post" action="/sessions/<%= session.id %>/bulk-status"
+                        data-confirm="Ripristinare TUTTI a PRENOTATO?">
+                    <input type="hidden" name="status" value="booked">
+                    <button class="btn btn-outline-secondary">Ripristina prenotati</button>
+                  </form>
+                </div>
+              </div>
+            </div>
+
+            <div class="card card--static mb-3">
+              <div class="card-body p-4">
+                <h2 class="h5 mb-3">Iscrivi cliente</h2>
+
+                <form method="get" action="/sessions/<%= session.id %>" class="row g-2 align-items-end mb-3">
+                  <div class="col-md-6">
+                    <label class="form-label">Cerca (nome, telefono, email)</label>
+                    <input class="form-control" name="q" value="<%= q || '' %>" placeholder="Es. Rossi oppure 333123...">
+                  </div>
+                  <div class="col-md-2">
+                    <button class="btn btn-outline-primary w-100">Cerca</button>
+                  </div>
+                  <div class="col-md-4 d-flex align-items-center">
+                    <span class="small-muted">Iscritti: <strong><%= enrolledCount %></strong> / <strong><%= session.capacity %></strong></span>
+                  </div>
+                </form>
+
+                <% if (q && searchResults && searchResults.length) { %>
+                  <div class="table-responsive mb-3">
+                    <table class="table table-sm mb-0">
+                      <thead>
+                        <tr>
+                          <th>Risultati</th>
+                          <th class="d-none d-md-table-cell">Telefono</th>
+                          <th class="text-end"></th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <% searchResults.forEach(c => { %>
+                          <tr>
+                            <td>
+                              <a href="/clients/<%= c.id %>"><strong><%= c.fullName %></strong></a>
+                              <div class="small-muted">
+                                <%= c.planKind === 'package' ? ('Pacchetto · residuo ' + (c.packageRemaining ?? 0)) : 'Mensile' %>
+                                <% if (c.planKind === 'package' && Number(c.packageRemaining || 0) <= 0) { %>
+                                  · <span class="text-danger fw-semibold">pacchetto finito</span>
+                                <% } %>
+                              </div>
+                            </td>
+                            <td class="d-none d-md-table-cell"><%= c.phone || '—' %></td>
+                            <td class="text-end">
+                              <% const already = enrolledIds && enrolledIds.includes(c.id); %>
+                              <% if (already) { %>
+                                <span class="small-muted">Già iscritto</span>
+                              <% } else { %>
+                                <form method="post" action="/sessions/<%= session.id %>/enroll">
+                                  <input type="hidden" name="clientId" value="<%= c.id %>">
+                                  <button class="btn btn-sm btn-primary">Iscrivi</button>
+                                </form>
+                              <% } %>
+                            </td>
+                          </tr>
+                        <% }) %>
+                      </tbody>
+                    </table>
+                  </div>
+                <% } else if (q) { %>
+                  <div class="small-muted mb-3">Nessun risultato. Puoi creare il cliente al volo qui sotto.</div>
+                <% } %>
+
+                <details class="cmc-details">
+                  <summary class="cmc-details__summary">Crea cliente al volo + iscrivi</summary>
+                  <div class="cmc-details__body">
+                    <form method="post" action="/sessions/<%= session.id %>/quick-client" class="row g-2 align-items-end mt-2">
+                      <div class="col-md-5">
+                        <label class="form-label">Nome e Cognome *</label>
+                        <input class="form-control" name="fullName" required>
+                      </div>
+                      <div class="col-md-3">
+                        <label class="form-label">Telefono *</label>
+                        <input class="form-control" name="phone" data-phone required value="<%= phoneAttempt || '' %>" placeholder="Es. 333 1234567">
+                      </div>
+                      <div class="col-md-4">
+                        <label class="form-label">Email</label>
+                        <input class="form-control" name="email" type="email" placeholder="Opzionale">
+                      </div>
+                      <div class="col-12">
+                        <button class="btn btn-accent">Crea e iscrivi</button>
+                      </div>
+                      <div class="col-12 small-muted">
+                        Il cliente viene creato in “In prova” e allineato al servizio della sessione.
+                      </div>
+                    </form>
+                  </div>
+                </details>
+
+              </div>
+            </div>
+
+            <div class="card card--static">
+              <div class="card-body p-4">
+                <h2 class="h5 mb-3">Lista iscritti</h2>
+
+                <% const statusLabel = (s) => ({
+                  booked: 'Prenotato',
+                  attended: 'Presente',
+                  no_show: 'Assente',
+                  cancelled: 'Cancellato'
+                }[s] || (s || '—')); %>
+
+                <% if (!enrollments.length) { %>
+                  <div class="small-muted">Nessuna iscrizione.</div>
+                <% } else { %>
+                  <div class="table-responsive">
+                    <table class="table table-sm mb-0">
+                      <thead>
+                        <tr>
+                          <th>Cliente</th>
+                          <th class="d-none d-md-table-cell">Telefono</th>
+                          <th class="d-none d-lg-table-cell">Piano</th>
+                          <th>Stato</th>
+                          <th class="text-end">Aggiorna</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <% enrollments.forEach(e => { %>
+                          <% const c = e.client; %>
+                          <tr>
+                            <td>
+                              <a href="/clients/<%= e.clientId %>"><strong><%= c?.fullName || ('#' + e.clientId) %></strong></a>
+                              <div class="small-muted d-md-none"><%= c?.phone || '—' %></div>
+
+                              <% if (e.needsCredit) { %>
+                                <div class="mt-1">
+                                  <span class="badge bg-danger">Da regolare</span>
+                                  <span class="small-muted">Presenza segnata con pacchetto esaurito.</span>
+                                </div>
+                              <% } %>
+                            </td>
+
+                            <td class="d-none d-md-table-cell"><%= c?.phone || '—' %></td>
+
+                            <td class="d-none d-lg-table-cell">
+                              <% if ((c?.planKind || '') === 'package') { %>
+                                Pacchetto · residuo <strong><%= Number(c?.packageRemaining || 0) %></strong>
+                              <% } else { %>
+                                Mensile
+                              <% } %>
+                            </td>
+
+                            <td><strong><%= statusLabel(e.status) %></strong></td>
+
+                            <td class="text-end">
+                              <form method="post" action="/enrollments/<%= e.id %>/status" class="d-inline-flex gap-2 align-items-center">
+                                <select class="form-select form-select-sm" name="status">
+                                  <option value="booked" <%= e.status==='booked'?'selected':'' %>>Prenotato</option>
+                                  <option value="attended" <%= e.status==='attended'?'selected':'' %>>Presente</option>
+                                  <option value="no_show" <%= e.status==='no_show'?'selected':'' %>>Assente</option>
+                                  <option value="cancelled" <%= e.status==='cancelled'?'selected':'' %>>Cancellato</option>
+                                </select>
+                                <button class="btn btn-sm btn-outline-primary">Salva</button>
+                              </form>
+                            </td>
+                          </tr>
+                        <% }) %>
+                      </tbody>
+                    </table>
+                  </div>
+                <% } %>
+
+                <% if (session.notes) { %>
+                  <hr class="my-3">
+                  <div class="small-muted">Note: <%= session.notes %></div>
+                <% } %>
+              </div>
+            </div>
+
+          </div>
+        </main>
+
+        <%- include('../partials/foot') %>

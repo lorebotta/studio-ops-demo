@@ -1,0 +1,148 @@
+  <%- include('../partials/head') %>
+  <%- include('../partials/nav') %>
+
+  <main id="content">
+    <div class="container container-max py-4">
+
+      <div class="d-flex justify-content-between align-items-end flex-wrap gap-2 mb-3">
+        <div>
+          <h1 class="page-title h3 mb-1">Modifica cliente</h1>
+          <div class="small-muted"><%= client.fullName %></div>
+        </div>
+
+        <div class="d-flex gap-2 flex-wrap">
+          <a class="btn btn-outline-secondary" href="/clients/<%= client.id %>">Torna al cliente</a>
+          <form method="post" action="/clients/<%= client.id %>?_method=DELETE"
+                data-confirm="Eliminare questo cliente? Verranno eliminati anche pagamenti e prenotazioni.">
+            <button class="btn btn-outline-danger">Elimina</button>
+          </form>
+        </div>
+      </div>
+
+      <% if (error) { %>
+        <div class="alert alert-danger"><strong>Attenzione:</strong> <%= error %></div>
+      <% } %>
+
+      <div class="card card--static">
+        <div class="card-body p-4">
+          <form method="post" action="/clients/<%= client.id %>?_method=PUT" class="row g-3" data-once-submit="1">
+
+            <div class="col-12">
+              <h2 class="h6 mb-0">Dati cliente</h2>
+              <div class="small-muted">Nome e telefono sono obbligatori.</div>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label">Nome e Cognome *</label>
+              <input class="form-control" name="fullName" value="<%= client.fullName %>" required>
+            </div>
+
+            <div class="col-md-3">
+              <label class="form-label">Telefono *</label>
+              <input class="form-control" name="phone" data-phone value="<%= client.phone %>" required>
+            </div>
+
+            <div class="col-md-3">
+              <label class="form-label">Email</label>
+              <input class="form-control" name="email" type="email" value="<%= client.email %>">
+            </div>
+
+            <div class="col-12 mt-2">
+              <h2 class="h6 mb-0">Tipo di attività</h2>
+              <div class="small-muted">Scegli servizio e insegnante.</div>
+            </div>
+
+            <div class="col-md-3">
+              <label class="form-label">Stato</label>
+              <select class="form-select" name="status">
+                <option value="trial" <%= client.status==='trial'?'selected':'' %>>In prova</option>
+                <option value="active" <%= client.status==='active'?'selected':'' %>>Attivo</option>
+                <option value="expired" <%= client.status==='expired'?'selected':'' %>>Scaduto</option>
+                <option value="suspended" <%= client.status==='suspended'?'selected':'' %>>Sospeso</option>
+              </select>
+            </div>
+
+            <div class="col-md-3">
+              <label class="form-label">Tipo prova</label>
+              <select class="form-select" name="trialType">
+                <option value="free" <%= client.trialType==='free'?'selected':'' %>>Gratuita</option>
+                <option value="paid" <%= client.trialType==='paid'?'selected':'' %>>Pagata</option>
+                <option value="none" <%= client.trialType==='none'?'selected':'' %>>Nessuna</option>
+              </select>
+              <div class="small-muted mt-1">Se il cliente è “Attivo”, la prova non conta.</div>
+            </div>
+
+            <div class="col-md-3">
+              <label class="form-label">Servizio</label>
+              <select class="form-select" name="service">
+                <option value="counseling" <%= client.service==='counseling'?'selected':'' %>>Counseling</option>
+                <option value="matwork" <%= client.service==='matwork'?'selected':'' %>>Pilates Matwork</option>
+                <option value="reformer" <%= client.service==='reformer'?'selected':'' %>>Pilates Reformer</option>
+                <option value="prepost" <%= client.service==='prepost'?'selected':'' %>>Pre/Post Parto</option>
+              </select>
+              <div class="small-muted mt-1">"Pilates (Combo)" viene calcolato automaticamente dai pagamenti combo.</div>
+            </div>
+
+            <div class="col-md-3">
+              <label class="form-label">Insegnante</label>
+              <select class="form-select" name="instructor">
+                <%- include('../partials/instructor-options', { selected: client.instructor }) %>
+              </select>
+            </div>
+
+            <div class="col-12 mt-2">
+              <h2 class="h6 mb-0">Piano</h2>
+              <div class="small-muted">Mensile oppure pacchetto ingressi.</div>
+            </div>
+
+            <div class="col-md-3">
+              <label class="form-label">Tipo piano</label>
+              <select class="form-select" name="planKind">
+                <option value="monthly" <%= client.planKind==='monthly'?'selected':'' %>>Mensile</option>
+                <option value="package" <%= client.planKind==='package'?'selected':'' %>>Pacchetto ingressi</option>
+              </select>
+            </div>
+
+            <div class="col-md-3">
+              <label class="form-label">Inizio</label>
+              <input class="form-control" name="startDate" type="date" value="<%= client.startDate %>">
+            </div>
+
+            <div class="col-md-3">
+              <label class="form-label">Fine</label>
+              <input class="form-control" name="endDate" type="date" value="<%= client.endDate %>">
+              <div class="small-muted mt-1">Per i piani mensili evita modifiche manuali frequenti: usa rinnovo rapido o pagamento.</div>
+            </div>
+
+            <div class="col-md-3">
+              <label class="form-label">Frequenza (volte/settimana)</label>
+              <input class="form-control" name="weeklyFrequency" type="number" min="0" value="<%= client.weeklyFrequency %>">
+            </div>
+
+            <div class="col-md-3">
+              <label class="form-label">Pacchetto totale</label>
+              <input class="form-control" name="packageTotal" type="number" min="0" value="<%= client.packageTotal %>">
+            </div>
+
+            <div class="col-md-3">
+              <label class="form-label">Pacchetto residuo</label>
+              <input class="form-control" name="packageRemaining" type="number" min="0" value="<%= client.packageRemaining %>">
+            </div>
+
+            <div class="col-12">
+              <label class="form-label">Note</label>
+              <textarea class="form-control" name="notes" rows="3"><%= client.notes %></textarea>
+            </div>
+
+            <div class="col-12 d-flex gap-2">
+              <button class="btn btn-primary" data-saving-text="Salvataggio in corso...">Salva modifiche</button>
+              <a class="btn btn-outline-secondary" href="/clients/<%= client.id %>">Annulla</a>
+            </div>
+          </form>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <%- include('../partials/foot') %>

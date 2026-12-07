@@ -1,0 +1,63 @@
+<%- include('../partials/head') %>
+<%- include('../partials/nav') %>
+
+<main id="content">
+  <div class="container container-max py-4">
+    <div class="d-flex align-items-end justify-content-between flex-wrap gap-2 mb-3">
+      <div>
+        <h1 class="page-title h3 mb-1">Utenti</h1>
+        <div class="small-muted">Gestione accessi (solo admin)</div>
+      </div>
+      <a class="btn btn-primary" href="/users/new">Aggiungi utente</a>
+    </div>
+
+    <% if (success) { %>
+      <div class="alert alert-success"><strong>Ok:</strong> <%= success %></div>
+    <% } %>
+    <% if (error) { %>
+      <div class="alert alert-danger"><strong>Attenzione:</strong> <%= error %></div>
+    <% } %>
+
+    <div class="table-responsive">
+      <table class="table table-sm mb-0">
+        <thead>
+          <tr>
+            <th>Username</th>
+            <th>Ruolo</th>
+            <th class="d-none d-md-table-cell">Creato</th>
+            <th class="text-end">Azioni</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% users.forEach(u => { %>
+            <tr>
+              <td><strong><%= u.username %></strong></td>
+              <td>
+                <% if (u.role === 'admin') { %>
+                  <span class="badge bg-primary">admin</span>
+                <% } else { %>
+                  <span class="badge bg-secondary">staff</span>
+                <% } %>
+              </td>
+              <td class="d-none d-md-table-cell"><%= (u.createdAt || '—').toString().substring(0,10) %></td>
+              <td class="text-end">
+                <div class="d-inline-flex gap-2 justify-content-end flex-wrap">
+                  <a class="btn btn-sm btn-outline-primary" href="/users/<%= u.id %>/edit">Modifica</a>
+                  <form method="post" action="/users/<%= u.id %>?_method=DELETE" onsubmit="return confirm('Eliminare questo utente?');">
+                    <button class="btn btn-sm btn-outline-danger">Elimina</button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="small-muted mt-3">
+      Regole: non puoi eliminare l’ultimo admin e non puoi eliminare l’utente con cui sei loggato.
+    </div>
+  </div>
+</main>
+
+<%- include('../partials/foot') %>

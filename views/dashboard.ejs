@@ -1,0 +1,236 @@
+            <%- include('partials/head') %>
+            <%- include('partials/nav') %>
+
+            <main id="content">
+              <div class="container container-max py-4">
+
+                <!-- HERO -->
+                <section class="cmc-hero mb-4">
+                  <div class="cmc-hero__top">
+                    <div>
+                      <h1 class="page-title h3 mb-1">Dashboard</h1>
+
+                      <div class="cmc-hero__meta small-muted">
+                        <i class="fa-solid fa-calendar-days cmc-i cmc-title-icon" aria-hidden="true"></i>
+                        <span>Oggi: <strong><%= today %></strong></span>
+                      </div>
+                    </div>
+
+                    <div class="d-flex align-items-center gap-2 flex-wrap">
+                      <a class="btn btn-outline-secondary" href="/calendar?date=<%= today %>">
+                        <i class="fa-solid fa-calendar-days cmc-i" aria-hidden="true"></i>
+                        <span>Calendario</span>
+                      </a>
+                      <% if (canSeeMoney) { %>
+                        <a class="btn btn-outline-secondary" href="/due-payments">
+                          <i class="fa-solid fa-euro-sign cmc-i" aria-hidden="true"></i>
+                          <span>Da incassare</span>
+                        </a>
+                      <% } %>
+                    </div>
+                  </div>
+
+                  <div class="cmc-actionsbar">
+                    <div class="cmc-actionsbar__block">
+                      <div class="cmc-actionsbar__title">
+                        <i class="fa-solid fa-bolt cmc-i cmc-title-icon" aria-hidden="true"></i>
+                        <span>Azioni rapide</span>
+                      </div>
+
+                      <div class="cmc-actionsbar__grid">
+                        <a class="btn btn-primary" href="/clients/new">
+                          <i class="fa-solid fa-user-plus cmc-i" aria-hidden="true"></i>
+                          <span>Aggiungi cliente</span>
+                        </a>
+
+                        <a class="btn btn-accent" href="/sessions/new">
+                          <i class="fa-solid fa-calendar-plus cmc-i" aria-hidden="true"></i>
+                          <span>Crea lezione/appuntamento</span>
+                        </a>
+                      </div>
+                    </div>
+
+                    <div class="cmc-actionsbar__block">
+                      <div class="cmc-actionsbar__title">
+                        <i class="fa-solid fa-sliders cmc-i cmc-title-icon" aria-hidden="true"></i>
+                        <span>Gestione</span>
+                      </div>
+
+                      <div class="cmc-actionsbar__grid">
+                        <% if (canSeeMoney) { %>
+                          <a class="btn btn-outline-primary" href="/payments/new">
+                            <i class="fa-solid fa-euro-sign cmc-i" aria-hidden="true"></i>
+                            <span>Registra pagamento</span>
+                          </a>
+                        <% } %>
+
+                        <a class="btn btn-outline-secondary" href="/clients">
+                          <i class="fa-solid fa-users cmc-i" aria-hidden="true"></i>
+                          <span>Clienti</span>
+                        </a>
+
+                        <a class="btn btn-outline-secondary" href="/sessions">
+                          <i class="fa-solid fa-dumbbell cmc-i" aria-hidden="true"></i>
+                          <span>Lezioni</span>
+                        </a>
+                      </div>
+                    </div>
+                  </div>
+                </section>
+
+                <!-- KPI -->
+                <div class="row g-3 mb-4">
+                  <div class="col-md-4">
+                    <div class="card card--static cmc-stat">
+                      <div class="card-body">
+                        <div class="cmc-stat__row">
+                          <div>
+                            <div class="cmc-stat__label">Clienti attivi</div>
+                            <div class="cmc-stat__value"><%= activeCount %></div>
+                            <div class="cmc-stat__hint">Persone con piano valido</div>
+                          </div>
+                          <div class="cmc-stat__icon">
+                            <i class="fa-solid fa-user-check" aria-hidden="true"></i>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="col-md-4">
+                    <div class="card card--static cmc-stat">
+                      <div class="card-body">
+                        <div class="cmc-stat__row">
+                          <div>
+                            <div class="cmc-stat__label">In prova</div>
+                            <div class="cmc-stat__value"><%= trialCount %></div>
+                            <div class="cmc-stat__hint">Da seguire per conversione</div>
+                          </div>
+                          <div class="cmc-stat__icon">
+                            <i class="fa-solid fa-hourglass-half" aria-hidden="true"></i>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="col-md-4">
+                    <div class="card card--static cmc-stat">
+                      <div class="card-body">
+                        <div class="cmc-stat__row">
+                          <div>
+                            <div class="cmc-stat__label">Scaduti</div>
+                            <div class="cmc-stat__value"><%= expiredCount %></div>
+                            <div class="cmc-stat__hint">Possibili rinnovi</div>
+                          </div>
+                          <div class="cmc-stat__icon">
+                            <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- RICAVI + INSIGHT -->
+                <div class="row g-3 mb-4 cmc-dashboard-row-top">
+                  <div class="col-lg-6">
+                    <%- include("partials/dashboard-revenue-card", { cardClass: "card card--static h-100 cmc-dashboard-equal-card" }) %>
+                  </div>
+
+                  <div class="col-lg-6">
+                    <% if (canSeeMoney) { %>
+                      <%- include("partials/dashboard-studio-insights-card", { cardClass: "card card--static h-100 cmc-dashboard-equal-card" }) %>
+                    <% } else { %>
+                      <%- include("partials/dashboard-upcoming-slots-card", { cardClass: "card card--static h-100 cmc-dashboard-equal-card" }) %>
+                    <% } %>
+                  </div>
+                </div>
+
+                <!-- SCADENZE + OPERATIVA -->
+                <div class="row g-3">
+                  <div class="<%= canSeeMoney ? 'col-lg-6' : 'col-12' %>">
+                    <div class="card card--static">
+                      <div class="card-body">
+
+                        <div class="cmc-cardhead">
+                          <div>
+                            <h2 class="h5 cmc-cardhead__title mb-0">
+                              <i class="fa-solid fa-calendar-days cmc-i cmc-title-icon" aria-hidden="true"></i>
+                              <span>Scadenze entro 7 giorni</span>
+                            </h2>
+                            <div class="cmc-cardhead__subtitle">Rinnovi rapidi, zero sorprese</div>
+                          </div>
+
+                          <a class="btn btn-sm btn-outline-primary" href="/clients">
+                            <i class="fa-solid fa-users cmc-i" aria-hidden="true"></i>
+                            <span>Vai ai clienti</span>
+                          </a>
+                        </div>
+
+                        <% if (!expiring.length) { %>
+                          <div class="cmc-empty">
+                            <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
+                            <div>
+                              <div style="font-weight:900; color: var(--cmc-ink);">Nessuna scadenza imminente</div>
+                              <div class="small-muted">Puoi concentrarti sulle lezioni.</div>
+                            </div>
+                          </div>
+                        <% } else { %>
+                          <div class="table-responsive cmc-table-tight mt-3">
+                            <table class="table table-sm mb-0">
+                              <thead>
+                                <tr>
+                                  <th>Cliente</th>
+                                  <th class="d-none d-md-table-cell">Servizio</th>
+                                  <th class="d-none d-md-table-cell">Insegnante</th>
+                                  <th>Fine</th>
+                                  <th class="text-end"></th>
+                                </tr>
+                              </thead>
+                              <tbody>
+                                <% expiring.forEach(c => { %>
+                                  <tr>
+                                    <td><strong><%= c.fullName %></strong></td>
+                                    <td class="d-none d-md-table-cell">
+                                      <%= (c.service === 'counseling') ? 'Counseling' : ('Pilates ' + (c.service === 'matwork' ? 'Matwork' : 'Reformer')) %>
+                                    </td>
+                                    <td class="d-none d-md-table-cell"><%= instructorLabel(c.instructor) %></td>
+                                    <td><strong><%= c.endDate %></strong></td>
+                                    <td class="text-end">
+                                      <div class="d-inline-flex gap-2">
+                                        <form method="post" action="/clients/<%= c.id %>/renew" class="d-inline" data-once-submit="1">
+                                          <input type="hidden" name="renewalMode" value="one_month">
+                                          <button class="btn btn-sm btn-outline-success">Rinnova 1 mese</button>
+                                        </form>
+                                        <a class="btn btn-sm btn-outline-primary" href="/clients/<%= c.id %>">
+                                          <i class="fa-solid fa-arrow-right cmc-i" aria-hidden="true"></i>
+                                          <span>Apri</span>
+                                        </a>
+                                      </div>
+                                    </td>
+                                  </tr>
+                                <% }) %>
+                              </tbody>
+                            </table>
+                          </div>
+
+                          <div class="small-muted mt-2">
+                            <i class="fa-solid fa-lightbulb cmc-i" aria-hidden="true"></i>
+                            Consiglio: apri il cliente e usa “Rinnovo veloce”.
+                          </div>
+                        <% } %>
+                      </div>
+                    </div>
+                  </div>
+
+                  <% if (canSeeMoney) { %>
+                    <div class="col-lg-6">
+                      <%- include("partials/dashboard-upcoming-slots-card", { cardClass: "card card--static" }) %>
+                    </div>
+                  <% } %>
+                </div>
+              </div>
+            </main>
+
+            <%- include('partials/foot') %>

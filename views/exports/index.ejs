@@ -1,0 +1,291 @@
+<%- include('../partials/head') %>
+<%- include('../partials/nav') %>
+
+<%
+  const countsSafe = counts || {};
+  const periodSafe = period || {};
+  const monthValue = periodSafe.month || '';
+  const yearValue = periodSafe.year || '';
+  const periodLabelSafe = periodLabel || 'Totale storico';
+%>
+
+<main id="content">
+  <div class="container container-max py-4">
+    <div class="d-flex justify-content-between align-items-end flex-wrap gap-2 mb-3">
+      <div>
+        <h1 class="page-title h3 mb-1">Export</h1>
+        <div class="small-muted">Scarica export pensati per Excel Italia: riepilogo iniziale, colonne chiare e totali evidenti.</div>
+      </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-md-4 col-xl-2">
+        <div class="card h-100 card--static">
+          <div class="card-body p-3">
+            <div class="small-muted">Clienti</div>
+            <div class="cmc-stat__value" style="font-size:1.5rem;"><%= countsSafe.clients || 0 %></div>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-md-4 col-xl-2">
+        <div class="card h-100 card--static">
+          <div class="card-body p-3">
+            <div class="small-muted">Sessioni</div>
+            <div class="cmc-stat__value" style="font-size:1.5rem;"><%= countsSafe.sessions || 0 %></div>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-md-4 col-xl-2">
+        <div class="card h-100 card--static">
+          <div class="card-body p-3">
+            <div class="small-muted">Prenotazioni</div>
+            <div class="cmc-stat__value" style="font-size:1.5rem;"><%= countsSafe.enrollments || 0 %></div>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-md-4 col-xl-2">
+        <div class="card h-100 card--static">
+          <div class="card-body p-3">
+            <div class="small-muted">Pagamenti</div>
+            <div class="cmc-stat__value" style="font-size:1.5rem;"><%= countsSafe.payments || 0 %></div>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-md-4 col-xl-2">
+        <div class="card h-100 card--static">
+          <div class="card-body p-3">
+            <div class="small-muted">Quietanze</div>
+            <div class="cmc-stat__value" style="font-size:1.5rem;"><%= countsSafe.receipts || 0 %></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <form id="export-period-form" class="cmc-export-period card card--static mb-4" method="get">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
+          <div>
+            <h2 class="h6 mb-1">Periodo per gli export</h2>
+            <div class="small-muted">Valori correnti: <strong><%= periodLabelSafe %></strong>. Se scegli "Totale", mese/anno vengono ignorati.</div>
+          </div>
+        </div>
+        <div class="row g-3">
+          <div class="col-md-4">
+            <label class="form-label" for="export-month">Mese</label>
+            <input class="form-control" id="export-month" type="month" name="month" value="<%= monthValue %>">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label" for="export-year">Anno</label>
+            <input class="form-control" id="export-year" type="number" min="2000" max="2999" name="year" value="<%= yearValue %>">
+          </div>
+          <div class="col-md-4 d-flex align-items-end">
+            <button class="btn btn-outline-secondary w-100" formaction="/exports">
+              Aggiorna periodo
+            </button>
+          </div>
+        </div>
+      </div>
+    </form>
+
+    <% const pc = (typeof paymentCheck !== 'undefined' && paymentCheck) ? paymentCheck : { month: '', previousMonth: '' }; %>
+    <section id="controllo-pagamenti" class="card card--static mb-4" aria-labelledby="controllo-pagamenti-title">
+      <div class="card-body">
+        <div class="d-flex align-items-start gap-3 mb-3">
+          <div class="cmc-export-item__icon cmc-export-item__icon--pdf">
+            <i class="fa-solid fa-list-check" aria-hidden="true"></i>
+          </div>
+          <div>
+            <h2 id="controllo-pagamenti-title" class="h6 mb-1">Controllo pagamenti del mese</h2>
+            <div class="small-muted">
+              Tutti i clienti in ordine alfabetico: chi ha pagato (quanto, come, quando) e chi è da controllare,
+              con i totali di contanti e bonifici da confrontare con la cassa e con l'estratto conto.
+              Ogni riga ha una casella da spuntare a penna.
+            </div>
+          </div>
+        </div>
+        <div class="row g-3 align-items-end">
+          <div class="col-12 col-sm-4 col-md-3">
+            <label class="form-label" for="check-month">Mese</label>
+            <input class="form-control" id="check-month" type="month" name="month" value="<%= pc.month %>" form="check-form" required>
+          </div>
+          <div class="col-12 col-sm-8 col-md-9">
+            <form id="check-form" method="get" class="d-flex flex-wrap gap-2" target="_blank">
+              <button class="btn btn-primary" formaction="/exports/controllo-pagamenti.pdf">
+                <i class="fa-solid fa-print" aria-hidden="true"></i> Stampa (PDF)
+              </button>
+              <button class="btn btn-outline-primary" formaction="/exports/controllo-pagamenti.xlsx" formtarget="_self">
+                <i class="fa-solid fa-file-excel" aria-hidden="true"></i> Scarica Excel
+              </button>
+              <% if (pc.previousMonth) { %>
+                <a class="btn btn-outline-secondary" target="_blank" href="/exports/controllo-pagamenti.pdf?month=<%= pc.previousMonth %>">Stampa il mese scorso</a>
+              <% } %>
+            </form>
+          </div>
+        </div>
+        <div class="small-muted mt-2">
+          Il PDF è pensato per la stampa (A4, pochi fogli). L'Excel ha lo stesso contenuto, con filtri, per controllare al computer.
+        </div>
+      </div>
+    </section>
+
+    <% const cp = (typeof calendarPrint !== 'undefined' && calendarPrint) ? calendarPrint : { from: '', to: '', instructors: [] }; %>
+    <form id="calendario-stampabile" class="card card--static mb-4" method="get" action="/exports/calendario.pdf" target="_blank">
+      <div class="card-body">
+        <div class="d-flex align-items-start gap-3 mb-3">
+          <div class="cmc-export-item__icon cmc-export-item__icon--pdf">
+            <i class="fa-solid fa-print" aria-hidden="true"></i>
+          </div>
+          <div>
+            <h2 class="h6 mb-1">Registro presenze stampabile (PDF)</h2>
+            <div class="small-muted">
+              Ogni corso fisso compare una volta sola (es. martedì 18:30 Matwork con Aurora): iscritti in riga, date in colonna,
+              una casella da segnare a penna e righe libere per i posti vuoti. Un mese intero sta in pochi fogli A4.
+            </div>
+          </div>
+        </div>
+
+        <div class="d-flex flex-wrap gap-2 mb-3">
+          <button class="btn btn-primary" name="preset" value="month">Questo mese</button>
+          <button class="btn btn-outline-primary" name="preset" value="next-month">Prossimo mese</button>
+          <button class="btn btn-outline-primary" name="preset" value="week">Questa settimana</button>
+          <button class="btn btn-outline-primary" name="preset" value="next-week">Prossima settimana</button>
+        </div>
+
+        <div class="row g-3 align-items-end">
+          <div class="col-6 col-md-3">
+            <label class="form-label" for="print-from">Dal</label>
+            <input class="form-control" id="print-from" type="date" name="from" value="<%= cp.from %>">
+          </div>
+          <div class="col-6 col-md-3">
+            <label class="form-label" for="print-to">Al</label>
+            <input class="form-control" id="print-to" type="date" name="to" value="<%= cp.to %>">
+          </div>
+          <div class="col-6 col-md-3">
+            <label class="form-label" for="print-instructor">Insegnante</label>
+            <select class="form-select" id="print-instructor" name="instructor">
+              <option value="">Tutte</option>
+              <% for (const ins of cp.instructors) { %>
+                <option value="<%= ins.key %>"><%= ins.label %></option>
+              <% } %>
+            </select>
+          </div>
+          <div class="col-6 col-md-3">
+            <label class="form-label" for="print-service">Lezione</label>
+            <select class="form-select" id="print-service" name="service">
+              <option value="">Tutte</option>
+              <option value="matwork">Pilates Matwork</option>
+              <option value="reformer">Pilates Reformer</option>
+              <option value="prepost">Pre/Post Parto</option>
+              <option value="counseling">Counseling</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="d-flex flex-wrap align-items-center gap-2 mt-3">
+          <button class="btn btn-primary" type="submit">Stampa il periodo scelto</button>
+          <span class="small-muted">Al massimo 6 settimane per volta. Il PDF si apre in una nuova scheda, pronto da stampare su A4.</span>
+        </div>
+      </div>
+    </form>
+
+    <div class="cmc-export-grid mb-4">
+      <article class="cmc-export-item">
+        <div class="cmc-export-item__icon cmc-export-item__icon--csv">
+          <i class="fa-solid fa-users" aria-hidden="true"></i>
+        </div>
+        <div>
+          <h2 class="h6 mb-1">Clienti (CSV)</h2>
+          <div class="small-muted">Anagrafica clienti con intestazioni semplici, data in formato italiano e codici in fondo.</div>
+        </div>
+        <div class="cmc-export-actions">
+          <button class="btn btn-sm btn-outline-primary" form="export-period-form" formaction="/exports/clients.csv" name="range" value="month">Mese</button>
+          <button class="btn btn-sm btn-outline-primary" form="export-period-form" formaction="/exports/clients.csv" name="range" value="year">Anno</button>
+          <button class="btn btn-sm btn-primary" form="export-period-form" formaction="/exports/clients.csv" name="range" value="all">Totale</button>
+        </div>
+        <div class="small-muted">Filtro: data creazione cliente.</div>
+      </article>
+
+      <article class="cmc-export-item">
+        <div class="cmc-export-item__icon cmc-export-item__icon--csv">
+          <i class="fa-solid fa-calendar-days" aria-hidden="true"></i>
+        </div>
+        <div>
+          <h2 class="h6 mb-1">Sessioni (CSV)</h2>
+          <div class="small-muted">Lezioni con orario unico, numeri chiari e riepilogo iniziale del periodo.</div>
+        </div>
+        <div class="cmc-export-actions">
+          <button class="btn btn-sm btn-outline-primary" form="export-period-form" formaction="/exports/sessions.csv" name="range" value="month">Mese</button>
+          <button class="btn btn-sm btn-outline-primary" form="export-period-form" formaction="/exports/sessions.csv" name="range" value="year">Anno</button>
+          <button class="btn btn-sm btn-primary" form="export-period-form" formaction="/exports/sessions.csv" name="range" value="all">Totale</button>
+        </div>
+        <div class="small-muted">Filtro: data lezione.</div>
+      </article>
+
+      <article class="cmc-export-item">
+        <div class="cmc-export-item__icon cmc-export-item__icon--csv">
+          <i class="fa-solid fa-clipboard-list" aria-hidden="true"></i>
+        </div>
+        <div>
+          <h2 class="h6 mb-1">Prenotazioni (CSV)</h2>
+          <div class="small-muted">Prenotazioni con cliente, stato e riferimenti, in ordine leggibile anche per non tecnici.</div>
+        </div>
+        <div class="cmc-export-actions">
+          <button class="btn btn-sm btn-outline-primary" form="export-period-form" formaction="/exports/enrollments.csv" name="range" value="month">Mese</button>
+          <button class="btn btn-sm btn-outline-primary" form="export-period-form" formaction="/exports/enrollments.csv" name="range" value="year">Anno</button>
+          <button class="btn btn-sm btn-primary" form="export-period-form" formaction="/exports/enrollments.csv" name="range" value="all">Totale</button>
+        </div>
+        <div class="small-muted">Filtro: data lezione (o data prenotazione se manca).</div>
+      </article>
+
+      <article class="cmc-export-item">
+        <div class="cmc-export-item__icon cmc-export-item__icon--csv">
+          <i class="fa-solid fa-euro-sign" aria-hidden="true"></i>
+        </div>
+        <div>
+          <h2 class="h6 mb-1">Pagamenti (CSV)</h2>
+          <div class="small-muted">Ricavi con totale subito visibile, importi italiani e riferimenti quietanza.</div>
+        </div>
+        <div class="cmc-export-actions">
+          <button class="btn btn-sm btn-outline-primary" form="export-period-form" formaction="/exports/payments.csv" name="range" value="month">Mese</button>
+          <button class="btn btn-sm btn-outline-primary" form="export-period-form" formaction="/exports/payments.csv" name="range" value="year">Anno</button>
+          <button class="btn btn-sm btn-primary" form="export-period-form" formaction="/exports/payments.csv" name="range" value="all">Totale</button>
+        </div>
+        <div class="small-muted">Filtro: data pagamento.</div>
+      </article>
+
+      <article class="cmc-export-item">
+        <div class="cmc-export-item__icon cmc-export-item__icon--pdf">
+          <i class="fa-solid fa-file-zipper" aria-hidden="true"></i>
+        </div>
+        <div>
+          <h2 class="h6 mb-1">Quietanze (ZIP)</h2>
+          <div class="small-muted">Archivio con tutte le quietanze PDF + CSV riepilogo con totale importi.</div>
+        </div>
+        <div class="cmc-export-actions">
+          <button class="btn btn-sm btn-outline-primary" form="export-period-form" formaction="/exports/quietanze.zip" name="range" value="month">Mese</button>
+          <button class="btn btn-sm btn-outline-primary" form="export-period-form" formaction="/exports/quietanze.zip" name="range" value="year">Anno</button>
+          <button class="btn btn-sm btn-primary" form="export-period-form" formaction="/exports/quietanze.zip" name="range" value="all">Totale</button>
+        </div>
+        <div class="small-muted">Filtro: data emissione quietanza (revocate escluse).</div>
+      </article>
+
+      <article class="cmc-export-item">
+        <div class="cmc-export-item__icon cmc-export-item__icon--pdf">
+          <i class="fa-solid fa-file-pdf" aria-hidden="true"></i>
+        </div>
+        <div>
+          <h2 class="h6 mb-1">Report ricavi (PDF)</h2>
+          <div class="small-muted">Report guidato con totale in evidenza, tabelle percentuali e ultimi movimenti.</div>
+        </div>
+        <div class="cmc-export-actions">
+          <button class="btn btn-sm btn-outline-primary" form="export-period-form" formaction="/exports/report.pdf" name="range" value="month">Mese</button>
+          <button class="btn btn-sm btn-outline-primary" form="export-period-form" formaction="/exports/report.pdf" name="range" value="year">Anno</button>
+          <button class="btn btn-sm btn-primary" form="export-period-form" formaction="/exports/report.pdf" name="range" value="all">Totale</button>
+        </div>
+        <div class="small-muted">Filtro: data pagamento.</div>
+      </article>
+    </div>
+  </div>
+</main>
+
+<%- include('../partials/foot') %>

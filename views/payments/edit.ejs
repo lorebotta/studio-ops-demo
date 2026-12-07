@@ -1,0 +1,249 @@
+      <%- include('../partials/head') %>
+      <%- include('../partials/nav') %>
+
+      <main id="content">
+        <div class="container container-max py-4">
+          <div class="d-flex justify-content-between align-items-end flex-wrap gap-2 mb-3">
+            <div>
+              <h1 class="page-title h3 mb-1">Modifica pagamento</h1>
+              <div class="small-muted">Modifica i dati del pagamento #<%= payment.id %> — registrato il <%= payment.createdAt ? payment.createdAt.substring(0,16).replace('T',' ') : '—' %></div>
+            </div>
+            <a class="btn btn-outline-secondary" href="/payments?month=<%= payment.competenceMonth || (payment.date || '').slice(0, 7) %>">Torna ai pagamenti</a>
+          </div>
+
+          <% if (error) { %>
+            <div class="alert alert-danger"><strong>Attenzione:</strong> <%= error %></div>
+          <% } %>
+
+          <div class="card card--static mb-3">
+            <div class="card-body">
+              <div class="small-muted mb-1"><strong>Riepilogo</strong></div>
+              <div>
+                Cliente: <strong data-pay-summary="client">—</strong>
+                <span class="small-muted">·</span>
+                Servizio: <strong data-pay-summary="service">—</strong>
+                <span class="small-muted">·</span>
+                Insegnante: <strong data-pay-summary="instructor">—</strong>
+                <span class="small-muted">·</span>
+                Voce: <strong data-pay-summary="priceItem">—</strong>
+                <span class="small-muted">·</span>
+                Importo: <strong data-pay-summary="amount">—</strong>
+              </div>
+              <div class="small-muted mt-1">Controlla le modifiche e salva.</div>
+            </div>
+          </div>
+
+          <div class="card card--static">
+            <div class="card-body p-4">
+              <form method="post" action="/payments/<%= payment.id %>?_method=PUT" class="row g-3" data-payment-form="1" data-once-submit="1">
+                <label class="form-check mb-3">
+                  <input class="form-check-input" type="checkbox" name="ordinaryPayment" value="1">
+                  <span class="form-check-label">Salva come pagamento ordinario</span>
+                </label>
+                <input type="hidden" name="customAmount" value="<%= form?.customAmount ? '1' : '0' %>" id="customAmountFlag">
+                <input type="hidden" name="applyRenewal" value="<%= form?.applyRenewal === false ? '0' : '1' %>" id="applyRenewalFlag">
+
+                <div class="col-md-6">
+                  <label class="form-label">Cliente *</label>
+                  <select class="form-select" name="clientId" required>
+                    <option value="">Seleziona...</option>
+                    <% clients.forEach(c => { %>
+                      <option
+                        value="<%= c.id %>"
+                        <%= String(selectedClientId || '') === String(c.id) ? 'selected' : '' %>
+                        data-name="<%= (c.fullName || '').replace(/"/g, '&quot;') %>"
+                        data-phone="<%= (c.phone || '').replace(/"/g, '&quot;') %>"
+                        data-service="<%= c.service || '' %>"
+                        data-instructor="<%= c.instructor || '' %>"
+                        data-plan-kind="<%= c.planKind || '' %>"
+                        data-end-date="<%= c.endDate || '' %>"
+                        data-status="<%= c.status || '' %>"
+                        data-trial-type="<%= c.trialType || '' %>"
+                      >
+                        <%= c.fullName %> · <%= c.phone %>
+                      </option>
+                    <% }) %>
+                  </select>
+                </div>
+
+                <div class="col-md-3">
+                  <label class="form-label" for="paymentDate">Data pagamento *</label>
+                  <input class="form-control" type="date" id="paymentDate" name="date" value="<%= (form?.date || today) %>" required>
+                </div>
+
+                <div class="col-md-3">
+                  <label class="form-label" for="paymentCompetenceMonth">Mese di competenza</label>
+                  <input class="form-control" type="month" id="paymentCompetenceMonth" name="competenceMonth" value="<%= form?.competenceMonth || '' %>">
+                  <div class="form-text">Se vuoto, usa il mese della data di pagamento.</div>
+                </div>
+
+                <div class="col-md-3">
+                  <label class="form-label">Metodo</label>
+                  <select class="form-select" name="method">
+                    <option value="cash" <%= (form?.method || 'cash')==='cash'?'selected':'' %>>Contanti</option>
+                    <option value="card" <%= form?.method==='card'?'selected':'' %>>Carta</option>
+                    <option value="transfer" <%= form?.method==='transfer'?'selected':'' %>>Bonifico</option>
+                    <option value="other" <%= form?.method==='other'?'selected':'' %>>Altro</option>
+                  </select>
+                </div>
+
+                <div class="col-md-6">
+                  <label class="form-label">Voce listino *</label>
+                  <select class="form-select" name="priceItemKey" id="priceItemKey">
+                    <option value="">Seleziona dal listino...</option>
+                    <% priceList.forEach(group => { %>
+                      <optgroup label="<%= group.group %>">
+                        <% group.items.forEach(item => { %>
+                          <option
+                            value="<%= item.key %>"
+                            data-amount-cents="<%= item.amountCents %>"
+                            data-renewal-months="<%= item.renewalMonths || 0 %>"
+                            <%= form?.priceItemKey === item.key ? 'selected' : '' %>
+                          >
+                            <%= item.label %> — € <%= fromCents(item.amountCents) %>
+                          </option>
+                        <% }) %>
+                      </optgroup>
+                    <% }) %>
+                  </select>
+                </div>
+
+                <div class="col-md-3">
+                  <label class="form-label">Importo (€) *</label>
+                  <input
+                    class="form-control"
+                    name="amount"
+                    id="amountInput"
+                    value="<%= form?.amount || '' %>"
+                    placeholder="Es. 60 oppure 60,00"
+                    required
+                    inputmode="decimal"
+                    autocomplete="off"
+                    <%= form?.customAmount ? '' : 'readonly' %>
+                  >
+                </div>
+
+                <div class="col-md-3 d-flex align-items-end">
+                  <div class="form-check">
+                    <input
+                      class="form-check-input"
+                      type="checkbox"
+                      id="customAmountToggle"
+                      <%= form?.customAmount ? 'checked' : '' %>
+                    >
+                    <label class="form-check-label" for="customAmountToggle">
+                      Importo personalizzato
+                    </label>
+                  </div>
+                </div>
+
+                <div class="col-md-4">
+                  <label class="form-label">Servizio</label>
+                  <select class="form-select" name="service" data-autofill="service">
+                    <option value="counseling" <%= form?.service==='counseling'?'selected':'' %>>Counseling</option>
+                    <option value="matwork" <%= (!form?.service || form?.service==='matwork')?'selected':'' %>>Pilates Matwork</option>
+                    <option value="reformer" <%= form?.service==='reformer'?'selected':'' %>>Pilates Reformer</option>
+                    <option value="prepost" <%= form?.service==='prepost'?'selected':'' %>>Pre/Post Parto</option>
+                  </select>
+                </div>
+
+                <div class="col-md-4">
+                  <label class="form-label">Insegnante</label>
+                  <select class="form-select" name="instructor" data-autofill="instructor">
+                    <%- include('../partials/instructor-options', { selected: form?.instructor || 'aurora' }) %>
+                  </select>
+                </div>
+
+                <% if (renewalsV2Enabled) { %>
+                  <div class="col-md-4">
+                    <label class="form-label">Effetto rinnovo previsto</label>
+                    <div class="form-control" data-payment-renewal-preview>Seleziona cliente e voce listino.</div>
+                    <% if (existingRenewal) { %>
+                      <div class="small-muted mt-1">Questo pagamento ha già generato un rinnovo: non verrà applicato di nuovo.</div>
+                    <% } %>
+                  </div>
+                  <div class="col-md-4" data-payment-gap-policy-wrap style="display:none;">
+                    <label class="form-label">Cliente scaduto: da dove ripartire?</label>
+                    <select class="form-select" name="gapPolicy" data-payment-gap-policy>
+                      <option value="">Seleziona...</option>
+                      <option value="from_previous_end" <%= form?.gapPolicy === 'from_previous_end' ? 'selected' : '' %>>Continuita dalla scadenza precedente</option>
+                      <option value="from_payment" <%= form?.gapPolicy === 'from_payment' ? 'selected' : '' %>>Riparti dalla data pagamento</option>
+                    </select>
+                  </div>
+                  <div class="col-md-4 d-flex align-items-end">
+                    <div class="form-check">
+                      <input
+                        class="form-check-input"
+                        type="checkbox"
+                        id="applyRenewalToggle"
+                        data-apply-renewal-toggle
+                        <%= form?.applyRenewal === false ? '' : 'checked' %>
+                        <%= existingRenewal ? 'disabled' : '' %>
+                      >
+                      <label class="form-check-label" for="applyRenewalToggle">
+                        Applica rinnovo automatico
+                      </label>
+                    </div>
+                  </div>
+                <% } else { %>
+                  <div class="col-md-4"></div>
+                <% } %>
+
+                <div class="col-12">
+                  <label class="form-label">Note</label>
+                  <input class="form-control" name="notes" value="<%= form?.notes || '' %>" placeholder="Opzionale">
+                </div>
+
+                <div class="col-12 d-flex gap-2">
+                  <button class="btn btn-primary" data-saving-text="Salvataggio in corso...">Salva modifiche</button>
+                  <a class="btn btn-outline-secondary" href="/payments?month=<%= payment.competenceMonth || (payment.date || '').slice(0, 7) %>">Annulla</a>
+                </div>
+
+              </form>
+            </div>
+          </div>
+
+          <% if (typeof auditLog !== 'undefined' && auditLog && auditLog.length) { %>
+            <div class="card card--static mt-3">
+              <div class="card-body">
+                <h2 class="h6 mb-3">Cronologia modifiche</h2>
+                <div class="table-responsive">
+                  <table class="table table-sm mb-0">
+                    <thead>
+                      <tr>
+                        <th>Data</th>
+                        <th>Utente</th>
+                        <th>Azione</th>
+                        <th>Dettaglio</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <% auditLog.forEach(entry => { %>
+                        <tr>
+                          <td class="small"><%= entry.createdAt ? entry.createdAt.substring(0,16).replace('T',' ') : '—' %></td>
+                          <td><%= entry.username || '—' %></td>
+                          <td>
+                            <% if (entry.action === 'create') { %>
+                              <span class="badge bg-success">Creato</span>
+                            <% } else if (entry.action === 'update') { %>
+                              <span class="badge bg-primary">Modificato</span>
+                            <% } else if (entry.action === 'delete') { %>
+                              <span class="badge bg-danger">Eliminato</span>
+                            <% } else { %>
+                              <span class="badge bg-secondary"><%= entry.action %></span>
+                            <% } %>
+                          </td>
+                          <td class="small"><%= entry.changesSummary || '—' %></td>
+                        </tr>
+                      <% }) %>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          <% } %>
+
+        </div>
+      </main>
+
+      <%- include('../partials/foot') %>

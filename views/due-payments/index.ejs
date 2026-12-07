@@ -1,0 +1,377 @@
+<%- include('../partials/head') %>
+<%- include('../partials/nav') %>
+
+<%
+  const monthSafe = (typeof month === 'string' && month) ? month : '';
+  const returnToSafe =
+    (typeof originalUrl !== 'undefined' && originalUrl)
+      ? originalUrl
+      : ('/due-payments?month=' + encodeURIComponent(monthSafe));
+  const dueRowsSafe = Array.isArray(dueRows) ? dueRows : [];
+  const paidMissingRowsSafe = Array.isArray(paidMissingReceiptRows) ? paidMissingReceiptRows : [];
+  const countersSafe = counters || {};
+%>
+
+<main id="content" class="cmc-due-payments-page">
+  <div class="container container-max py-4">
+    <div class="d-flex justify-content-between align-items-end flex-wrap gap-2 mb-3 cmc-due-hero">
+      <div>
+        <h1 class="page-title h3 mb-1">
+          <i class="fa-solid fa-wallet cmc-i" aria-hidden="true"></i>
+          <span>Da incassare</span>
+        </h1>
+        <div class="small-muted">
+          Mese selezionato: <strong><%= monthSafe %></strong> · Oggi: <strong><%= today %></strong>
+        </div>
+      </div>
+
+      <div class="d-flex gap-2 flex-wrap">
+        <a class="btn btn-outline-secondary" href="/due-payments?month=<%= encodeURIComponent(monthSafe) %>">Reset filtri</a>
+        <a class="btn btn-accent" href="/clients">Apri clienti</a>
+      </div>
+    </div>
+
+    <div class="cmc-followups-summary cmc-due-summary" role="status" aria-label="Riepilogo incassi">
+      <div class="cmc-followups-stat cmc-followups-stat--expired cmc-due-stat">
+        <span>Da incassare (visibili)</span>
+        <span class="cmc-followups-stat__count"><%= Number(countersSafe.dueVisible || 0) %></span>
+      </div>
+      <div class="cmc-followups-stat cmc-followups-stat--expiring cmc-due-stat">
+        <span>Da incassare (totale)</span>
+        <span class="cmc-followups-stat__count"><%= Number(countersSafe.dueTotal || 0) %></span>
+      </div>
+      <div class="cmc-followups-stat cmc-followups-stat--trial cmc-due-stat">
+        <span>Pagato ma manca ricevuta</span>
+        <span class="cmc-followups-stat__count"><%= Number(countersSafe.paidMissingReceiptVisible || 0) %></span>
+      </div>
+    </div>
+
+    <div class="small-muted mt-2 mb-3 cmc-due-hidden-note">
+      Nascosti dai filtri: <strong><%= Number(countersSafe.hiddenBySnooze || 0) %></strong> rimandati,
+      <strong><%= Number(countersSafe.hiddenByRecentContact || 0) %></strong> contattati di recente.
+    </div>
+
+    <details class="cmc-details cmc-due-filters mb-3" open>
+      <summary class="cmc-details__summary">Filtri</summary>
+      <div class="cmc-details__body">
+        <form class="row g-2 align-items-end" method="get" action="/due-payments">
+          <div class="col-md-2">
+            <label class="form-label">Mese</label>
+            <input class="form-control" type="month" name="month" value="<%= monthSafe %>" required>
+          </div>
+
+          <div class="col-md-3">
+            <label class="form-label">Cerca (nome/telefono/email)</label>
+            <input class="form-control" name="q" value="<%= q %>" placeholder="Es. Maria / 333123..." data-focus-due-payments>
+          </div>
+
+          <div class="col-md-2">
+            <label class="form-label">Servizio</label>
+            <select class="form-select" name="service">
+              <option value="all" <%= serviceFilter==='all'?'selected':'' %>>Tutti</option>
+              <option value="counseling" <%= serviceFilter==='counseling'?'selected':'' %>>Counseling</option>
+              <option value="matwork" <%= serviceFilter==='matwork'?'selected':'' %>>Pilates Matwork</option>
+              <option value="reformer" <%= serviceFilter==='reformer'?'selected':'' %>>Pilates Reformer</option>
+              <option value="prepost" <%= serviceFilter==='prepost'?'selected':'' %>>Pre/Post Parto</option>
+            </select>
+          </div>
+
+          <div class="col-md-2">
+            <label class="form-label">Insegnante</label>
+            <select class="form-select" name="instructor">
+              <option value="all" <%= instructorFilter==='all'?'selected':'' %>>Tutti</option>
+              <%- include('../partials/instructor-options', { selected: instructorFilter }) %>
+            </select>
+          </div>
+
+          <div class="col-md-2">
+            <label class="form-label">Ordina</label>
+            <select class="form-select" name="sort">
+              <option value="priority" <%= sort==='priority'?'selected':'' %>>Priorita operativa</option>
+              <option value="name" <%= sort==='name'?'selected':'' %>>Nome</option>
+              <option value="lastContacted" <%= sort==='lastContacted'?'selected':'' %>>Ultimo contatto</option>
+              <option value="endDate" <%= sort==='endDate'?'selected':'' %>>Fine copertura</option>
+              <option value="latestPayment" <%= sort==='latestPayment'?'selected':'' %>>Ultimo pagamento</option>
+            </select>
+          </div>
+
+          <div class="col-md-1">
+            <label class="form-label">Dir.</label>
+            <select class="form-select" name="dir">
+              <option value="asc" <%= dir==='asc'?'selected':'' %>>Asc</option>
+              <option value="desc" <%= dir==='desc'?'selected':'' %>>Desc</option>
+            </select>
+          </div>
+
+          <div class="col-md-3">
+            <div class="form-check mt-4">
+              <input class="form-check-input" type="checkbox" id="showRecent" name="showRecent" value="1" <%= showRecent ? 'checked' : '' %>>
+              <label class="form-check-label" for="showRecent">Mostra anche contattati di recente</label>
+            </div>
+          </div>
+
+          <div class="col-md-3">
+            <div class="form-check mt-4">
+              <input class="form-check-input" type="checkbox" id="showSnoozed" name="showSnoozed" value="1" <%= showSnoozed ? 'checked' : '' %>>
+              <label class="form-check-label" for="showSnoozed">Mostra anche rimandati</label>
+            </div>
+          </div>
+
+          <div class="col-md-3">
+            <div class="form-check mt-4">
+              <input class="form-check-input" type="checkbox" id="onlyWithPhone" name="onlyWithPhone" value="1" <%= onlyWithPhone ? 'checked' : '' %>>
+              <label class="form-check-label" for="onlyWithPhone">Solo con telefono</label>
+            </div>
+          </div>
+
+          <div class="col-md-2">
+            <button class="btn btn-primary w-100">Applica</button>
+          </div>
+        </form>
+      </div>
+    </details>
+
+    <% if (typeof promotionInstallments !== 'undefined' && promotionInstallments.length) { %>
+      <section class="card card--static mb-3">
+        <div class="card-body">
+          <h2 class="h5 mb-2">Rate promozionali da incassare</h2>
+          <div class="list-group list-group-flush">
+            <% promotionInstallments.forEach(line => { %>
+              <a class="list-group-item list-group-item-action px-0" href="/promozioni/rate/<%= line.id %>/pagamento">
+                <strong><%= line.clientName %></strong>
+                <div class="small text-muted"><%= line.terms.name %> · <%= line.dueOn %> · € <%= (line.amountCents / 100).toFixed(2) %></div>
+              </a>
+            <% }) %>
+          </div>
+        </div>
+      </section>
+    <% } %>
+
+    <div class="card card--static mb-3 cmc-due-section">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+          <h2 class="h5 mb-0">
+            <i class="fa-solid fa-euro-sign cmc-i" aria-hidden="true"></i>
+            <span>Da incassare (<%= Number(countersSafe.dueVisible || 0) %>/<%= Number(countersSafe.dueTotal || 0) %>)</span>
+          </h2>
+          <div class="small-muted">Clienti attesi nel mese o bonifici caricati senza pagamento registrato.</div>
+        </div>
+
+        <% if (!dueRowsSafe.length) { %>
+          <div class="small-muted">Nessun insoluto visibile con i filtri correnti.</div>
+        <% } else { %>
+          <div class="table-responsive mt-3 cmc-due-table-wrap">
+            <table class="table table-sm mb-0">
+              <thead>
+                <tr>
+                  <th>Cliente</th>
+                  <th class="d-none d-md-table-cell">Telefono</th>
+                  <th class="d-none d-lg-table-cell">Email</th>
+                  <th class="d-none d-lg-table-cell">Servizio</th>
+                  <th class="d-none d-lg-table-cell">Insegnante</th>
+                  <th>Stato</th>
+                  <th>Fine</th>
+                  <th class="d-none d-md-table-cell">Ultimo contatto</th>
+                  <th class="d-none d-lg-table-cell">Rimandato</th>
+                  <th class="d-none d-lg-table-cell">Ultimo pagamento</th>
+                  <th class="text-end">Azioni</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% dueRowsSafe.forEach(row => { %>
+                  <tr>
+                    <td>
+                      <a href="/clients/<%= row.client.id %>"><strong><%= row.client.fullName %></strong></a>
+                      <div class="small-muted d-md-none"><%= row.client.phone || '—' %></div>
+                    </td>
+                    <td class="d-none d-md-table-cell"><%= row.client.phone || '—' %></td>
+                    <td class="d-none d-lg-table-cell"><%= row.client.email || '—' %></td>
+                    <td class="d-none d-lg-table-cell"><%= row.serviceText %></td>
+                    <td class="d-none d-lg-table-cell"><%= row.instructorText %></td>
+                    <td><span class="badge bg-light text-dark"><%= row.client.statusLabel %></span></td>
+                    <td><strong><%= row.client.endDate || '—' %></strong></td>
+                    <td class="d-none d-md-table-cell"><%= row.lastContactedLabel || '—' %></td>
+                    <td class="d-none d-lg-table-cell"><%= row.snoozeLabel || '—' %></td>
+                    <td class="d-none d-lg-table-cell">
+                      <%= row.latestPaymentLabel || '—' %>
+                      <% if (row.receipt) { %>
+                        <div class="small-muted">Bonifico: <strong><%= row.receiptReviewLabel || 'Da verificare' %></strong></div>
+                      <% } %>
+                    </td>
+                    <td class="text-end">
+                      <div class="cmc-followup-actions cmc-due-actions">
+                        <% if (row.tel) { %><a class="btn btn-sm btn-outline-primary" href="<%= row.tel %>"><i class="fa-solid fa-phone cmc-i" aria-hidden="true"></i><span>Chiama</span></a><% } %>
+                        <% if (row.wa) { %><a class="btn btn-sm btn-outline-whatsapp" href="<%= row.wa %>" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp cmc-i" aria-hidden="true"></i><span>WhatsApp</span></a><% } %>
+
+                        <form method="post" action="/due-payments/<%= row.client.id %>/contacted" class="d-inline cmc-due-action-form" data-once-submit="1">
+                          <input type="hidden" name="month" value="<%= monthSafe %>">
+                          <input type="hidden" name="returnTo" value="<%= returnToSafe %>">
+                          <input type="hidden" name="nextDays" value="0">
+                          <button class="btn btn-sm btn-outline-secondary"><i class="fa-solid fa-check cmc-i" aria-hidden="true"></i><span>Fatto</span></button>
+                        </form>
+
+                        <a class="btn btn-sm btn-outline-success" href="/payments/new?clientId=<%= row.client.id %>&amp;month=<%= encodeURIComponent(monthSafe) %>"><i class="fa-solid fa-plus cmc-i" aria-hidden="true"></i><span>Registra pagamento</span></a>
+                        <% if (row.receipt) { %>
+                          <a class="btn btn-sm btn-outline-primary" href="<%= row.bonificiUrl %>"><i class="fa-solid fa-up-right-from-square cmc-i" aria-hidden="true"></i><span>Apri Bonifici</span></a>
+                        <% } %>
+
+                        <button type="button" class="btn btn-sm btn-outline-danger"
+                                data-suspend-open="1"
+                                data-suspend-action="/due-payments/<%= row.client.id %>/suspend"
+                                data-client-name="<%= row.client.fullName %>"
+                                aria-haspopup="dialog" aria-controls="suspend-dialog">
+                          <i class="fa-solid fa-pause cmc-i" aria-hidden="true"></i><span>Segna sospeso</span>
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                <% }) %>
+              </tbody>
+            </table>
+          </div>
+        <% } %>
+      </div>
+    </div>
+
+    <div class="card card--static cmc-due-section">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+          <h2 class="h5 mb-0">
+            <i class="fa-solid fa-file-circle-xmark cmc-i" aria-hidden="true"></i>
+            <span>Pagato ma manca ricevuta (<%= Number(countersSafe.paidMissingReceiptVisible || 0) %>/<%= Number(countersSafe.paidMissingReceiptTotal || 0) %>)</span>
+          </h2>
+          <div class="small-muted">Pagamenti bonifico presenti nel mese, ma senza ricevuta del mese.</div>
+        </div>
+
+        <% if (!paidMissingRowsSafe.length) { %>
+          <div class="small-muted">Nessun caso aperto di ricevuta mancante con i filtri correnti.</div>
+        <% } else { %>
+          <div class="table-responsive mt-3 cmc-due-table-wrap">
+            <table class="table table-sm mb-0">
+              <thead>
+                <tr>
+                  <th>Cliente</th>
+                  <th class="d-none d-md-table-cell">Telefono</th>
+                  <th class="d-none d-lg-table-cell">Servizio</th>
+                  <th class="d-none d-lg-table-cell">Insegnante</th>
+                  <th>Stato</th>
+                  <th class="d-none d-lg-table-cell">Ultimo bonifico</th>
+                  <th class="d-none d-lg-table-cell">Ultimo contatto</th>
+                  <th class="text-end">Azioni</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% paidMissingRowsSafe.forEach(row => { %>
+                  <tr>
+                    <td>
+                      <a href="/clients/<%= row.client.id %>"><strong><%= row.client.fullName %></strong></a>
+                      <div class="small-muted d-md-none"><%= row.client.phone || '—' %></div>
+                    </td>
+                    <td class="d-none d-md-table-cell"><%= row.client.phone || '—' %></td>
+                    <td class="d-none d-lg-table-cell"><%= row.serviceText %></td>
+                    <td class="d-none d-lg-table-cell"><%= row.instructorText %></td>
+                    <td><span class="badge bg-warning-subtle text-dark">Ricevuta mancante</span></td>
+                    <td class="d-none d-lg-table-cell">
+                      <% if (row.latestTransferPaymentThisMonth) { %>
+                        <strong><%= row.latestTransferPaymentThisMonth.date %></strong>
+                      <% } else { %>
+                        —
+                      <% } %>
+                    </td>
+                    <td class="d-none d-lg-table-cell"><%= row.lastContactedLabel || '—' %></td>
+                    <td class="text-end">
+                      <div class="cmc-followup-actions cmc-due-actions">
+                        <% if (row.tel) { %><a class="btn btn-sm btn-outline-primary" href="<%= row.tel %>"><i class="fa-solid fa-phone cmc-i" aria-hidden="true"></i><span>Chiama</span></a><% } %>
+                        <% if (row.wa) { %><a class="btn btn-sm btn-outline-whatsapp" href="<%= row.wa %>" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp cmc-i" aria-hidden="true"></i><span>WhatsApp</span></a><% } %>
+
+                        <form method="post" action="/due-payments/<%= row.client.id %>/contacted" class="d-inline cmc-due-action-form" data-once-submit="1">
+                          <input type="hidden" name="month" value="<%= monthSafe %>">
+                          <input type="hidden" name="returnTo" value="<%= returnToSafe %>">
+                          <input type="hidden" name="nextDays" value="0">
+                          <button class="btn btn-sm btn-outline-secondary"><i class="fa-solid fa-check cmc-i" aria-hidden="true"></i><span>Fatto</span></button>
+                        </form>
+
+                        <a class="btn btn-sm btn-outline-success" href="/payments/new?clientId=<%= row.client.id %>&amp;month=<%= encodeURIComponent(monthSafe) %>"><i class="fa-solid fa-plus cmc-i" aria-hidden="true"></i><span>Registra pagamento</span></a>
+                        <a class="btn btn-sm btn-outline-primary" href="<%= row.bonificiUrl %>"><i class="fa-solid fa-up-right-from-square cmc-i" aria-hidden="true"></i><span>Apri Bonifici</span></a>
+
+                        <button type="button" class="btn btn-sm btn-outline-danger"
+                                data-suspend-open="1"
+                                data-suspend-action="/due-payments/<%= row.client.id %>/suspend"
+                                data-client-name="<%= row.client.fullName %>"
+                                aria-haspopup="dialog" aria-controls="suspend-dialog">
+                          <i class="fa-solid fa-pause cmc-i" aria-hidden="true"></i><span>Segna sospeso</span>
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                <% }) %>
+              </tbody>
+            </table>
+          </div>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</main>
+
+<dialog id="suspend-dialog" class="cmc-suspend-dialog" aria-labelledby="suspend-title" aria-describedby="suspend-description">
+  <form method="post" data-once-submit="1" id="suspend-dialog-form">
+    <div class="d-flex justify-content-between align-items-center gap-3 mb-2">
+      <h2 id="suspend-title" class="h5 mb-0">Segna sospeso</h2>
+      <button type="button" class="btn-close" data-suspend-close aria-label="Chiudi"></button>
+    </div>
+    <p id="suspend-description" class="small-muted mb-3">Inserisci il motivo della sospensione per <strong id="suspend-client-name"></strong>.</p>
+    <input type="hidden" name="month" value="<%= monthSafe %>">
+    <input type="hidden" name="returnTo" value="<%= returnToSafe %>">
+    <label for="suspend-reason" class="form-label">Motivo della sospensione</label>
+    <textarea id="suspend-reason" name="reason" class="form-control" rows="3" maxlength="500" required autofocus placeholder="Scrivi il motivo..."></textarea>
+    <div class="d-flex justify-content-end gap-2 mt-3">
+      <button type="button" class="btn btn-outline-secondary" data-suspend-close>Annulla</button>
+      <button type="submit" class="btn btn-danger" data-saving-text="Invio in corso...">Invia</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+  (function () {
+    var dialog = document.getElementById("suspend-dialog");
+    var form = document.getElementById("suspend-dialog-form");
+    var reason = document.getElementById("suspend-reason");
+    var opener = null;
+
+    document.querySelectorAll('[data-suspend-open="1"]').forEach(function (button) {
+      button.addEventListener("click", function () {
+        opener = button;
+        form.reset();
+        reason.setCustomValidity("");
+        form.action = button.getAttribute("data-suspend-action");
+        document.getElementById("suspend-client-name").textContent = button.getAttribute("data-client-name") || "questo cliente";
+        dialog.showModal();
+        reason.focus();
+      });
+    });
+
+    dialog.querySelectorAll("[data-suspend-close]").forEach(function (button) {
+      button.addEventListener("click", function () { dialog.close(); });
+    });
+    dialog.addEventListener("close", function () {
+      form.reset();
+      reason.setCustomValidity("");
+      if (opener) opener.focus();
+    });
+    reason.addEventListener("input", function () { reason.setCustomValidity(""); });
+    form.addEventListener("submit", function (event) {
+      reason.value = reason.value.trim();
+      if (!reason.value) {
+        event.preventDefault();
+        reason.setCustomValidity("Inserisci il motivo della sospensione.");
+        reason.reportValidity();
+      }
+    });
+    dialog.addEventListener("cancel", function (event) {
+      if (form.getAttribute("aria-busy") === "true") event.preventDefault();
+    });
+  })();
+</script>
+
+<%- include('../partials/foot') %>

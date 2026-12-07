@@ -1,0 +1,86 @@
+<%
+ const imp = assistedImport;
+ const c = counters;
+ const closed = ['completed', 'cancelled'].includes(imp.status);
+ const working = !closed && c.pending + c.analyzing > 0;
+ const analyzed = Math.max(0, c.total - c.pending - c.analyzing);
+ const pct = c.total ? Math.round(analyzed / c.total * 100) : 0;
+ const warningLabels = {
+   cliente_da_verificare: 'Il cliente non è certo: scegli il nome corretto.', cliente_non_trovato: 'Nessun cliente riconosciuto.',
+   importo_non_riconosciuto: 'Importo non riconosciuto.', metodo_da_verificare: 'Scegli il metodo di pagamento.',
+   data_non_presente_usata_data_predefinita: 'Data assente nel testo: usata la data scelta.',
+   data_bonifico_non_riconosciuta: 'Data del bonifico non riconosciuta.', ricevuta_da_verificare: 'Controlla i dati e lo stato della ricevuta.',
+   stesso_file_gia_presente: 'Questa ricevuta è già presente.', analisi_riusata_da_stesso_file: 'Ricevuta già analizzata: dati recuperati.',
+   technical_analysis_error: 'Il riconoscimento automatico non è riuscito.', analisi_fallita: 'Analisi non riuscita.',
+   nome_cliente_non_riconosciuto: 'Nome del cliente non riconosciuto.'
+ };
+%>
+<section class="ap-overview" data-import-state data-working="<%= working ? '1' : '0' %>" data-updated-at="<%= imp.updatedAt %>" data-status="<%= imp.status %>">
+  <div class="ap-heading mb-2"><div><h2 class="h5 mb-1"><%= working ? 'Preparazione dei pagamenti…' : imp.status === 'completed' ? 'Importazione completata' : imp.status === 'cancelled' ? 'Importazione interrotta' : 'I risultati sono pronti' %></h2><p class="small-muted mb-0"><%= working ? 'Puoi controllare le righe già pronte. I risultati si aggiornano automaticamente.' : `${c.inserted} registrati · ${c.ready} pronti · ${c.review + c.duplicate + c.failed} da controllare` %></p></div><span class="ap-progress-copy"><%= analyzed %> / <%= c.total %> analizzati</span></div>
+  <div class="ap-progress" role="progressbar" aria-label="Analisi pagamenti" aria-valuemin="0" aria-valuemax="100" aria-valuenow="<%= pct %>"><span style="width:<%= pct %>%"></span></div>
+  <div class="ap-toolbar">
+    <div class="ap-filters" role="group" aria-label="Filtra pagamenti">
+      <button type="button" class="ap-filter is-active" data-filter="all" aria-pressed="true">Tutti <strong><%= c.total %></strong></button>
+      <button type="button" class="ap-filter" data-filter="ready" aria-pressed="false">Pronti <strong><%= c.ready %></strong></button>
+      <button type="button" class="ap-filter" data-filter="review" aria-pressed="false">Da controllare <strong><%= c.review + c.duplicate + c.failed %></strong></button>
+      <button type="button" class="ap-filter" data-filter="done" aria-pressed="false">Conclusi <strong><%= c.inserted + c.ignored + c.cancelled %></strong></button>
+    </div>
+    <% if (!closed && c.ready) { %><form action="/payments/assistiti/<%= imp.id %>/confirm-safe" method="post" data-assisted-form data-confirm="Registrare tutti i pagamenti pronti? Le righe dubbie restano da controllare."><button class="btn btn-primary" data-confirm-safe>Registra <%= c.ready === 1 ? "il pagamento pronto" : `${c.ready} pagamenti pronti` %></button></form><% } %>
+  </div>
+  <div class="ap-secondary-actions">
+    <% if (working || imp.status === 'cancelled' || c.failed) { %><form method="post" action="/payments/assistiti/<%= imp.id %>/process" data-assisted-form><% if (imp.status === 'cancelled' || c.failed) { %><input type="hidden" name="retry" value="1"><% } %><button class="btn btn-sm btn-outline-secondary"><%= imp.status === 'cancelled' || c.failed ? 'Riprova analisi non riuscite' : 'Continua analisi' %></button></form><% } %>
+    <% if (!closed) { %><form method="post" action="/payments/assistiti/<%= imp.id %>/cancel" data-assisted-form data-confirm="Interrompere l’importazione? I pagamenti già registrati restano salvati."><button class="btn btn-sm btn-link">Interrompi importazione</button></form><% } %>
+    <span class="small-muted" data-dirty-notice hidden>Hai modifiche da salvare: registra o salva la singola riga.</span>
+  </div>
+</section>
+<div class="ap-items" data-assisted-items>
+<% items.forEach((item, index) => {
+  const final = ['inserted','ignored','cancelled'].includes(item.status);
+  const busy = ['pending','analyzing'].includes(item.status);
+  const locked = closed || final || busy;
+  const review = ['needs_review','possible_duplicate','linkable_existing','failed'].includes(item.status);
+  const group = final ? 'done' : review ? 'review' : item.status;
+%>
+<article class="ap-item <%= review ? 'ap-item--review' : '' %> <%= final ? 'ap-item--final' : '' %>" data-item-id="<%= item.id %>" data-item-group="<%= group %>">
+  <details <%= review && !closed && items.length <= 5 ? 'open' : '' %>>
+    <summary class="ap-item-summary"><span class="ap-item-number"><%= index + 1 %></span><span class="ap-item-identity"><strong><%= item.clientNameSnapshot || (busy ? 'Lettura in corso…' : 'Scegli il cliente') %></strong><span class="small-muted ap-source"><%= item.originalText || item.filename || item.sourceLabel %></span></span><span class="ap-item-value"><strong><%= item.amountCents != null ? `€ ${euroFromCents(item.amountCents)}` : '—' %></strong><span class="small-muted"><%= paymentMethodLabel(item.method) %><%= item.paymentDate ? ` · ${item.paymentDate.split('-').reverse().join('/')}` : '' %></span></span><span class="ap-status ap-status--<%= group %>"><%= item.statusLabel %></span><span class="ap-disclosure" aria-hidden="true">⌄</span></summary>
+    <div class="ap-item-body">
+      <% if (item.kind === 'file') { %><a class="btn btn-sm btn-outline-secondary mb-3" href="/payments/assistiti/<%= imp.id %>/items/<%= item.id %>/file" target="_blank" rel="noopener">Apri documento originale ↗</a><% } %>
+      <% if (busy) { %><p class="small-muted mb-0">Analisi in corso. I campi saranno disponibili al termine.</p><% } else { %>
+      <% if (item.error) { %><p class="alert alert-warning"><%= item.error %></p><% } %>
+      <% if (review && item.warnings.length) { %><ul class="ap-warnings"><% [...new Set(item.warnings.map(w => warningLabels[w] || String(w).replace(/_/g, ' ')))].slice(0, 6).forEach(w => { %><li><%= w %></li><% }) %></ul><% } %>
+      <% if (item.duplicates.length) { %><div class="ap-duplicates"><strong>Possibili pagamenti già presenti</strong><ul><% item.duplicates.forEach(d => { %><li><%= d.reason || 'Possibile duplicato' %><% if (d.paymentId) { %> · <a href="/payments/<%= d.paymentId %>/edit" target="_blank" rel="noopener">Pagamento #<%= d.paymentId %> ↗</a><% } %><% if (d.clientName) { %> · <%= d.clientName %><% } %></li><% }) %></ul></div><% } %>
+      <form method="post" action="/payments/assistiti/items/<%= item.id %>/update" data-assisted-form data-item-form="<%= item.id %>">
+        <input type="hidden" name="returnTo" value="<%= returnTo %>"><input type="hidden" name="importId" value="<%= imp.id %>">
+        <fieldset <%= locked ? 'disabled' : '' %>>
+          <div class="ap-fields">
+            <label class="ap-field ap-field--client"><span>Cliente</span><select name="clientId" class="form-select"><option value="">Scegli un cliente…</option><% clients.forEach(client => { %><option value="<%= client.id %>" <%= Number(item.clientId) === Number(client.id) ? 'selected' : '' %>><%= client.fullName %> · #<%= client.id %></option><% }) %></select></label>
+            <label class="ap-field"><span>Importo (€)</span><input class="form-control" name="amount" inputmode="decimal" value="<%= euroFromCents(item.amountCents) %>" autocomplete="off"></label>
+            <label class="ap-field"><span>Metodo</span><select class="form-select" name="method"><option value="">Scegli…</option><% ['cash','transfer','card','other'].forEach(method => { %><option value="<%= method %>" <%= item.method === method ? 'selected' : '' %>><%= paymentMethodLabel(method) %></option><% }) %></select></label>
+            <label class="ap-field"><span>Data pagamento</span><input class="form-control" name="paymentDate" type="date" value="<%= item.paymentDate || '' %>"></label>
+            <label class="ap-field"><span>Mese di competenza</span><input class="form-control" name="competenceMonth" type="month" value="<%= item.extractedData?.competenceMonth || '' %>" aria-describedby="assisted-month-<%= item.id %>"><small id="assisted-month-<%= item.id %>">Se vuoto, usa il mese della data di pagamento.</small></label>
+            <label class="ap-field ap-field--notes" data-payment-promotion hidden>
+              <span>Rata promozionale</span><select class="form-select" name="promotionInstallmentId" data-selected="<%= item.extractedData?.promotionInstallmentId || '' %>"><option value="">Riconoscimento automatico</option></select>
+            </label>
+            <label class="ap-field ap-field--notes"><span>Voce listino</span><select class="form-select" name="priceItemKey" data-price-choice>
+              <option value="auto" <%= !item.extractedData?.priceItemChoice || item.extractedData.priceItemChoice === 'auto' ? 'selected' : '' %>>Riconoscimento automatico</option>
+              <% priceList.forEach(priceGroup => { %><optgroup label="<%= priceGroup.group %>"><% priceGroup.items.filter(price => price.amountCents > 0).forEach(price => { %><option value="<%= price.key %>" data-amount-cents="<%= price.amountCents %>" <%= item.extractedData?.priceItemChoice === price.key ? 'selected' : '' %>><%= price.label %> · € <%= euroFromCents(price.amountCents) %></option><% }) %></optgroup><% }) %>
+              <option value="custom" <%= item.extractedData?.priceItemChoice === 'custom' ? 'selected' : '' %>>Importo personalizzato</option>
+            </select><span class="small-muted" data-price-preview><%= item.decision?.priceItemLabel || item.pricing?.error || item.pricing?.label || '' %></span></label>
+            <label class="ap-field"><span>Pagamento ordinario</span><input type="hidden" name="ordinaryPaymentPresent" value="1"><input class="form-check-input" type="checkbox" name="ordinaryPayment" value="1" <%= item.extractedData?.ordinaryPayment ? 'checked' : '' %>></label>
+            <label class="ap-field ap-field--notes"><span>Note</span><input class="form-control" name="notes" value="<%= item.notes || '' %>"></label>
+          </div>
+          <% if (!locked) { %>
+          <div class="ap-row-actions"><button class="btn btn-primary" formaction="/payments/assistiti/items/<%= item.id %>/decision" name="action" value="create_payment">Registra pagamento</button><button class="btn btn-outline-secondary">Salva modifiche</button><button class="btn btn-link" formaction="/payments/assistiti/items/<%= item.id %>/decision" name="action" value="ignore">Ignora riga</button></div>
+          <details class="ap-more"><summary>Collega a un pagamento esistente<%= item.duplicates.length ? ' o gestisci il duplicato' : '' %></summary><div class="ap-link-fields"><label class="ap-field"><span>ID pagamento esistente</span><input class="form-control" name="existingPaymentId" inputmode="numeric" value="<%= (item.duplicates.find(d => d.paymentId) || {}).paymentId || '' %>"></label><button class="btn btn-outline-primary" formaction="/payments/assistiti/items/<%= item.id %>/decision" name="action" value="link_existing">Collega</button></div><% if (item.duplicates.length) { %><label class="form-check mt-3"><input class="form-check-input" type="checkbox" name="forceCreate" value="1"><span class="form-check-label">Ho verificato: è un pagamento diverso, crea anche se segnalato come duplicato.</span></label><% } %></details>
+          <% } %>
+        </fieldset>
+        <% if (item.createdPaymentId || item.linkedPaymentId) { %><a class="btn btn-outline-primary" href="/payments/<%= item.createdPaymentId || item.linkedPaymentId %>/edit">Apri pagamento #<%= item.createdPaymentId || item.linkedPaymentId %></a><% } %>
+      </form>
+      <% } %>
+    </div>
+  </details>
+</article>
+<% }) %>
+</div>
+<p class="ap-empty" data-filter-empty hidden>Nessun pagamento in questa categoria.</p>

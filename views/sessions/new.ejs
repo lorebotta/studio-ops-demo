@@ -1,0 +1,193 @@
+<%- include('../partials/head') %>
+<%- include('../partials/nav') %>
+
+<%
+  const values = formValues || {};
+  const selectedService = values.service || serviceDefault || 'matwork';
+  const selectedDefaults = activityDefaults(selectedService) || activityDefaults('matwork');
+  const isCustomized = Boolean(values.customizeDetails);
+  const durationValue = Number(values.durationMinutes) || selectedDefaults.durationMinutes;
+  const capacityValue = Number(values.capacity) || selectedDefaults.capacity;
+%>
+
+<main id="content" class="activity-create-page">
+  <div class="container container-max py-4 py-lg-5">
+    <a class="cmc-back" href="/calendar?date=<%= values.date || dateDefault || today %>">Torna al calendario</a>
+
+    <header class="activity-create-hero">
+      <div>
+        <div class="calendar-eyebrow">
+          <i class="fa-regular fa-calendar-plus" aria-hidden="true"></i>
+          Calendario
+        </div>
+        <h1 class="page-title">Nuova attività</h1>
+        <p>Crea Matwork, Reformer o Counseling con pochi dati. Durata e posti sono già impostati correttamente.</p>
+      </div>
+    </header>
+
+    <% if (error) { %>
+      <div class="alert alert-danger activity-create-alert" role="alert">
+        <i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i>
+        <div><strong>Controlla i dati:</strong> <%= error %></div>
+      </div>
+    <% } %>
+
+    <form
+      method="post"
+      action="/sessions"
+      class="activity-create-form"
+      data-once-submit="1"
+      data-activity-form
+    >
+      <section class="activity-create-card" aria-labelledby="activity-main-title">
+        <div class="activity-create-card__heading">
+          <span aria-hidden="true"><i class="fa-solid fa-list-check"></i></span>
+          <div>
+            <h2 id="activity-main-title">Dati essenziali</h2>
+            <p>Ti bastano tipo, giorno, orario e insegnante.</p>
+          </div>
+        </div>
+
+        <div class="activity-create-grid">
+          <div class="activity-create-field activity-create-field--service">
+            <label for="activity-service">Tipo di attività</label>
+            <select id="activity-service" class="form-select" name="service" required>
+              <option value="matwork" <%= selectedService === 'matwork' ? 'selected' : '' %>>Pilates Matwork</option>
+              <option value="reformer" <%= selectedService === 'reformer' ? 'selected' : '' %>>Pilates Reformer</option>
+              <option value="prepost" <%= selectedService === 'prepost' ? 'selected' : '' %>>Pre/Post Parto</option>
+              <option value="counseling" <%= selectedService === 'counseling' ? 'selected' : '' %>>Counseling</option>
+            </select>
+          </div>
+
+          <div class="activity-create-field">
+            <label for="activity-date">Data</label>
+            <input
+              id="activity-date"
+              class="form-control"
+              type="date"
+              name="date"
+              value="<%= values.date || dateDefault || today %>"
+              required
+            >
+          </div>
+
+          <div class="activity-create-field">
+            <label for="activity-start">Ora di inizio</label>
+            <input
+              id="activity-start"
+              class="form-control"
+              type="time"
+              name="startTime"
+              value="<%= values.startTime || '' %>"
+              required
+            >
+          </div>
+
+          <div class="activity-create-field">
+            <label for="activity-instructor">Insegnante</label>
+            <select id="activity-instructor" class="form-select" name="instructor" required>
+              <%- include('../partials/instructor-options', { selected: values.instructor || instructorDefault }) %>
+            </select>
+          </div>
+        </div>
+
+        <div class="activity-defaults" aria-live="polite">
+          <span class="activity-defaults__icon" aria-hidden="true">
+            <i class="fa-solid fa-wand-magic-sparkles"></i>
+          </span>
+          <div>
+            <strong>Impostazioni automatiche</strong>
+            <span data-activity-default-summary>
+              <%= selectedDefaults.durationMinutes %> minuti · <%= selectedDefaults.capacity %>
+              <%= selectedDefaults.capacity === 1 ? 'partecipante' : 'partecipanti' %>
+            </span>
+            <small data-activity-end-preview>Inserisci l’ora di inizio per vedere l’orario di fine.</small>
+          </div>
+        </div>
+      </section>
+
+      <section class="activity-create-card activity-custom-card">
+        <label class="activity-custom-toggle" for="activity-customize">
+          <input type="hidden" name="customizeDetails" value="0">
+          <input
+            id="activity-customize"
+            class="form-check-input"
+            type="checkbox"
+            name="customizeDetails"
+            value="1"
+            data-activity-customize
+            <%= isCustomized ? 'checked' : '' %>
+          >
+          <span class="activity-custom-toggle__copy">
+            <strong>Personalizza durata o posti</strong>
+            <small>Attiva solo se questa attività è diversa dalle impostazioni automatiche.</small>
+          </span>
+          <span class="activity-custom-toggle__control" aria-hidden="true">
+            <i class="fa-solid fa-chevron-down"></i>
+          </span>
+        </label>
+
+        <div
+          class="activity-custom-fields"
+          data-activity-custom-fields
+          <%= isCustomized ? '' : 'hidden' %>
+        >
+          <div class="activity-create-field">
+            <label for="activity-duration">Durata in minuti</label>
+            <input
+              id="activity-duration"
+              class="form-control"
+              type="number"
+              name="durationMinutes"
+              min="15"
+              max="360"
+              step="5"
+              value="<%= durationValue %>"
+              <%= isCustomized ? '' : 'disabled' %>
+            >
+            <small>Ad esempio 45, 75 o 90 minuti.</small>
+          </div>
+
+          <div class="activity-create-field" data-activity-capacity-field>
+            <label for="activity-capacity">Numero massimo di partecipanti</label>
+            <input
+              id="activity-capacity"
+              class="form-control"
+              type="number"
+              name="capacity"
+              min="1"
+              max="30"
+              value="<%= capacityValue %>"
+              <%= isCustomized ? '' : 'disabled' %>
+            >
+            <small data-activity-capacity-help>Predefinito: <%= selectedDefaults.capacity %>.</small>
+          </div>
+        </div>
+      </section>
+
+      <section class="activity-create-card">
+        <div class="activity-create-field">
+          <label for="activity-notes">Note <span>(facoltative)</span></label>
+          <input
+            id="activity-notes"
+            class="form-control"
+            name="notes"
+            maxlength="500"
+            value="<%= values.notes || '' %>"
+            placeholder="Es. livello base, portare il tappetino…"
+          >
+        </div>
+      </section>
+
+      <div class="activity-create-actions">
+        <a class="btn btn-outline-secondary" href="/calendar?date=<%= values.date || dateDefault || today %>">Annulla</a>
+        <button class="btn btn-primary" type="submit" data-saving-text="Creazione…">
+          <i class="fa-solid fa-plus" aria-hidden="true"></i>
+          Crea attività
+        </button>
+      </div>
+    </form>
+  </div>
+</main>
+
+<%- include('../partials/foot') %>

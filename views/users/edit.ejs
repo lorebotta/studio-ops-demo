@@ -1,0 +1,64 @@
+<%- include('../partials/head') %>
+<%- include('../partials/nav') %>
+
+<main id="content">
+  <div class="container container-max py-4">
+    <div class="d-flex align-items-end justify-content-between flex-wrap gap-2 mb-3">
+      <div>
+        <h1 class="page-title h3 mb-1">Modifica utente</h1>
+        <div class="small-muted"><strong><%= user.username %></strong> · ruolo attuale: <%= user.role %></div>
+      </div>
+      <a class="btn btn-outline-secondary" href="/users">Torna agli utenti</a>
+    </div>
+
+    <% if (success) { %>
+      <div class="alert alert-success"><strong>Ok:</strong> <%= success %></div>
+    <% } %>
+    <% if (error) { %>
+      <div class="alert alert-danger"><strong>Attenzione:</strong> <%= error %></div>
+    <% } %>
+
+    <div class="card card--static">
+      <div class="card-body">
+        <form method="post" action="/users/<%= user.id %>?_method=PUT" class="row g-3">
+          <div class="col-12 col-md-6">
+            <label class="form-label">Username</label>
+            <input class="form-control" value="<%= user.username %>" disabled>
+          </div>
+
+          <div class="col-12 col-md-6">
+            <label class="form-label">Ruolo</label>
+            <select class="form-select" name="role">
+              <option value="staff" <%= user.role === 'staff' ? 'selected' : '' %>>staff</option>
+              <option value="admin" <%= user.role === 'admin' ? 'selected' : '' %>>admin</option>
+            </select>
+            <div class="small-muted mt-1">Non puoi rimuovere l’ultimo admin.</div>
+          </div>
+
+          <div class="col-12">
+            <hr class="my-2">
+            <h2 class="h6 mb-1">Cambia password</h2>
+            <div class="small-muted mb-2">Lascia vuoto se non vuoi cambiarla.</div>
+          </div>
+
+          <div class="col-12 col-md-6">
+            <label class="form-label">Nuova password</label>
+            <input class="form-control" type="password" name="password">
+          </div>
+
+          <div class="col-12 col-md-6">
+            <label class="form-label">Conferma nuova password</label>
+            <input class="form-control" type="password" name="password2">
+          </div>
+
+          <div class="col-12">
+            <button class="btn btn-primary w-100 w-md-auto">Salva modifiche</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<%- include('../partials/foot') %>

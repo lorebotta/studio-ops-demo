@@ -1,0 +1,241 @@
+<%- include('../partials/head') %>
+<%- include('../partials/nav') %>
+
+<%
+  const submissionSafe = submission || null;
+  const clientsSafe = Array.isArray(clients) ? clients : [];
+  const candidatesSafe = Array.isArray(submissionSafe && submissionSafe.candidateClients)
+    ? submissionSafe.candidateClients
+    : [];
+  const suggested = candidatesSafe.length ? candidatesSafe[0] : null;
+  const suggestedId = suggested && Number(suggested.id || 0) > 0
+    ? Number(suggested.id)
+    : 0;
+  const returnToSafe = String(returnTo || '/bonifici');
+  const extraction = submissionSafe && submissionSafe.extraction && typeof submissionSafe.extraction === 'object'
+    ? submissionSafe.extraction
+    : {};
+  const canonical = extraction.ai && extraction.ai.extractionJson
+    ? extraction.ai.extractionJson
+    : extraction.metadata && extraction.metadata.normalizedJson
+      ? extraction.metadata.normalizedJson
+      : {};
+  const payer = canonical.payer || {};
+  const amount = canonical.amount || {};
+  const dates = canonical.dates || {};
+  const refs = canonical.transaction_refs || {};
+  const statusLabels = {
+    processing: 'Analisi in corso',
+    needs_review: 'Da associare',
+    matched: 'Associato',
+    rejected: 'Scartato'
+  };
+%>
+
+<main id="content">
+  <div class="container container-max py-4">
+    <% if (!submissionSafe) { %>
+      <div class="alert alert-danger">Invio non trovato.</div>
+    <% } else { %>
+      <div class="d-flex justify-content-between align-items-end flex-wrap gap-2 mb-3">
+        <div>
+          <h1 class="page-title h3 mb-1">Associa bonifico a un cliente</h1>
+          <div class="small-muted">
+            Invio #<%= submissionSafe.id %> · <%= submissionSafe.filename %> ·
+            <%= submissionSafe.createdAt ? submissionSafe.createdAt.substring(0,16).replace('T', ' ') : '-' %>
+          </div>
+        </div>
+        <div class="d-flex gap-2">
+          <a class="btn btn-outline-secondary" href="<%= returnToSafe %>">Torna ai bonifici</a>
+          <a
+            class="btn btn-outline-primary"
+            href="/bonifici/submissions/<%= submissionSafe.id %>/file"
+            target="_blank"
+            rel="noopener"
+          >
+            Apri file
+          </a>
+        </div>
+      </div>
+
+      <div class="row g-3">
+        <div class="col-lg-7">
+          <div class="card card--static mb-3">
+            <div class="card-body">
+              <div class="d-flex justify-content-between align-items-start gap-2 flex-wrap mb-3">
+                <h2 class="h5 mb-0">Risultato dell’analisi</h2>
+                <span class="badge <%= submissionSafe.status === 'needs_review' ? 'text-bg-warning' : 'text-bg-secondary' %>">
+                  <%= statusLabels[submissionSafe.status] || submissionSafe.status %>
+                </span>
+              </div>
+
+              <div class="alert alert-warning">
+                <strong>Conferma richiesta:</strong>
+                <%= submissionSafe.matchReason || 'L’associazione automatica non è sufficientemente affidabile.' %>
+              </div>
+
+              <% if (submissionSafe.nameNotOnDocument) { %>
+                <div class="alert alert-danger">
+                  <div class="fw-bold">Il cliente ha dichiarato che il proprio nome non compare nel documento.</div>
+                  <div class="mt-1">
+                    Nome inserito manualmente:
+                    <strong><%= submissionSafe.declaredClientName || 'non indicato' %></strong>
+                  </div>
+                  <div class="small mt-1">Questo dato non viene mai usato per un’associazione automatica.</div>
+                </div>
+              <% } %>
+
+              <div class="row g-3">
+                <div class="col-md-6">
+                  <div class="small-muted">Nome pagatore letto dall’IA</div>
+                  <div><strong><%= submissionSafe.detectedPayerName || payer.name || 'Non letto' %></strong></div>
+                </div>
+                <div class="col-md-6">
+                  <div class="small-muted">Confidenza nome IA</div>
+                  <div>
+                    <strong>
+                      <%= submissionSafe.payerNameConfidence != null
+                        ? Math.round(Number(submissionSafe.payerNameConfidence) * 100) + '%'
+                        : '-' %>
+                    </strong>
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="small-muted">Importo</div>
+                  <div><strong><%= amount.value != null ? ('€ ' + String(amount.value).replace('.', ',')) : '-' %></strong></div>
+                </div>
+                <div class="col-md-6">
+                  <div class="small-muted">Data esecuzione</div>
+                  <div><strong><%= dates.execution_date || dates.value_date || dates.booking_date || '-' %></strong></div>
+                </div>
+                <div class="col-md-6">
+                  <div class="small-muted">TRN / CRO / ID operazione</div>
+                  <div><strong><%= refs.trn || refs.cro || refs.operation_id || '-' %></strong></div>
+                </div>
+                <div class="col-md-6">
+                  <div class="small-muted">Mese indicato dal cliente</div>
+                  <div><strong><%= submissionSafe.competenceMonth || '-' %></strong></div>
+                </div>
+              </div>
+
+              <% if (submissionSafe.note) { %>
+                <hr>
+                <div class="small-muted">Nota del cliente</div>
+                <div><%= submissionSafe.note %></div>
+              <% } %>
+
+              <% if (submissionSafe.error) { %>
+                <div class="alert alert-danger mt-3 mb-0">
+                  <strong>Dettaglio tecnico:</strong> <%= submissionSafe.error %>
+                </div>
+              <% } %>
+            </div>
+          </div>
+
+          <div class="card card--static">
+            <div class="card-body">
+              <h2 class="h6 mb-3">Candidati suggeriti</h2>
+              <% if (!candidatesSafe.length) { %>
+                <div class="small-muted">Nessuna corrispondenza affidabile trovata. Seleziona il cliente dall’elenco completo.</div>
+              <% } else { %>
+                <div class="table-responsive">
+                  <table class="table table-sm mb-0">
+                    <thead>
+                      <tr>
+                        <th>Cliente</th>
+                        <th>Telefono</th>
+                        <th>Somiglianza nome</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <% candidatesSafe.forEach(function(candidate) { %>
+                        <tr>
+                          <td>
+                            <a href="/clients/<%= candidate.id %>"><strong><%= candidate.fullName %></strong></a>
+                            <% if (Number(candidate.id) === suggestedId) { %>
+                              <span class="badge text-bg-info ms-1">Suggerito</span>
+                            <% } %>
+                          </td>
+                          <td><%= candidate.phone || '-' %></td>
+                          <td><%= Math.round(Number(candidate.score || 0) * 100) %>%</td>
+                        </tr>
+                      <% }) %>
+                    </tbody>
+                  </table>
+                </div>
+              <% } %>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-lg-5">
+          <div class="card card--static mb-3">
+            <div class="card-body">
+              <h2 class="h5 mb-2">Conferma il cliente</h2>
+              <p class="small-muted">
+                Apri il file e verifica il nome prima di confermare. Dopo la conferma il bonifico entra nel flusso normale di ricevuta, pagamento e revisione.
+              </p>
+
+              <form method="post" action="/bonifici/submissions/<%= submissionSafe.id %>/assign" data-once-submit="1">
+                <input type="hidden" name="returnTo" value="<%= returnToSafe %>">
+                <input type="hidden" name="month" value="<%= submissionSafe.competenceMonth || '' %>">
+
+                <label class="form-label" for="clientId">Cliente associato</label>
+                <select class="form-select" id="clientId" name="clientId" required>
+                  <option value="">Seleziona cliente…</option>
+                  <% clientsSafe.forEach(function(client) { %>
+                    <option
+                      value="<%= client.id %>"
+                      <%= Number(client.id) === suggestedId ? 'selected' : '' %>
+                    >
+                      <%= client.fullName %><%= client.phone ? (' · ' + client.phone) : '' %>
+                    </option>
+                  <% }) %>
+                </select>
+
+                <label class="d-flex gap-2 align-items-start border rounded p-3 mt-3 bg-body-tertiary">
+                  <input
+                    class="form-check-input mt-1"
+                    type="checkbox"
+                    name="replaceExisting"
+                    value="1"
+                    <%= submissionSafe.replaceExisting ? 'checked' : '' %>
+                  >
+                  <span>
+                    <strong>Sostituisci la ricevuta già presente per questo cliente e mese</strong><br>
+                    <span class="small-muted">Usa solo dopo aver controllato che questo invio corregga quello precedente.</span>
+                  </span>
+                </label>
+
+                <button class="btn btn-primary w-100 mt-3" type="submit">
+                  Conferma associazione e continua
+                </button>
+              </form>
+            </div>
+          </div>
+
+          <% if (!submissionSafe.receiptId && submissionSafe.status !== 'rejected') { %>
+            <div class="card card--static border-danger">
+              <div class="card-body">
+                <h2 class="h6 text-danger">Scarta invio</h2>
+                <form
+                  method="post"
+                  action="/bonifici/submissions/<%= submissionSafe.id %>/reject"
+                  data-confirm="Scartare questo invio dalla coda di associazione?"
+                >
+                  <input type="hidden" name="returnTo" value="<%= returnToSafe %>">
+                  <input type="hidden" name="month" value="<%= submissionSafe.competenceMonth || '' %>">
+                  <label class="form-label" for="rejectReason">Motivo (opzionale)</label>
+                  <input class="form-control" id="rejectReason" name="reason" maxlength="500" placeholder="Es. documento non pertinente">
+                  <button class="btn btn-outline-danger w-100 mt-2" type="submit">Scarta dalla coda</button>
+                </form>
+              </div>
+            </div>
+          <% } %>
+        </div>
+      </div>
+    <% } %>
+  </div>
+</main>
+
+<%- include('../partials/foot') %>

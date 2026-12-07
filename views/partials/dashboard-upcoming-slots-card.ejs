@@ -1,0 +1,81 @@
+<%
+  const resolvedCardClass = (typeof cardClass === "string" && cardClass.trim()) ? cardClass.trim() : "card";
+  const rows = Array.isArray(upcomingWithSlots) ? upcomingWithSlots : [];
+%>
+<div class="<%= resolvedCardClass %>">
+  <div class="card-body">
+
+    <div class="cmc-cardhead">
+      <div>
+        <h2 class="h5 cmc-cardhead__title mb-0">
+          <i class="fa-solid fa-calendar-check cmc-i cmc-title-icon" aria-hidden="true"></i>
+          <span>Prossime lezioni con posti liberi</span>
+        </h2>
+        <div class="cmc-cardhead__subtitle">Nei prossimi 7 giorni</div>
+      </div>
+
+      <a class="btn btn-sm btn-outline-primary" href="/calendar?date=<%= today %>">
+        <i class="fa-solid fa-calendar-days cmc-i" aria-hidden="true"></i>
+        <span>Apri calendario</span>
+      </a>
+    </div>
+
+    <% if (!rows.length) { %>
+      <div class="cmc-empty mt-3">
+        <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
+        <div>
+          <div style="font-weight:900; color: var(--cmc-ink);">Tutto pieno (ottimo)</div>
+          <div class="small-muted">Nessuna lezione con posti liberi nei prossimi 7 giorni.</div>
+        </div>
+      </div>
+    <% } else { %>
+      <div class="table-responsive cmc-table-tight mt-3">
+        <table class="table table-sm mb-0">
+          <thead>
+            <tr>
+              <th>Quando</th>
+              <th>Lezione</th>
+              <th class="d-none d-md-table-cell">Insegnante</th>
+              <th>Posti</th>
+              <th class="text-end"></th>
+            </tr>
+          </thead>
+          <tbody>
+            <% rows.forEach(s => { %>
+              <tr>
+                <td>
+                  <strong><%= s.date %></strong>
+                  <div class="small-muted">
+                    <i class="fa-regular fa-clock cmc-i" aria-hidden="true"></i>
+                    <%= s.startTime %>–<%= s.endTime %>
+                  </div>
+                </td>
+
+                <td><strong><%= serviceLabel(s.service) %></strong></td>
+                <td class="d-none d-md-table-cell"><%= instructorLabel(s.instructor) %></td>
+
+                <td style="min-width:160px;">
+                  <div class="d-flex align-items-center gap-2">
+                    <div style="min-width:62px;">
+                      <strong><%= s.free %></strong>/<%= s.capacity %>
+                    </div>
+                    <div class="cmc-meter flex-grow-1" aria-label="Capienza">
+                      <div class="cmc-meter__bar" style="width:<%= Math.min(100, Math.max(0, s.pct)) %>%"></div>
+                    </div>
+                  </div>
+                </td>
+
+                <td class="text-end">
+                  <a class="btn btn-sm btn-outline-primary" href="/sessions/<%= s.id %>">
+                    <i class="fa-solid fa-arrow-right cmc-i" aria-hidden="true"></i>
+                    <span>Apri</span>
+                  </a>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    <% } %>
+  </div>
+</div>

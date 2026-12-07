@@ -1,0 +1,208 @@
+<script>
+(function () {
+  var form = document.getElementById('uploadForm');
+  var dropzone = document.getElementById('dropzone');
+  var input = document.getElementById('fileInput');
+  var preview = document.getElementById('filePreview');
+  var previewImg = document.getElementById('previewImg');
+  var previewIcon = document.getElementById('previewIcon');
+  var fileName = document.getElementById('fileName');
+  var fileSize = document.getElementById('fileSize');
+  var fileStatus = preview.querySelector('.cmc-file-preview__status');
+  var remove = document.getElementById('removeFile');
+  var submit = document.getElementById('submitBtn');
+  var privacy = document.getElementById('privacyAcknowledged');
+  var label = document.getElementById('submitLabel');
+  var panel = document.getElementById('uploadProgress');
+  var bar = document.getElementById('uploadProgressBar');
+  var title = document.getElementById('uploadProgressTitle');
+  var detail = document.getElementById('uploadProgressDetail');
+  var errorBox = document.getElementById('uploadError');
+  var nameCheck = document.getElementById('nameNotOnDocument');
+  var nameFields = document.getElementById('manualNameFields');
+  var manualName = document.getElementById('manualClientName');
+  var maxBytes = Number(form.dataset.maxBytes);
+  var allowed = JSON.parse(form.dataset.allowedMime);
+  var prepared = null, revision = 0, previewUrl = '', uploading = false;
+  var previousControls = [];
+  function size(bytes) {
+    if (bytes < 1024 * 1024) return Math.max(1, Math.round(bytes / 1024)) + ' KB';
+    return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+  }
+  function progress(heading, message, percent) {
+    panel.hidden = false;
+    title.textContent = heading;
+    detail.textContent = message;
+    if (percent == null) bar.removeAttribute('value');
+    else bar.value = percent;
+  }
+  function showError(message) {
+    errorBox.textContent = message;
+    errorBox.hidden = false;
+    errorBox.focus();
+  }
+  function clearError() { errorBox.hidden = true; errorBox.textContent = ''; }
+  function syncName() {
+    if (!nameCheck) return;
+    nameFields.hidden = !nameCheck.checked;
+    manualName.required = nameCheck.checked;
+    nameCheck.setAttribute('aria-expanded', String(nameCheck.checked));
+    if (!nameCheck.checked) manualName.value = '';
+  }
+  if (nameCheck) { nameCheck.addEventListener('change', syncName); syncName(); }
+  function syncSubmit() {
+    submit.disabled = uploading || !prepared || !privacy.checked;
+    label.textContent = !prepared ? 'Prima scegli la foto o il PDF'
+      : !privacy.checked ? 'Conferma la presa visione per inviare'
+      : 'Invia la tua ricevuta';
+  }
+  privacy.addEventListener('change', syncSubmit);
+  function mime(file) {
+    if (file.type) return file.type.toLowerCase();
+    var ext = file.name.split('.').pop().toLowerCase();
+    return {pdf:'application/pdf',jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',webp:'image/webp',heic:'image/heic',heif:'image/heif'}[ext] || '';
+  }
+  async function optimizePhoto(file) {
+    if (file.size < 1024 * 1024 || !['image/jpeg','image/png','image/webp'].includes(mime(file))) return file;
+    var url = URL.createObjectURL(file);
+    try {
+      var image = new Image();
+      image.src = url;
+      await image.decode();
+      var scale = Math.min(1, Math.max(3200 / Math.max(image.naturalWidth, image.naturalHeight), Math.min(1, 1600 / Math.min(image.naturalWidth, image.naturalHeight))));
+      var canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+      canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+      var context = canvas.getContext('2d');
+      context.fillStyle = '#fff'; context.fillRect(0, 0, canvas.width, canvas.height);
+      context.drawImage(image, 0, 0, canvas.width, canvas.height);
+      var blob = await new Promise(function (resolve) { canvas.toBlob(resolve, 'image/jpeg', 0.9); });
+      if (!blob || blob.size >= file.size * 0.85) return file;
+      var base = file.name.lastIndexOf('.') > 0 ? file.name.slice(0, file.name.lastIndexOf('.')) : file.name;
+      return new File([blob], base + '.jpg', { type:'image/jpeg' });
+    } catch (_) { return file; }
+    finally { URL.revokeObjectURL(url); }
+  }
+  async function selectFile(file) {
+    if (uploading) return;
+    var current = ++revision;
+    prepared = null; syncSubmit(); clearError();
+    if (!file || !file.size) { showError('Il documento è vuoto. Scegli un altro file.'); return; }
+    if (!allowed.includes(mime(file))) { showError('Scegli una foto JPG, PNG, WEBP, HEIC oppure un PDF.'); return; }
+    if (file.size > 30 * 1024 * 1024) { showError('Questo file è troppo grande. Scegli il PDF della banca o una foto più piccola.'); return; }
+    fileName.textContent = file.name; fileSize.textContent = size(file.size);
+    fileStatus.textContent = 'Documento scelto';
+    preview.style.display = 'flex'; dropzone.style.display = 'none';
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    previewUrl = '';
+    if (['image/jpeg','image/png','image/webp'].includes(mime(file))) {
+      previewUrl = URL.createObjectURL(file); previewImg.src = previewUrl;
+      previewImg.style.display = 'block'; previewIcon.style.display = 'none';
+    } else { previewImg.style.display = 'none'; previewIcon.className = mime(file) === 'application/pdf' ? 'fa-solid fa-file-pdf' : 'fa-solid fa-file-image'; previewIcon.style.display = 'block'; }
+    var needsPreparation = file.size >= 1024 * 1024 && ['image/jpeg','image/png','image/webp'].includes(mime(file));
+    if (needsPreparation) fileStatus.textContent = 'Ottimizzo la foto…'; if (needsPreparation) progress('Preparo la foto', 'La ottimizziamo per inviarla più velocemente, mantenendo il documento leggibile.');
+    var result = await optimizePhoto(file);
+    if (current !== revision) return;
+    panel.hidden = true;
+    if (result.size > maxBytes) {
+      label.textContent = 'Scegli un file più piccolo';
+      showError('Il file supera il limite di ' + size(maxBytes) + '. Scegli il PDF della banca o una foto più piccola.'); return;
+    }
+    prepared = result;
+    fileStatus.textContent = result === file ? 'Pronto per l’invio' : 'Foto ottimizzata, pronta per l’invio';
+    fileSize.textContent = result === file ? size(file.size) : size(file.size) + ' → ' + size(result.size);
+    syncSubmit();
+  }
+  function clearFile() {
+    if (uploading) return;
+    revision++; prepared = null; input.value = '';
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    previewUrl = ''; previewImg.removeAttribute('src');
+    preview.style.display = 'none'; dropzone.style.display = '';
+    syncSubmit();
+    panel.hidden = true; clearError();
+  }
+  dropzone.addEventListener('click', function () { if (!uploading) input.click(); });
+  dropzone.addEventListener('keydown', function (event) {
+    if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); if (!uploading) input.click(); }
+  });
+  input.addEventListener('change', function () { if (input.files[0]) selectFile(input.files[0]); else clearFile(); });
+  remove.addEventListener('click', clearFile);
+  dropzone.addEventListener('dragover', function (event) { event.preventDefault(); if (!uploading) dropzone.classList.add('dragover'); });
+  dropzone.addEventListener('dragleave', function () { dropzone.classList.remove('dragover'); });
+  dropzone.addEventListener('drop', function (event) {
+    event.preventDefault(); dropzone.classList.remove('dragover');
+    if (uploading || !event.dataTransfer.files[0]) return;
+    var transfer = new DataTransfer(); transfer.items.add(event.dataTransfer.files[0]); input.files = transfer.files;
+    selectFile(transfer.files[0]);
+  });
+  function restore() {
+    uploading = false; form.removeAttribute('data-uploading');
+    previousControls.forEach(function (item) { item.control.disabled = item.disabled; });
+    syncSubmit();
+    label.textContent = 'Riprova l’invio'; panel.hidden = true;
+  }
+  function avoidLeaving(event) { if (uploading) { event.preventDefault(); event.returnValue = ''; } }
+  window.addEventListener('beforeunload', avoidLeaving);
+  form.addEventListener('submit', function (event) {
+    event.preventDefault();
+    if (uploading || !prepared || !privacy.checked || !form.reportValidity()) return;
+    clearError();
+    var body = new FormData(form); body.set('file', prepared, prepared.name);
+    uploading = true; form.setAttribute('data-uploading', 'true');
+    previousControls = Array.from(form.elements).map(function (control) { return {control:control,disabled:control.disabled}; });
+    previousControls.forEach(function (item) { item.control.disabled = true; });
+    label.textContent = 'Invio in corso…';
+    progress('Invio del documento · 0%', 'Mantieni aperta questa pagina.', 0);
+    panel.scrollIntoView({block:'nearest', behavior:'smooth'});
+    var xhr = new XMLHttpRequest(), started = performance.now(), lastProgress = Date.now();
+    xhr.open('POST', form.action); xhr.timeout = 120000;
+    xhr.setRequestHeader('Accept', 'application/json');
+    xhr.upload.onprogress = function (event) {
+      lastProgress = Date.now();
+      if (!event.lengthComputable) { progress('Invio del documento', 'Caricamento in corso. Mantieni aperta questa pagina.'); return; }
+      var percent = Math.min(100, Math.floor(event.loaded / event.total * 100));
+      var elapsed = (performance.now() - started) / 1000;
+      var remaining = event.loaded > 0 ? Math.ceil((event.total - event.loaded) / (event.loaded / elapsed)) : 0;
+      var message = size(event.loaded) + ' di ' + size(event.total);
+      if (elapsed > 1 && remaining > 0) message += ' · circa ' + remaining + ' secondi rimanenti';
+      progress('Invio del documento · ' + percent + '%', message, percent);
+      if (percent === 100) progress('File trasferito. Salvataggio in corso', 'Attendi la conferma: non devi inviare di nuovo il documento.');
+    };
+    xhr.upload.onload = function () {
+      lastProgress = Date.now(); progress('File trasferito. Salvataggio in corso', 'Attendi la conferma: non devi inviare di nuovo il documento.');
+    };
+    var slowTimer = setInterval(function () {
+      if (Date.now() - (lastProgress || Date.now()) > 12000) detail.textContent = 'La connessione sta impiegando più tempo. L’invio è ancora in corso: mantieni aperta la pagina.';
+    }, 3000);
+    function failure(message) { clearInterval(slowTimer); restore(); showError(message); }
+    xhr.onerror = function () { failure('La connessione si è interrotta. Il documento è ancora selezionato: controlla la connessione e riprova. Se era già arrivato, te lo segnaleremo.'); };
+    xhr.ontimeout = function () { failure('Non abbiamo ricevuto la conferma in tempo. Il documento è ancora selezionato. Riprova: se era già arrivato, te lo segnaleremo.'); };
+    xhr.onabort = function () { failure('Invio interrotto. Puoi riprovare con lo stesso documento.'); };
+    xhr.onload = function () {
+      clearInterval(slowTimer);
+      var response = null; try { response = JSON.parse(xhr.responseText); } catch (_) {}
+      if (xhr.status >= 200 && xhr.status < 300 && response && response.ok === true) {
+        uploading = false; window.removeEventListener('beforeunload', avoidLeaving);
+        var success = document.getElementById('uploadSuccess').content.cloneNode(true);
+        var card = document.querySelector('.cmc-upload-card'); card.replaceChildren(success);
+        document.title = 'Ricevuta inviata - Studio Demo'; card.querySelector('h1').focus();
+        return;
+      }
+      var message = response && response.error;
+      if (!message && xhr.responseText) {
+        var errorPage = new DOMParser().parseFromString(xhr.responseText, 'text/html');
+        var serverError = errorPage.querySelector('.cmc-alert, .cmc-duplicate');
+        if (serverError) message = serverError.textContent.trim();
+      }
+      if (xhr.status === 413) message = 'Il file è troppo grande per essere inviato. Scegli un PDF o una foto più piccola.';
+      if (xhr.status === 429) message = 'Hai effettuato troppi tentativi. Attendi qualche minuto prima di riprovare.';
+      failure(message || 'Non siamo riusciti a confermare l’invio. Il documento è ancora selezionato: riprova tra poco.');
+      if (xhr.status === 409) {
+        var options = form.querySelector('details'); if (options) options.open = true;
+      }
+    };
+    xhr.send(body);
+  });
+})();
+</script>

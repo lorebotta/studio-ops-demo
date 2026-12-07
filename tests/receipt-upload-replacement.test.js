@@ -1,0 +1,12 @@
+const { removeTestDirectory } = require("./remove-test-directory");
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path');
+const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'cmc-upload-version-'));
+Object.assign(process.env,{NODE_ENV:'test',REALTIME_MONITOR:'0',BANK_TRANSFER_RENEWAL_BACKFILL_ON_INIT:'0',TURSO_DATABASE_URL:'file:'+path.join(tmp,'test.sqlite')});delete process.env.GROQ_API_KEY;
+let enter,release;const entered=new Promise(r=>enter=r),gate=new Promise(r=>release=r);
+const extractionPath=require.resolve('../src/bankTransferExtraction');require.cache[extractionPath]={id:extractionPath,filename:extractionPath,loaded:true,exports:{extractBankTransferEvidence:async()=>{enter();await gate;return {amountCents:5000,transferDate:'2026-10-10',amountConfidence:1,dateConfidence:1,overallConfidence:1,error:'',metadata:{},ai:{status:'done'}}}}};
+const store=require('../src/store'),service=require('../src/bankTransferService');
+test.after(() => {
+  store.closeDb();
+  removeTestDirectory(tmp);
+});
+test('il risultato del vecchio file non registra pagamenti dopo una sostituzione',async()=>{await store.ensureDb();const now=new Date().toISOString();const cid=await store.insertClient({fullName:'Cliente TEST sostituzione',status:'active',service:'matwork',instructor:'aurora',planKind:'monthly',weeklyFrequency:1,startDate:'2026-01-01',endDate:'2026-12-31',createdAt:now,updatedAt:now});const rid=await store.insertReceipt({clientId:cid,filename:'vecchio.pdf',mimeType:'application/pdf',fileBase64:Buffer.from('OLD TEST FILE').toString('base64'),competenceMonth:'2026-10',createdAt:now});const processing=service.processReceiptAutomation({receiptId:rid,actor:{username:'qa'}});try{await entered;await store.replacePaymentReceiptUpload(rid,{filename:'nuovo.pdf',mimeType:'application/pdf',fileBase64:Buffer.from('NEW TEST FILE').toString('base64'),competenceMonth:'2026-10',createdAt:new Date().toISOString()});}finally{release()}const result=await processing;assert.equal(result.error,'receipt_replaced_during_analysis');const row=await store.getPaymentReceiptById(rid,{includeFile:true});assert.equal(row.filename,'nuovo.pdf');assert.equal(Buffer.from(row.fileBase64,'base64').toString(),'NEW TEST FILE');assert.equal(row.aiAnalysisStatus,'pending');assert.equal((await store.exec('SELECT COUNT(*) AS n FROM payments WHERE clientId=?',[cid])).rows[0].n,0)});

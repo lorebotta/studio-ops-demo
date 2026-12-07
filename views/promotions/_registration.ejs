@@ -1,0 +1,30 @@
+<% const paid = join.installments.every(line => line.paymentId); %>
+<article class="card card--static mb-2" id="adesione-<%= join.id %>"><div class="card-body">
+  <div class="small-muted"><%= join.cancelledAt ? 'Annullata' : paid ? 'Saldata' : 'Con residuo' %> · <%= join.terms.name %></div>
+  <h3 class="h6"><a href="/clients/<%= join.clientId %>"><%= join.fullName %></a></h3>
+  <% if (join.terms.coverage === 'package') { %><p class="small mb-2">
+    <% [['Matwork','matwork',join.matworkUsed],['Reformer','reformer',join.reformerUsed]].filter(([,s]) => join.terms.services[s]).forEach(([label,s,used]) => { %><span class="me-3"><%= label %> <%= used %>/<%= join.terms.services[s] %> lezioni</span><% }) %>
+  </p><% } %>
+  <% if (!join.cancelledAt) { %>
+    <ul class="list-group list-group-flush"><% join.installments.forEach(line => { %><li class="list-group-item px-0">
+      <div class="d-flex flex-wrap justify-content-between gap-2">
+        <div><strong><%= euro(line.amountCents) %></strong> <span class="small-muted">· Rata <%= line.position %> · <%= dateLabel(line.dueOn) %></span><% if (!line.paymentId && line.dueOn < today) { %> <span class="badge text-bg-warning">Scaduta</span><% } %></div>
+        <div class="d-flex flex-wrap gap-2">
+          <% if (line.paymentId) { %><a class="btn btn-sm btn-outline-primary" href="/payments/<%= line.paymentId %>/edit">Pagamento</a>
+          <form method="post" action="/promozioni/rate/<%= line.id %>/scollega" data-confirm="Scollegare il movimento dalla rata?"><button class="btn btn-sm btn-outline-secondary">Scollega</button></form>
+          <% } else { %><a class="btn btn-sm btn-primary" href="/promozioni/rate/<%= line.id %>/pagamento">Registra o collega</a>
+            <% if (!line.token) { %><form method="post" action="/promozioni/rate/<%= line.id %>/link-ricevuta"><button class="btn btn-sm btn-outline-secondary">Genera link bonifico</button></form><% } %>
+          <% } %>
+          <% if (line.receiptId) { %><a class="btn btn-sm btn-outline-secondary" href="/bonifici/receipts/<%= line.receiptId %>/review">Ricevuta</a><% } %>
+          <% if (line.token && !line.paymentId) { %><a class="btn btn-sm btn-outline-secondary" href="/rata/<%= line.token %>" data-copy-promotion>Copia link bonifico</a><% } %>
+        </div>
+      </div>
+    </li><% }) %></ul>
+    <% if (join.terms.bonus && paid) { if (join.bonusConfirmedOn) { %><p class="small mb-0">Bonus confermato il <%= dateLabel(join.bonusConfirmedOn) %></p>
+    <% } else { %><form method="post" action="<%= returnTo %>/adesioni/<%= join.id %>/bonus" class="d-flex flex-wrap gap-2 align-items-end mt-2">
+      <label>Conferma abbonamento di aprile<input type="date" class="form-control" name="confirmedOn" max="<%= join.terms.bonus.confirmBy < today ? join.terms.bonus.confirmBy : today %>" required></label>
+      <button class="btn btn-outline-primary">Conferma bonus</button>
+    </form><% } } %>
+    <% if (join.installments.every(line => !line.paymentId)) { %><form method="post" action="<%= returnTo %>/adesioni/<%= join.id %>/cancelled" class="mt-2" data-confirm="Annullare questa adesione?"><button class="btn btn-sm btn-outline-secondary">Annulla adesione</button></form><% } %>
+  <% } %>
+</div></article>

@@ -1,0 +1,135 @@
+          <!-- views/partials/nav.ejs -->
+          <a class="skip-link" href="#content">Vai al contenuto</a>
+
+          <%
+            const assetSafe = (typeof asset === 'function') ? asset : (p) => p;
+            // ✅ Evita ReferenceError anche se queste variabili NON vengono passate al render (es. pagina 500)
+            const userSafe = (typeof user !== 'undefined') ? user : null;
+
+            const role = (userSafe && userSafe.role) ? String(userSafe.role) : "";
+            const isAdmin = role === "admin";
+
+            const canSeeMoneySafe =
+              (typeof canSeeMoney !== 'undefined') ? !!canSeeMoney : isAdmin; // soldi/ricavi solo admin
+            const canManageReceiptsPdfSafe =
+              (typeof canManageReceiptsPdf !== 'undefined') ? !!canManageReceiptsPdf : isAdmin;
+
+            const rawDuePayments =
+              (typeof duePaymentsCount !== 'undefined') ? Number(duePaymentsCount || 0) : 0;
+
+            const duePaymentsCountSafe = Math.max(0, Number.isFinite(rawDuePayments) ? rawDuePayments : 0);
+          %>
+
+          <nav class="navbar navbar-expand-xl navbar-cmc sticky-top" aria-label="Navigazione principale">
+            <div class="container container-max py-2">
+              <a class="navbar-brand cmc-nav-brand" href="/" aria-label="Studio Demo, vai alla dashboard">
+                <img
+                  src="<%= assetSafe('/img/logo.png') %>"
+                  class="cmc-logo"
+                  alt="Studio Demo"
+                  loading="eager"
+                  decoding="async"
+                >
+                <span class="visually-hidden">Studio Demo</span>
+              </a>
+
+              <button
+                class="navbar-toggler"
+                type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#nav"
+                aria-controls="nav"
+                aria-expanded="false"
+                aria-label="Apri menu"
+              >
+                <span class="navbar-toggler-icon"></span>
+              </button>
+
+              <div id="nav" class="collapse navbar-collapse">
+                <ul class="navbar-nav me-auto gap-2 mt-3 mt-lg-0">
+                  <li class="nav-item"><a class="nav-link" href="/">Dashboard</a></li>
+                  <li class="nav-item"><a class="nav-link" href="/calendar">Calendario</a></li>
+                  <li class="nav-item"><a class="nav-link" href="/clients">Clienti</a></li>
+
+                  <% if (isAdmin) { %>
+                    <li class="nav-item">
+                      <a class="nav-link d-flex align-items-center gap-2" href="/due-payments">
+                        Da incassare
+
+                        <span
+                          class="badge rounded-pill cmc-badge-due-payments"
+                          id="duePaymentsCount"
+                          data-due-payments-badge
+                          data-due-payments-count
+                          aria-label="Clienti da incassare: <%= duePaymentsCountSafe %>"
+                          style="<%= duePaymentsCountSafe > 0 ? '' : 'display:none' %>"
+                        >
+                          <%= duePaymentsCountSafe %>
+                        </span>
+                      </a>
+                    </li>
+                  <% } %>
+
+                  <% if (canSeeMoneySafe) { %>
+                    <li class="nav-item"><a class="nav-link" href="/payments">Pagamenti</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/bonifici">Bonifici</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/promozioni">Promozioni</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/exports">Export</a></li>
+                  <% } %>
+                  <% if (canManageReceiptsPdfSafe) { %>
+                    <li class="nav-item"><a class="nav-link" href="/quietanze">Quietanze</a></li>
+                  <% } %>
+
+                  <% if (isAdmin) { %>
+                    <li class="nav-item"><a class="nav-link" href="/users">Utenti</a></li>
+                  <% } %>
+                </ul>
+
+                <hr class="d-lg-none my-2">
+
+                <div class="cmc-nav-user d-flex align-items-center gap-2 mt-2 mt-lg-0 flex-wrap">
+                  <span class="cmc-nav-user__meta small fw-semibold w-100 w-lg-auto">
+                    Ciao, <%= userSafe?.username || '—' %>
+                    <% if (role === 'staff') { %>
+                      <span class="small-muted">· operatore</span>
+                    <% } else if (role === 'admin') { %>
+                      <span class="small-muted">· admin</span>
+                    <% } %>
+                  </span>
+
+                  <% if (userSafe) { %>
+                    <button
+                      type="button"
+                      class="btn btn-outline-secondary btn-sm w-100 w-lg-auto"
+                      data-push-toggle
+                      aria-label="Gestisci notifiche push"
+                    >
+                      <i class="fa-regular fa-bell cmc-i" aria-hidden="true"></i>
+                      <span data-push-label>Attiva notifiche</span>
+                    </button>
+                  <% } %>
+
+                    <form method="post" action="/logout" class="w-100 w-lg-auto cmc-nav-logout-form">
+                      <button class="btn btn-outline-primary btn-sm w-100 w-lg-auto">Esci</button>
+                    </form>
+                </div>
+              </div>
+            </div>
+          </nav>
+
+          <%
+            const _fs = (typeof flashSuccess !== 'undefined' && Array.isArray(flashSuccess)) ? flashSuccess : [];
+            const _fe = (typeof flashError !== 'undefined' && Array.isArray(flashError)) ? flashError : [];
+          %>
+          <% if (_fs.length) { %>
+            <div class="cmc-flash-toast cmc-flash-success" role="status" data-auto-dismiss="4000">
+              <i class="fa-solid fa-circle-check cmc-i" aria-hidden="true"></i>
+              <span><%= _fs[0] %></span>
+            </div>
+          <% } %>
+          <% if (_fe.length) { %>
+            <div class="cmc-flash-toast cmc-flash-error" role="alert" data-auto-dismiss="6000">
+              <i class="fa-solid fa-triangle-exclamation cmc-i" aria-hidden="true"></i>
+              <span><%= _fe[0] %></span>
+            </div>
+          <% } %>

@@ -1,0 +1,16 @@
+<%# Opzioni <option> delle insegnanti. Parametro: selected (valore attuale).
+    Le opzioni arrivano da src/instructors.js (res.locals.instructorOptions);
+    l'elenco di riserva serve solo quando la pagina è renderizzata fuori dal server. %>
+<%
+  const currentInstructor = typeof selected !== 'undefined' ? String(selected || '') : '';
+  const instructorChoices = typeof instructorOptions === 'function'
+    ? instructorOptions(currentInstructor)
+    : ['aurora', 'diana', 'iris'].map((value) => ({
+        value,
+        label: value.charAt(0).toUpperCase() + value.slice(1),
+        selected: value === currentInstructor,
+      }));
+%>
+<% for (const option of instructorChoices) { %>
+  <option value="<%= option.value %>" <%= option.selected ? 'selected' : '' %>><%= option.label %></option>
+<% } %>

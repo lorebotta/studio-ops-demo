@@ -1,0 +1,30 @@
+<%- include('partials/head') %>
+
+<%- include('partials/nav') %>
+
+<main id="content" class="cmc-error-page">
+  <div class="container container-max">
+    <div class="row justify-content-center">
+      <div class="col-lg-5 text-center">
+        <div class="card p-5 card--static">
+          <div class="cmc-error-icon cmc-error-icon--500">
+            <i class="fa-solid fa-bug" aria-hidden="true"></i>
+          </div>
+          <div class="cmc-error-code">500</div>
+          <h1 class="h4 mb-2">Errore interno</h1>
+          <p class="small-muted mb-4">
+            Si &egrave; verificato un errore imprevisto. Riprova tra qualche istante. Se il problema persiste, contatta l'assistenza.
+          </p>
+          <div class="d-flex justify-content-center gap-3 flex-wrap">
+            <a href="/" class="btn btn-primary">
+              <i class="fa-solid fa-house cmc-i" aria-hidden="true"></i>
+              Dashboard
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<%- include('partials/foot') %>

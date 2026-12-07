@@ -1,0 +1,42 @@
+{
+  "version": 2,
+  "installCommand": "npm ci --omit=dev --no-audit --no-fund",
+  "builds": [
+    {
+      "src": "api/index.js",
+      "use": "@vercel/node",
+      "config": {
+        "includeFiles": [
+          "public/**",
+          "views/**",
+          "src/bankTransferMedia.js",
+          "node_modules/@img/sharp*-linux-x64/**",
+          "node_modules/@hyzyla/pdfium/dist/**",
+          "node_modules/jpeg-js/**",
+          "node_modules/heic-decode/**",
+          "node_modules/libheif-js/libheif-wasm/libheif-bundle.js",
+          "node_modules/libheif-js/wasm-bundle.js"
+        ]
+      }
+    }
+  ],
+  "routes": [
+    {
+      "src": "/(.*)",
+      "dest": "/api/index.js"
+    }
+  ],
+  "crons": [
+    {
+      "path": "/cron/push-daily",
+      "schedule": "0 7 * * *"
+    },
+    {
+      "path": "/cron/receipt-recovery",
+      "schedule": "15 7 * * *"
+    }
+  ],
+  "regions": [
+    "dub1"
+  ]
+}

@@ -1,0 +1,550 @@
+<%- include('../partials/head') %>
+<%- include('../partials/nav') %>
+
+<%
+  const importFlashSafe = (typeof importFlash !== 'undefined') ? importFlash : null;
+  const importPreviewSafe = (typeof importPreview !== 'undefined') ? importPreview : null;
+  const importPreviewPayloadSafe = (typeof importPreviewPayload !== 'undefined') ? importPreviewPayload : '';
+  const returnToSafe = (typeof originalUrl !== 'undefined' && originalUrl) ? originalUrl : `/payments?month=${encodeURIComponent(month)}`;
+  const sortSafe = (typeof sort !== 'undefined') ? sort : 'date_desc';
+  const methodSafe = (typeof method !== 'undefined') ? method : '';
+  const methodFilterActive = !!methodSafe;
+  const paginationSafe = (typeof pagination !== 'undefined' && pagination)
+    ? pagination
+    : { page: 1, pageSize: 100, totalRows: payments.length, totalPages: 1, hasPrev: false, hasNext: false };
+  const firstItem = payments.length ? ((paginationSafe.page - 1) * paginationSafe.pageSize + 1) : 0;
+  const lastItem = payments.length ? (firstItem + payments.length - 1) : 0;
+  const pageHref = (targetPage) => `/payments?month=${encodeURIComponent(month)}&sort=${encodeURIComponent(sortSafe)}${methodSafe ? `&method=${encodeURIComponent(methodSafe)}` : ''}&page=${encodeURIComponent(String(targetPage))}`;
+  const methodLabel = (m) => ({
+    cash: 'Contanti',
+    card: 'Carta',
+    transfer: 'Bonifico',
+    other: 'Altro'
+  }[m] || (m || '-'));
+%>
+
+<main id="content">
+  <div class="container container-max py-4">
+    <div class="d-flex justify-content-between align-items-end flex-wrap gap-2 mb-3">
+      <div>
+        <h1 class="page-title h3 mb-1">Pagamenti</h1>
+        <div class="small-muted">
+          <%= methodFilterActive ? `Totale metodo ${methodLabel(methodSafe)}:` : 'Totale mese selezionato:' %>
+          <strong>&euro; <%= total %></strong>
+        </div>
+      </div>
+      <div class="d-flex gap-2 flex-wrap">
+        <a class="btn btn-outline-primary" href="/payments/assistiti">Inserimento pagamenti assistito</a>
+        <a class="btn btn-outline-secondary" href="/payments/riallinea-insegnanti">Riallinea insegnanti</a>
+        <a class="btn btn-primary" href="/payments/new?month=<%= encodeURIComponent(month) %>">Registra pagamento</a>
+      </div>
+    </div>
+
+    <% if (importFlashSafe) { %>
+      <div class="alert alert-<%= importFlashSafe.type %> mb-3" style="white-space: pre-line;">
+        <strong>Import CSV:</strong> <%= importFlashSafe.text %>
+      </div>
+    <% } %>
+
+    <div class="card mb-3">
+      <div class="card-body p-3 p-md-4">
+        <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+          <div>
+            <h2 class="h6 mb-1">Importa pagamenti da CSV</h2>
+            <div class="small-muted mb-2">
+              Campi minimi: <strong>clientId</strong> (oppure <strong>clientPhone</strong>), <strong>date</strong> e <strong>amount</strong> o <strong>amountCents</strong>. Usa <strong>competenceMonth</strong> (AAAA-MM) per indicare un mese di competenza diverso.
+            </div>
+            <div class="small-muted">
+              <a href="/payments/import-template">Scarica template CSV</a>
+            </div>
+          </div>
+        </div>
+
+        <form class="row g-2 align-items-end mt-2"
+              method="post"
+              action="/payments/import/preview"
+              enctype="multipart/form-data"
+              data-confirm="Vuoi preparare l'anteprima di questo CSV?">
+          <input type="hidden" name="month" value="<%= month %>">
+          <input type="hidden" name="sort" value="<%= sortSafe %>">
+          <input type="hidden" name="method" value="<%= methodSafe %>">
+          <div class="col-md-9">
+            <label class="form-label">File CSV</label>
+            <input class="form-control" type="file" name="file" accept=".csv,text/csv" required>
+          </div>
+          <div class="col-md-3">
+            <button class="btn btn-outline-primary w-100">
+              Anteprima import
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <% if (importPreviewSafe) { %>
+      <div class="card mb-3">
+        <div class="card-body p-3 p-md-4">
+          <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-2">
+            <div>
+              <h2 class="h6 mb-1">Anteprima import CSV</h2>
+              <div class="small-muted">
+                Totale righe: <strong><%= importPreviewSafe.summary?.totalRows || 0 %></strong> ·
+                Valide: <strong><%= importPreviewSafe.summary?.valid || 0 %></strong> ·
+                Non valide: <strong><%= importPreviewSafe.summary?.invalid || 0 %></strong> ·
+                Con rinnovo: <strong><%= importPreviewSafe.summary?.renewalRows || 0 %></strong> ·
+                Ambigue: <strong><%= importPreviewSafe.summary?.ambiguousRows || 0 %></strong>
+              </div>
+            </div>
+          </div>
+
+          <% const previewRows = Array.isArray(importPreviewSafe.rows) ? importPreviewSafe.rows : []; %>
+          <% if (!previewRows.length) { %>
+            <div class="small-muted">Nessuna riga da mostrare.</div>
+          <% } else { %>
+            <form method="post" action="/payments/import/commit" data-confirm="Confermi il commit dell'import CSV?">
+              <input type="hidden" name="month" value="<%= month %>">
+              <input type="hidden" name="sort" value="<%= sortSafe %>">
+              <input type="hidden" name="method" value="<%= methodSafe %>">
+              <input type="hidden" name="previewPayload" value="<%= importPreviewPayloadSafe %>">
+
+              <div class="table-responsive">
+                <table class="table table-sm mb-2">
+                  <thead>
+                    <tr>
+                      <th>Riga</th>
+                      <th>Cliente</th>
+                      <th>Data</th>
+                      <th>Importo</th>
+                      <th>Voce</th>
+                      <th>Rinnovo</th>
+                      <th>Gap policy</th>
+                      <th>Esito</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <% previewRows.forEach(r => { %>
+                      <tr>
+                        <td><%= r.rowNumber %></td>
+                        <td><%= r.clientName || '—' %></td>
+                        <td>
+                          <%= r.date || '—' %>
+                          <% if (r.competenceMonth && r.competenceMonth !== String(r.date || '').slice(0, 7)) { %>
+                            <div class="small text-muted">Competenza <%= r.competenceMonth %></div>
+                          <% } %>
+                        </td>
+                        <td><%= Number.isFinite(Number(r.amountCents)) ? ('€ ' + fromCents(r.amountCents)) : '—' %></td>
+                        <td><%= r.priceItemLabel || '—' %></td>
+                        <td>
+                          <% if (r.willRenew) { %>
+                            <span class="badge bg-success">Si</span>
+                            <div class="small-muted"><%= r.oldEndDate || '—' %> -> <%= r.newEndDate || '—' %></div>
+                          <% } else if (r.requiresGapPolicy) { %>
+                            <span class="badge bg-warning text-dark">Richiede scelta</span>
+                          <% } else { %>
+                            <span class="small-muted">No</span>
+                          <% } %>
+                        </td>
+                        <td>
+                          <% if (r.requiresGapPolicy) { %>
+                            <select class="form-select form-select-sm" name="gapPolicy_<%= r.rowNumber %>" required>
+                              <option value="">Seleziona...</option>
+                              <option value="from_previous_end" <%= r.gapPolicy === 'from_previous_end' ? 'selected' : '' %>>Continuita</option>
+                              <option value="from_payment" <%= r.gapPolicy === 'from_payment' ? 'selected' : '' %>>Da pagamento</option>
+                            </select>
+                          <% } else { %>
+                            <span class="small-muted">—</span>
+                          <% } %>
+                        </td>
+                        <td>
+                          <% if (r.ok) { %>
+                            <span class="badge bg-success">Valida</span>
+                          <% } else { %>
+                            <span class="badge bg-danger">Errore</span>
+                            <div class="small-muted"><%= r.error || 'Riga non valida' %></div>
+                          <% } %>
+                        </td>
+                      </tr>
+                    <% }) %>
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="d-flex gap-2">
+                <button class="btn btn-primary" <%= (importPreviewSafe.summary?.valid || 0) > 0 ? '' : 'disabled' %>>
+                  Commit import
+                </button>
+                <a class="btn btn-outline-secondary" href="/payments?month=<%= encodeURIComponent(month) %>&sort=<%= encodeURIComponent(sortSafe) %><%= methodSafe ? '&method=' + encodeURIComponent(methodSafe) : '' %>">Annulla</a>
+              </div>
+            </form>
+          <% } %>
+        </div>
+      </div>
+    <% } %>
+
+    <form class="row g-2 mb-3" method="get" action="/payments">
+      <div class="col-md-3">
+        <label class="form-label">Mese</label>
+        <input class="form-control" type="month" name="month" value="<%= month %>">
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Ordina</label>
+        <select class="form-select" name="sort">
+          <option value="date_desc" <%= sortSafe === 'date_desc' ? 'selected' : '' %>>Data recente-meno recente</option>
+          <option value="date_asc" <%= sortSafe === 'date_asc' ? 'selected' : '' %>>Data meno recente-recente</option>
+          <option value="amount_desc" <%= sortSafe === 'amount_desc' ? 'selected' : '' %>>Prezzo alto-basso</option>
+          <option value="amount_asc" <%= sortSafe === 'amount_asc' ? 'selected' : '' %>>Prezzo basso-alto</option>
+          <option value="client_asc" <%= sortSafe === 'client_asc' ? 'selected' : '' %>>Cliente A-Z</option>
+          <option value="client_desc" <%= sortSafe === 'client_desc' ? 'selected' : '' %>>Cliente Z-A</option>
+          <option value="service_asc" <%= sortSafe === 'service_asc' ? 'selected' : '' %>>Servizio A-Z</option>
+          <option value="service_desc" <%= sortSafe === 'service_desc' ? 'selected' : '' %>>Servizio Z-A</option>
+        </select>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label">Metodo</label>
+        <select class="form-select" name="method">
+          <option value="" <%= methodSafe === '' ? 'selected' : '' %>>Tutti i metodi</option>
+          <option value="cash" <%= methodSafe === 'cash' ? 'selected' : '' %>>Contanti</option>
+          <option value="card" <%= methodSafe === 'card' ? 'selected' : '' %>>Carta</option>
+          <option value="transfer" <%= methodSafe === 'transfer' ? 'selected' : '' %>>Bonifico</option>
+          <option value="other" <%= methodSafe === 'other' ? 'selected' : '' %>>Altro</option>
+        </select>
+      </div>
+      <div class="col-md-2 d-flex align-items-end">
+        <button class="btn btn-outline-primary w-100">Applica</button>
+      </div>
+    </form>
+
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+      <div class="small-muted">
+        <% if (paginationSafe.totalRows > 0) { %>
+          Mostrati <strong><%= firstItem %>-<%= lastItem %></strong> di <strong><%= paginationSafe.totalRows %></strong> pagamenti.
+        <% } else { %>
+          Nessun pagamento nel periodo selezionato.
+        <% } %>
+      </div>
+      <% if (paginationSafe.totalPages > 1) { %>
+        <div class="small-muted">
+          Pagina <strong><%= paginationSafe.page %></strong> di <strong><%= paginationSafe.totalPages %></strong>
+        </div>
+      <% } %>
+    </div>
+
+    <%
+      const byMethod = { cash: 0, card: 0, transfer: 0, other: 0 };
+      payments.forEach(p => {
+        const k = p.method || 'other';
+        if (byMethod[k] == null) byMethod[k] = 0;
+        byMethod[k] += (p.amountCents || 0);
+      });
+    %>
+
+    <div class="card mb-3">
+      <div class="card-body">
+        <div class="small-muted mb-2"><strong>Riepilogo metodi (mese)</strong></div>
+        <div class="row g-2">
+          <div class="col-6 col-md-3">
+            <div class="small-muted">Contanti</div>
+            <div class="h5 mb-0">&euro; <%= fromCents(byMethod.cash) %></div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="small-muted">Carta</div>
+            <div class="h5 mb-0">&euro; <%= fromCents(byMethod.card) %></div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="small-muted">Bonifico</div>
+            <div class="h5 mb-0">&euro; <%= fromCents(byMethod.transfer) %></div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="small-muted">Altro</div>
+            <div class="h5 mb-0">&euro; <%= fromCents(byMethod.other) %></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <% if (!payments.length) { %>
+      <div class="cmc-empty mt-3">
+        <i class="fa-solid fa-euro-sign" aria-hidden="true"></i>
+        <div>
+          <div style="font-weight:900; color: var(--cmc-ink);">
+            <%= methodFilterActive ? `Nessun pagamento con metodo ${methodLabel(methodSafe)}` : 'Nessun pagamento nel mese selezionato' %>
+          </div>
+          <div class="small-muted mt-1">
+            <%= methodFilterActive ? 'Prova a cambiare metodo di pagamento o mese.' : 'Registra il primo pagamento per questo mese.' %>
+          </div>
+          <a class="btn btn-sm btn-primary mt-2" href="/payments/new?month=<%= encodeURIComponent(month) %>">Registra pagamento</a>
+        </div>
+      </div>
+    <% } else { %>
+      <form method="post"
+            action="/payments/bulk"
+            class="cmc-bulk"
+            data-bulk-form="1"
+            data-receipt-bulk-form="1"
+            data-confirm="Confermi l'azione di massa sui pagamenti selezionati?">
+        <input type="hidden" name="month" value="<%= month %>">
+        <input type="hidden" name="returnTo" value="<%= returnToSafe %>">
+        <div class="cmc-bulk__toolbar mb-2">
+          <div class="cmc-bulk__left">
+            <span class="small-muted">Selezionati:</span>
+            <strong data-bulk-count>0</strong>
+          </div>
+          <div class="cmc-bulk__right">
+            <select class="form-select form-select-sm" name="bulkAction" data-bulk-action>
+              <option value="">Azione di massa</option>
+              <option value="create_receipts">Crea quietanze selezionate</option>
+              <option value="delete">Elimina selezionati</option>
+            </select>
+            <button class="btn btn-sm btn-primary" type="submit" data-bulk-submit disabled>
+              Applica
+            </button>
+          </div>
+        </div>
+
+        <div class="alert alert-info py-2 px-3 mb-3" data-bulk-target="create_receipts" hidden>
+          La creazione delle quietanze puo richiedere qualche minuto. Dopo aver cliccato Applica, attendi senza chiudere o ricaricare la pagina.
+        </div>
+
+        <div class="table-responsive">
+          <table class="table table-hover mb-0">
+            <thead>
+              <tr>
+                <th style="width:48px">
+                  <input type="checkbox" class="form-check-input" data-bulk-select-all aria-label="Seleziona tutti">
+                </th>
+                <th>Data</th>
+                <th>Cliente</th>
+                <th>Voce</th>
+                <th>Importo</th>
+                <th class="d-none d-md-table-cell">Metodo</th>
+                <th class="d-none d-md-table-cell">Servizio</th>
+                <th class="d-none d-lg-table-cell">Insegnante</th>
+                <th>Quietanza</th>
+                <th class="text-end">Azioni</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% payments.forEach(p => { %>
+                <tr data-bulk-row>
+                  <td>
+                    <input type="checkbox"
+                           class="form-check-input"
+                           name="paymentIds"
+                           value="<%= p.id %>"
+                           data-bulk-row-check
+                           aria-label="Seleziona pagamento <%= p.id %>">
+                  </td>
+                  <td>
+                    <%= p.date %>
+                    <% if (p.competenceMonth && p.competenceMonth !== String(p.date || '').slice(0, 7)) { %>
+                      <div class="small text-muted">Competenza <%= p.competenceMonth %></div>
+                    <% } %>
+                  </td>
+                  <td><a href="/clients/<%= p.clientId %>"><%= p.client?.fullName || ('#' + p.clientId) %></a></td>
+                  <td class="small"><%= p.promotionName || p.priceItemLabel || '-' %></td>
+                  <td>
+                    <strong>&euro; <%= fromCents(p.amountCents) %></strong>
+                    <% if (p.promotionInstallmentId && p.amountCents !== p.actualAmountCents) { %>
+                      <div class="small text-muted">Movimento &euro; <%= fromCents(p.actualAmountCents) %></div>
+                    <% } %>
+                  </td>
+                  <td class="d-none d-md-table-cell"><%= methodLabel(p.method) %></td>
+                  <td class="d-none d-md-table-cell"><%= serviceLabel(p.service) %></td>
+                  <td class="d-none d-lg-table-cell"><%= instructorLabel(p.instructor) %></td>
+                  <td>
+                    <% if (p.receipt) { %>
+                      <div class="d-flex gap-1 flex-wrap">
+                        <a class="btn btn-sm btn-outline-primary" href="/quietanze/<%= p.receipt.id %>/pdf" target="_blank">Scarica PDF</a>
+                        <% if (isAdmin) { %>
+                          <button
+                            class="btn btn-sm btn-outline-secondary"
+                            type="button"
+                            data-receipt-copy
+                            data-receipt-id="<%= p.receipt.id %>"
+                          >
+                            Copia link
+                          </button>
+                        <% } %>
+                      </div>
+                    <% } else { %>
+                      <a
+                        class="btn btn-sm btn-outline-secondary"
+                        href="/quietanze/issue/<%= p.id %>?returnTo=<%= encodeURIComponent(returnToSafe) %>"
+                      >
+                        Crea quietanza
+                      </a>
+                    <% } %>
+                  </td>
+                  <td class="text-end">
+                    <div class="d-flex gap-1 justify-content-end">
+                      <a class="btn btn-sm btn-outline-primary" href="/payments/<%= p.id %>/edit" title="Modifica">Modifica</a>
+                      <button
+                        class="btn btn-sm btn-outline-danger"
+                        type="submit"
+                        form="delete-payment-<%= p.id %>"
+                        title="Elimina"
+                      >
+                        Elimina
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      </form>
+
+      <% payments.forEach(p => { %>
+        <form id="delete-payment-<%= p.id %>"
+              method="post"
+              action="/payments/<%= p.id %>?_method=DELETE&month=<%= encodeURIComponent(month) %>&sort=<%= encodeURIComponent(sortSafe) %><%= methodSafe ? '&method=' + encodeURIComponent(methodSafe) : '' %>&page=<%= encodeURIComponent(String(paginationSafe.page)) %>"
+              data-confirm="Eliminare questo pagamento?"
+              data-once-submit="1"></form>
+      <% }) %>
+
+      <% if (paginationSafe.totalPages > 1) { %>
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mt-3">
+          <% if (paginationSafe.hasPrev) { %>
+            <a
+              class="btn btn-sm btn-outline-secondary"
+              href="<%= pageHref(paginationSafe.page - 1) %>"
+            >
+              Pagina precedente
+            </a>
+          <% } else { %>
+            <span class="btn btn-sm btn-outline-secondary disabled" aria-disabled="true" tabindex="-1">
+              Pagina precedente
+            </span>
+          <% } %>
+          <div class="small-muted">
+            Pagina <strong><%= paginationSafe.page %></strong> di <strong><%= paginationSafe.totalPages %></strong>
+          </div>
+          <% if (paginationSafe.hasNext) { %>
+            <a
+              class="btn btn-sm btn-outline-secondary"
+              href="<%= pageHref(paginationSafe.page + 1) %>"
+            >
+              Pagina successiva
+            </a>
+          <% } else { %>
+            <span class="btn btn-sm btn-outline-secondary disabled" aria-disabled="true" tabindex="-1">
+              Pagina successiva
+            </span>
+          <% } %>
+        </div>
+      <% } %>
+    <% } %>
+
+  </div>
+</main>
+
+<div id="bulkReceiptsOverlay" class="cmc-processing-overlay" aria-live="polite" aria-hidden="true">
+  <div class="cmc-processing-overlay__card">
+    <div class="cmc-processing-overlay__row">
+      <div class="cmc-processing-overlay__spinner" aria-hidden="true"></div>
+      <div>
+        <div class="cmc-processing-overlay__title">Creazione quietanze in corso</div>
+        <div class="cmc-processing-overlay__text">
+          Sto generando le quietanze dei pagamenti selezionati. Questa operazione puo richiedere alcuni minuti. Attendi senza chiudere o ricaricare la pagina.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function () {
+    function copyText(value) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        return navigator.clipboard.writeText(value);
+      }
+      return new Promise(function (resolve, reject) {
+        try {
+          var ta = document.createElement("textarea");
+          ta.value = value;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+          resolve();
+        } catch (err) {
+          reject(err);
+        }
+      });
+    }
+
+    async function handleCopy(btn) {
+      var receiptId = btn.getAttribute("data-receipt-id");
+      if (!receiptId) return;
+
+      var oldText = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = "Generazione...";
+      try {
+        var res = await fetch("/quietanze/" + encodeURIComponent(receiptId) + "/public-link", {
+          method: "POST",
+          headers: { "Accept": "application/json" },
+          credentials: "same-origin"
+        });
+        var data = await res.json();
+        if (!res.ok || !data || !data.url) {
+          throw new Error((data && data.error) ? data.error : "Errore generazione link");
+        }
+        await copyText(String(data.url));
+        btn.textContent = "Link copiato";
+        setTimeout(function () {
+          btn.disabled = false;
+          btn.textContent = oldText;
+        }, 1600);
+        return;
+      } catch (err) {
+        alert((err && err.message) ? err.message : "Errore durante la copia del link.");
+      }
+      btn.disabled = false;
+      btn.textContent = oldText;
+    }
+
+    document.addEventListener("click", function (ev) {
+      var btn = ev.target.closest("[data-receipt-copy]");
+      if (!btn) return;
+      handleCopy(btn);
+    });
+    function showBulkReceiptsOverlay() {
+      var overlay = document.getElementById("bulkReceiptsOverlay");
+      if (!overlay) return;
+      overlay.classList.add("is-visible");
+      overlay.setAttribute("aria-hidden", "false");
+    }
+
+    document.addEventListener("submit", function (ev) {
+      if (ev.defaultPrevented) return;
+      var form = ev.target;
+      if (!form || !form.matches('form[data-receipt-bulk-form="1"]')) return;
+
+      var actionSel = form.querySelector("[data-bulk-action]");
+      var action = actionSel ? String(actionSel.value || "") : "";
+      if (action !== "create_receipts") return;
+
+      if (form.getAttribute("data-submitted") === "1") {
+        ev.preventDefault();
+        return;
+      }
+      form.setAttribute("data-submitted", "1");
+
+      var submitBtn = form.querySelector("[data-bulk-submit]");
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Creazione in corso...";
+        submitBtn.classList.add("is-loading");
+      }
+
+      showBulkReceiptsOverlay();
+    });
+
+  })();
+</script>
+
+<%- include('../partials/foot') %>

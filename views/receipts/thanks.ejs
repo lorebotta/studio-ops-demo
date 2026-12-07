@@ -1,0 +1,45 @@
+<!doctype html>
+<% const assetSafe = (typeof asset === 'function') ? asset : (p) => p; %>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <title><%= title %> - Studio Demo</title>
+  <!-- No Google Fonts on public pages: they would send the visitor IP to Google. -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+  <link rel="stylesheet" href="<%= assetSafe('/css/styles.css') %>">
+  <style>
+    body { margin: 0; background: var(--cmc-bg); font-family: 'Inter', system-ui, sans-serif; }
+  </style>
+</head>
+<body>
+  <div class="cmc-upload-page">
+    <div class="cmc-upload-card">
+      <div class="cmc-thanks">
+        <div class="cmc-thanks__icon">
+          <i class="fa-solid fa-circle-check"></i>
+        </div>
+        <h1>Ricevuta inviata!</h1>
+        <p>
+          Grazie, abbiamo ricevuto correttamente il tuo documento.<br>
+          Lo Studio Demo lo controllerà al più presto.
+        </p>
+
+        <% if (token) { %>
+          <div style="margin-top:24px;">
+            <a href="<%= retryUrl || ('/r/' + token) %>" class="btn btn-outline-primary">
+              <i class="fa-solid fa-arrow-left" style="margin-right:4px;"></i>
+              Invia un'altra ricevuta
+            </a>
+          </div>
+        <% } %>
+      </div>
+
+      <div style="text-align:center;margin-top:16px;font-size:0.8rem;color:var(--cmc-muted);">
+        Studio Demo
+      </div>
+    </div>
+  </div>
+</body>
+</html>

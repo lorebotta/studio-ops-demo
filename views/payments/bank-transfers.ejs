@@ -1,0 +1,677 @@
+<%- include('../partials/head') %>
+<%- include('../partials/nav') %>
+
+<%
+  const rowsSafe = Array.isArray(rows) ? rows : [];
+  const countersSafe = counters || {
+    uploaded: 0,
+    missing: 0,
+    receiptMissing: 0,
+    excluded: 0,
+    totalExpected: 0,
+    uploadedVerified: 0,
+    uploadedToReview: 0,
+    uploadedReplaced: 0,
+  };
+  const sortSafe = String(sort || 'name_asc');
+  const boardStatusSafe = String(boardStatus || 'all');
+  const uploadedReviewSafe = String(uploadedReview || 'all');
+  const qSafe = String(q || '');
+  const monthSafe = String(month || '');
+  const paginationSafe = pagination || {};
+  const currentPageSafe = Math.max(1, Number(paginationSafe.currentPage || 1));
+  const totalPagesSafe = Math.max(1, Number(paginationSafe.totalPages || 1));
+  const totalRowsSafe = Math.max(0, Number(paginationSafe.totalRows || rowsSafe.length));
+  const pageStartSafe = Math.max(0, Number(paginationSafe.pageStart || (rowsSafe.length ? 1 : 0)));
+  const pageEndSafe = Math.max(0, Number(paginationSafe.pageEnd || rowsSafe.length));
+  const returnTo = `/bonifici?month=${encodeURIComponent(monthSafe)}&q=${encodeURIComponent(qSafe)}&sort=${encodeURIComponent(sortSafe)}&boardStatus=${encodeURIComponent(boardStatusSafe)}&uploadedReview=${encodeURIComponent(uploadedReviewSafe)}&page=${encodeURIComponent(String(currentPageSafe))}`;
+  const pageUrl = (pageNum) => `/bonifici?month=${encodeURIComponent(monthSafe)}&q=${encodeURIComponent(qSafe)}&sort=${encodeURIComponent(sortSafe)}&boardStatus=${encodeURIComponent(boardStatusSafe)}&uploadedReview=${encodeURIComponent(uploadedReviewSafe)}&page=${encodeURIComponent(String(pageNum))}`;
+  const hasPagination = totalPagesSafe > 1;
+  let visibleStartPage = Math.max(1, currentPageSafe - 2);
+  let visibleEndPage = Math.min(totalPagesSafe, currentPageSafe + 2);
+  if (visibleStartPage === 1) visibleEndPage = Math.min(totalPagesSafe, 5);
+  if (visibleEndPage === totalPagesSafe) visibleStartPage = Math.max(1, totalPagesSafe - 4);
+  const visiblePages = [];
+  for (let p = visibleStartPage; p <= visibleEndPage; p += 1) visiblePages.push(p);
+
+  const reviewLabel = (status) => ({
+    auto_paid: 'Pagamento registrato',
+    pending_review: 'Da verificare',
+    verified: 'Confermato manualmente',
+    parse_failed: 'Parsing fallito',
+    rejected: 'Respinto'
+  }[status] || (status || '-'));
+
+  const boardLabel = (status) => ({
+    uploaded: 'Caricato',
+    missing: 'Mancante',
+    receipt_missing: 'Ricevuta mancante',
+    excluded: 'Escluso (pagato con altro metodo)'
+  }[status] || '-');
+
+  const methodLabel = (m) => ({
+    cash: 'Contanti',
+    card: 'Carta',
+    transfer: 'Bonifico',
+    other: 'Altro'
+  }[m] || (m || '-'));
+  const expectationLabel = (source) => ({
+    active_and_paid_previous_month: 'Cliente attivo + pagamento mese precedente',
+    status_active: 'Cliente attivo',
+    paid_previous_month: 'Ha pagato il mese precedente',
+    status_expired: 'Cliente scaduto',
+    status_trial: 'Cliente in prova',
+    status_suspended: 'Cliente sospeso',
+    plan_not_monthly: 'Piano non mensile',
+    before_start_date: 'Prima del mese di inizio cliente',
+    no_previous_month_payment: 'Nessun pagamento nel mese precedente',
+    not_active_and_no_previous_month_payment: 'Non attivo e senza pagamento nel mese precedente'
+  }[source] || 'Criterio non disponibile');
+
+  const receiptCoverageLabel = (source) => ({
+    own_upload: 'Ricevuta cliente',
+    linked_payment_same_client: 'Ricevuta collegata',
+    linked_payment_shared: 'Bonifico condiviso'
+  }[source] || '');
+
+  const resendInfoSafe = String(resendInfo || '').trim();
+  const resendParts = resendInfoSafe ? resendInfoSafe.split('|') : [];
+  const resendClient = resendParts.length > 1 ? resendParts[0] : '';
+  const resendLink = resendParts.length > 1 ? resendParts.slice(1).join('|') : '';
+  const sharedUploadUrlSafe = String(typeof sharedUploadUrl !== 'undefined' ? sharedUploadUrl : '');
+%>
+
+<style>
+  .cmc-ai-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1080;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    background: linear-gradient(180deg, rgba(6, 17, 34, 0.35), rgba(6, 17, 34, 0.6));
+    backdrop-filter: blur(2px);
+  }
+
+  .cmc-ai-overlay.is-visible {
+    display: flex;
+  }
+
+  .cmc-ai-overlay__card {
+    width: min(540px, 100%);
+    border-radius: 18px;
+    border: 1px solid rgba(255, 255, 255, 0.42);
+    background:
+      radial-gradient(120% 120% at 100% 0%, rgba(83, 173, 255, 0.26), rgba(83, 173, 255, 0)),
+      radial-gradient(120% 120% at 0% 100%, rgba(60, 214, 192, 0.24), rgba(60, 214, 192, 0)),
+      rgba(255, 255, 255, 0.96);
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+    padding: 1.25rem 1.35rem;
+  }
+
+  .cmc-ai-overlay__row {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+  }
+
+  .cmc-ai-overlay__spinner {
+    width: 2.2rem;
+    height: 2.2rem;
+    border-radius: 999px;
+    border: 3px solid rgba(34, 80, 126, 0.25);
+    border-top-color: #22507e;
+    animation: cmc-ai-spin 0.9s linear infinite;
+    flex: 0 0 auto;
+  }
+
+  .cmc-ai-overlay__title {
+    font-size: 1.1rem;
+    line-height: 1.2;
+    font-weight: 800;
+    color: #102a43;
+  }
+
+  .cmc-ai-overlay__text {
+    margin-top: 0.15rem;
+    font-size: 0.94rem;
+    color: #334e68;
+  }
+
+  @keyframes cmc-ai-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+</style>
+
+<main id="content">
+  <div class="container container-max py-4">
+    <div class="d-flex justify-content-between align-items-end flex-wrap gap-2 mb-3">
+      <div>
+        <h1 class="page-title h3 mb-1">Bonifici</h1>
+        <div class="small-muted">Monitorati: clienti attivi, storici recenti o con bonifici/pagamenti nel mese.</div>
+      </div>
+      <a class="btn btn-outline-secondary" href="/payments?month=<%= encodeURIComponent(monthSafe) %>">Vai ai pagamenti</a>
+    </div>
+
+    <div class="card card--static mb-3 border-primary">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
+          <div style="max-width:720px;">
+            <div class="d-flex align-items-center gap-2 mb-1">
+              <i class="fa-solid fa-link text-primary" aria-hidden="true"></i>
+              <h2 class="h5 mb-0">Link unico per inviare i bonifici</h2>
+            </div>
+            <div class="small-muted">
+              Invia questo stesso link a tutti i clienti. I documenti salvati compaiono qui sotto appena arrivano.
+            </div>
+          </div>
+          <button
+            class="btn btn-primary"
+            type="button"
+            data-copy-link="<%= sharedUploadUrlSafe %>"
+            <%= sharedUploadUrlSafe ? '' : 'disabled' %>
+          >
+            <i class="fa-regular fa-copy me-1" aria-hidden="true"></i>
+            Copia link unico
+          </button>
+        </div>
+        <div class="mt-3 p-2 rounded bg-body-tertiary small text-break">
+          <%= sharedUploadUrlSafe || 'Link non disponibile' %>
+        </div>
+      </div>
+    </div>
+
+    <% if (pendingSharedSubmissions.length) { %>
+    <section class="card card--static mb-3" aria-labelledby="pending-shared-receipts-title">
+        <div class="card-body">
+          <h2 class="h5 mb-2" id="pending-shared-receipts-title">Bonifici in analisi o da verificare</h2>
+          <div class="table-responsive">
+            <table class="table table-sm align-middle mb-0">
+              <thead>
+                <tr>
+                  <th>Invio</th>
+                  <th>Nome rilevato / dichiarato</th>
+                  <th>Stato</th>
+                  <th class="text-end">Azione</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% pendingSharedSubmissions.forEach(function(submission) {
+                  const receivedAt = new Date(submission.createdAt);
+                  const receivedLabel = Number.isFinite(receivedAt.getTime()) ? sharedSubmissionTime.format(receivedAt) : '';
+                  const needsReview = submission.status === 'needs_review';
+                %>
+                  <tr>
+                    <td>
+                      <strong><%= submission.filename || ('Invio #' + submission.id) %></strong>
+                      <div class="small-muted">
+                        <%= submission.competenceMonth %>
+                        <% if (receivedLabel) { %>
+                          · <time datetime="<%= submission.createdAt %>"><%= receivedLabel %></time>
+                        <% } %>
+                      </div>
+                    </td>
+                    <td>
+                      <% if (submission.detectedPayerName) { %>
+                        <div>IA: <strong><%= submission.detectedPayerName %></strong></div>
+                      <% } %>
+                      <% if (submission.declaredClientName) { %>
+                        <div>Cliente: <strong><%= submission.declaredClientName %></strong></div>
+                      <% } %>
+                      <% if (!submission.detectedPayerName && !submission.declaredClientName) { %>
+                        <span class="small-muted">—</span>
+                      <% } %>
+                    </td>
+                    <td class="small">
+                      <strong><%= needsReview ? 'Da verificare' : 'In analisi' %></strong>
+                      <% if (needsReview && submission.matchReason) { %>
+                        <div class="small-muted"><%= submission.matchReason %></div>
+                      <% } %>
+                      <% const retryAt = new Date(submission.retryAt || ''); %>
+                      <% if (!needsReview && Number.isFinite(retryAt.getTime())) { %>
+                        <div class="small-muted">Nuovo tentativo dalle <time datetime="<%= submission.retryAt %>"><%= sharedSubmissionTime.format(retryAt) %></time></div>
+                      <% } %>
+                      <% if (submission.error) { %>
+                        <div class="small text-danger"><%= submission.error %></div>
+                      <% } %>
+                    </td>
+                    <td class="text-end">
+                      <div class="d-flex gap-1 justify-content-end flex-wrap">
+                        <a class="btn btn-sm btn-outline-primary" href="/bonifici/submissions/<%= submission.id %>/file" target="_blank" rel="noopener">Apri file</a>
+                        <% if (needsReview) { %>
+                          <a class="btn btn-sm btn-warning" href="/bonifici/submissions/<%= submission.id %>/review?returnTo=<%= encodeURIComponent(returnTo) %>">Verifica e associa</a>
+                        <% } %>
+                      </div>
+                    </td>
+                  </tr>
+                <% }) %>
+              </tbody>
+            </table>
+          </div>
+        </div>
+    </section>
+    <% } %>
+
+    <% if (resendLink) { %>
+      <div class="alert alert-success d-flex justify-content-between align-items-start flex-wrap gap-2">
+        <div>
+          <div class="fw-semibold">Link unico pronto <%= resendClient ? `da reinviare a ${resendClient}` : '' %></div>
+          <div class="small" id="resendLinkText"><%= resendLink %></div>
+        </div>
+        <button
+          class="btn btn-sm btn-outline-success"
+          type="button"
+          data-copy-link="<%= resendLink %>"
+        >
+          Copia link
+        </button>
+      </div>
+    <% } %>
+
+    <form class="row g-2 mb-3" method="get" action="/bonifici">
+      <div class="col-md-2">
+        <label class="form-label">Mese</label>
+        <input class="form-control" type="month" name="month" value="<%= monthSafe %>">
+      </div>
+      <div class="col-md-2">
+        <label class="form-label">Ricerca cliente</label>
+        <input class="form-control" type="text" name="q" value="<%= qSafe %>" placeholder="Nome, telefono, email">
+      </div>
+      <div class="col-md-2">
+        <label class="form-label">Ordina</label>
+        <select class="form-select" name="sort">
+          <option value="name_asc" <%= sortSafe === 'name_asc' ? 'selected' : '' %>>Nome A-Z</option>
+          <option value="name_desc" <%= sortSafe === 'name_desc' ? 'selected' : '' %>>Nome Z-A</option>
+          <option value="upload_desc" <%= sortSafe === 'upload_desc' ? 'selected' : '' %>>Upload recente</option>
+          <option value="upload_asc" <%= sortSafe === 'upload_asc' ? 'selected' : '' %>>Upload meno recente</option>
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label">Stato upload</label>
+        <select class="form-select" name="boardStatus" data-board-status-filter>
+          <option value="all" <%= boardStatusSafe === 'all' ? 'selected' : '' %>>Tutti</option>
+          <option value="uploaded" <%= boardStatusSafe === 'uploaded' ? 'selected' : '' %>>Caricati</option>
+          <option value="missing" <%= boardStatusSafe === 'missing' ? 'selected' : '' %>>Mancanti</option>
+          <option value="receipt_missing" <%= boardStatusSafe === 'receipt_missing' ? 'selected' : '' %>>Ricevuta mancante</option>
+          <option value="excluded" <%= boardStatusSafe === 'excluded' ? 'selected' : '' %>>Esclusi</option>
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label">Stato verifica</label>
+        <select
+          class="form-select"
+          name="uploadedReview"
+          data-uploaded-review-filter
+          <%= boardStatusSafe === 'uploaded' ? '' : 'disabled' %>
+        >
+          <option value="all" <%= uploadedReviewSafe === 'all' ? 'selected' : '' %>>Tutti i caricati</option>
+          <option value="verified" <%= uploadedReviewSafe === 'verified' ? 'selected' : '' %>>Già verificati</option>
+          <option value="to_review" <%= uploadedReviewSafe === 'to_review' ? 'selected' : '' %>>Da verificare</option>
+          <option value="replaced" <%= uploadedReviewSafe === 'replaced' ? 'selected' : '' %>>Sostituiti dal cliente</option>
+        </select>
+      </div>
+      <div class="col-md-2 d-flex align-items-end">
+        <button class="btn btn-outline-primary w-100">Applica</button>
+      </div>
+    </form>
+
+    <div class="row g-2 mb-3">
+      <div class="col-6 col-md-3">
+        <div class="card card--static">
+          <div class="card-body py-3">
+            <div class="small-muted">Caricati</div>
+            <div class="h4 mb-0"><%= countersSafe.uploaded %></div>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="card card--static">
+          <div class="card-body py-3">
+            <div class="small-muted">Mancanti</div>
+            <div class="h4 mb-0"><%= countersSafe.missing %></div>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="card card--static">
+          <div class="card-body py-3">
+            <div class="small-muted">Ricevuta mancante</div>
+            <div class="h4 mb-0"><%= countersSafe.receiptMissing %></div>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="card card--static">
+          <div class="card-body py-3">
+            <div class="small-muted">Esclusi</div>
+            <div class="h4 mb-0"><%= countersSafe.excluded %></div>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="card card--static">
+          <div class="card-body py-3">
+            <div class="small-muted">Monitorati</div>
+            <div class="h4 mb-0"><%= countersSafe.totalExpected %></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <% if (boardStatusSafe === 'uploaded') { %>
+      <div class="small-muted mb-3">
+        Verificati: <strong><%= Number(countersSafe.uploadedVerified || 0) %></strong>
+        ·
+        Da verificare: <strong><%= Number(countersSafe.uploadedToReview || 0) %></strong>
+        ·
+        Sostituiti: <strong><%= Number(countersSafe.uploadedReplaced || 0) %></strong>
+      </div>
+    <% } %>
+
+    <% if (totalRowsSafe > 0) { %>
+      <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+        <div class="small-muted">
+          Mostrati <strong><%= pageStartSafe %>-<%= pageEndSafe %></strong> di <strong><%= totalRowsSafe %></strong> clienti.
+        </div>
+        <% if (hasPagination) { %>
+          <nav class="d-flex align-items-center gap-1 flex-wrap justify-content-end" aria-label="Paginazione bonifici">
+            <% if (currentPageSafe > 1) { %>
+              <a class="btn btn-sm btn-outline-secondary" href="<%= pageUrl(currentPageSafe - 1) %>">Precedente</a>
+            <% } else { %>
+              <button class="btn btn-sm btn-outline-secondary" type="button" disabled>Precedente</button>
+            <% } %>
+            <% visiblePages.forEach(function (p) { %>
+              <% if (p === currentPageSafe) { %>
+                <button class="btn btn-sm btn-primary" type="button" disabled><%= p %></button>
+              <% } else { %>
+                <a class="btn btn-sm btn-outline-secondary" href="<%= pageUrl(p) %>"><%= p %></a>
+              <% } %>
+            <% }) %>
+            <% if (currentPageSafe < totalPagesSafe) { %>
+              <a class="btn btn-sm btn-outline-secondary" href="<%= pageUrl(currentPageSafe + 1) %>">Successiva</a>
+            <% } else { %>
+              <button class="btn btn-sm btn-outline-secondary" type="button" disabled>Successiva</button>
+            <% } %>
+          </nav>
+        <% } %>
+      </div>
+    <% } %>
+
+    <% if (!rowsSafe.length) { %>
+      <div class="cmc-empty mt-3">
+        <i class="fa-solid fa-file-invoice" aria-hidden="true"></i>
+        <div>
+          <div style="font-weight:900; color: var(--cmc-ink);">Nessun cliente da mostrare</div>
+          <div class="small-muted mt-1">Cambia filtri o verifica clienti attivi, pagamenti del mese e ricevute.</div>
+        </div>
+      </div>
+    <% } else { %>
+      <div class="table-responsive">
+        <table class="table table-hover mb-0">
+          <thead>
+            <tr>
+              <th>Cliente</th>
+              <th>Stato mese</th>
+              <th>Upload</th>
+              <th>Estrazione</th>
+              <th class="d-none d-md-table-cell">Pagamenti mese</th>
+              <th class="text-end">Azioni</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% rowsSafe.forEach(row => { %>
+              <% const receipt = row.receipt || null; %>
+              <% const linkActivity = row.receiptLinkActivity || null; %>
+              <% const review = receipt ? reviewLabel(receipt.reviewStatus) : '-'; %>
+              <% const hasReceipt = !!receipt; %>
+              <% const isVerifiedReceipt = hasReceipt && receipt.reviewStatus === 'verified'; %>
+              <% const wasReplaced = hasReceipt && (receipt.replacementCount > 0 || receipt.replacedAt); %>
+              <tr data-receipt-link-activity-stage="<%= linkActivity ? linkActivity.stage : '' %>">
+                <td>
+                  <div><a href="/clients/<%= row.client.id %>"><strong><%= row.client.fullName %></strong></a></div>
+                  <div class="small-muted"><%= row.client.phone || '-' %> · <%= row.client.email || '-' %></div>
+                  <% if (row.expectedItem) { %>
+                    <div class="small-muted">Quota attesa: <strong><%= row.expectedItem.label %></strong></div>
+                  <% } %>
+                  <div class="small-muted">Criterio atteso: <strong><%= expectationLabel(row.transferExpectationSource) %></strong></div>
+                </td>
+                <td>
+                  <% if (row.boardStatus === 'uploaded') { %>
+                    <span class="badge bg-success"><%= boardLabel(row.boardStatus) %></span>
+                  <% } else if (row.boardStatus === 'excluded') { %>
+                    <span class="badge bg-secondary"><%= boardLabel(row.boardStatus) %></span>
+                  <% } else { %>
+                    <span class="badge bg-warning text-dark"><%= boardLabel(row.boardStatus) %></span>
+                  <% } %>
+                </td>
+                <td>
+                  <% if (hasReceipt) { %>
+                    <div><%= receipt.createdAt ? receipt.createdAt.substring(0, 16).replace('T', ' ') : '-' %></div>
+                    <div class="small-muted"><%= receipt.filename || '-' %></div>
+                    <% if (row.receiptCoverageSource) { %>
+                      <div class="small-muted mt-1">
+                        <span class="badge text-bg-light"><%= receiptCoverageLabel(row.receiptCoverageSource) %></span>
+                      </div>
+                    <% } %>
+                    <% if (row.receiptCoverageSource === 'linked_payment_shared') { %>
+                      <div class="small-muted">
+                        Ricevuta caricata da
+                        <strong>
+                          <%= (receipt.sourceClientId && Number(receipt.sourceClientId) === Number(row.client.id))
+                            ? row.client.fullName
+                            : (receipt.sourceClientFullName || ('Cliente #' + String(receipt.sourceClientId || '-'))) %>
+                        </strong>.
+                      </div>
+                    <% } %>
+                    <% if (wasReplaced) { %>
+                      <div class="small-muted mt-1">
+                        <span class="badge text-bg-info">Sostituita dal cliente</span>
+                        <% if (Number(receipt.replacementCount || 0) > 0) { %>
+                          <span class="small-muted">x<%= Number(receipt.replacementCount || 0) %></span>
+                        <% } %>
+                      </div>
+                    <% } %>
+                    <div class="small-muted">
+                      Verifica:
+                      <% if (isVerifiedReceipt) { %>
+                        <span class="badge bg-success">Già verificato</span>
+                      <% } else { %>
+                        <span class="badge bg-warning text-dark">Da verificare</span>
+                      <% } %>
+                    </div>
+                    <div class="small-muted">Stato: <strong><%= review %></strong></div>
+                    <% if (receipt.reviewReason) { %>
+                      <div class="small-muted"><%= receipt.reviewReason %></div>
+                    <% } %>
+                  <% } else { %>
+                    <span class="small-muted">Nessun file per il mese.</span>
+                    <% if (linkActivity) { %>
+                      <div class="small-muted mt-2">
+                        <span class="badge <%= linkActivity.badgeClass %>"><%= linkActivity.stage === 'uploaded' ? 'Caricato in passato' : linkActivity.badgeLabel %></span>
+                        <% if (linkActivity.linkStatus === 'disabled') { %>
+                          <span class="badge text-bg-danger">Link disattivato</span>
+                        <% } %>
+                      </div>
+                      <div class="small-muted">
+                        Ultimo uso: <strong><%= linkActivity.lastUsedAt ? linkActivity.lastUsedAt.substring(0,16).replace('T',' ') : 'mai' %></strong>
+                      </div>
+                      <div class="small-muted">
+                        Upload avviato: <strong><%= (linkActivity.uploadConfirmedAt || linkActivity.uploadInitIssuedAt) ? String(linkActivity.uploadConfirmedAt || linkActivity.uploadInitIssuedAt).substring(0,16).replace('T',' ') : 'mai' %></strong>
+                      </div>
+                      <% if (linkActivity.latestReceiptCreatedAt) { %>
+                        <div class="small-muted">
+                          Ultima ricevuta storica: <strong><%= linkActivity.latestReceiptCreatedAt.substring(0,16).replace('T',' ') %></strong>
+                        </div>
+                      <% } %>
+                    <% } %>
+                  <% } %>
+                </td>
+                <td>
+                  <% if (hasReceipt) { %>
+                    <div class="small-muted">Importo: <strong><%= receipt.amountCentsExtracted != null ? ('€ ' + euroFromCents(receipt.amountCentsExtracted)) : '-' %></strong></div>
+                    <div class="small-muted">Data: <strong><%= receipt.transferDate || '-' %></strong></div>
+                    <div class="small-muted">Confidenza: <strong><%= receipt.extractionConfidence != null ? Math.round(Number(receipt.extractionConfidence) * 100) + '%' : '-' %></strong></div>
+                  <% } else { %>
+                    <span class="small-muted">—</span>
+                  <% } %>
+                </td>
+                <td class="d-none d-md-table-cell">
+                  <% if (Array.isArray(row.paymentsThisMonth) && row.paymentsThisMonth.length) { %>
+                    <% row.paymentsThisMonth.forEach(p => { %>
+                      <div class="small-muted">
+                        <strong>€ <%= euroFromCents(p.amountCents) %></strong> · <%= methodLabel(p.method) %> · <%= p.date %>
+                        <% if (p.promotionName) { %> · <%= p.promotionName %><% } %>
+                        <% if (p.actualAmountCents && p.amountCents !== p.actualAmountCents) { %> · Movimento € <%= euroFromCents(p.actualAmountCents) %><% } %>
+                        <% if (p.competenceMonth && !p.date.startsWith(p.competenceMonth)) { %>
+                          · Competenza <%= p.competenceMonth %>
+                        <% } %>
+                      </div>
+                    <% }) %>
+                  <% } else { %>
+                    <span class="small-muted">Nessun pagamento mese</span>
+                  <% } %>
+                </td>
+                <td class="text-end">
+                  <div class="d-flex gap-1 justify-content-end flex-wrap">
+                    <% if (hasReceipt) { %>
+                      <a class="btn btn-sm btn-outline-primary" href="/receipts/<%= receipt.id %>/file" target="_blank">Apri file</a>
+                      <form method="post" action="/receipts/<%= receipt.id %>/analyze" style="display:inline;" data-analyze-form="1">
+                        <input type="hidden" name="returnTo" value="<%= returnTo %>">
+                        <button class="btn btn-sm btn-outline-secondary" title="Analizza ricevuta" data-analyze-btn="1">
+                          Analizza
+                        </button>
+                      </form>
+
+                      <% if (receipt.reviewStatus !== 'verified') { %>
+                        <form method="post" action="/bonifici/receipts/<%= receipt.id %>/verify" style="display:inline;">
+                          <input type="hidden" name="month" value="<%= monthSafe %>">
+                          <input type="hidden" name="returnTo" value="<%= returnTo %>">
+                          <button class="btn btn-sm btn-outline-success">Segna verificato</button>
+                        </form>
+                      <% } %>
+
+                      <a
+                        class="btn btn-sm btn-outline-secondary"
+                        href="/bonifici/receipts/<%= receipt.id %>/review?month=<%= encodeURIComponent(monthSafe) %>&returnTo=<%= encodeURIComponent(returnTo) %>"
+                      >
+                        Correggi
+                      </a>
+                    <% } %>
+
+                    <form method="post" action="/bonifici/clients/<%= row.client.id %>/request-resend" style="display:inline;">
+                      <input type="hidden" name="month" value="<%= monthSafe %>">
+                      <input type="hidden" name="returnTo" value="<%= returnTo %>">
+                      <button class="btn btn-sm btn-outline-dark">Richiedi reinvio</button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    <% } %>
+  </div>
+</main>
+
+<div id="analyzeOverlay" class="cmc-ai-overlay" aria-live="polite" aria-hidden="true">
+  <div class="cmc-ai-overlay__card">
+    <div class="cmc-ai-overlay__row">
+      <div class="cmc-ai-overlay__spinner" aria-hidden="true"></div>
+      <div>
+        <div class="cmc-ai-overlay__title">Analisi in corso</div>
+        <div class="cmc-ai-overlay__text">Sto leggendo la ricevuta con IA. Attendi la risposta prima di chiudere la pagina.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function () {
+    function copyText(value) {
+      if (!value) return Promise.reject(new Error('link non disponibile'));
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        return navigator.clipboard.writeText(value);
+      }
+      return new Promise(function (resolve, reject) {
+        try {
+          var ta = document.createElement('textarea');
+          ta.value = value;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          resolve();
+        } catch (err) {
+          reject(err);
+        }
+      });
+    }
+
+    document.addEventListener('click', function (ev) {
+      var btn = ev.target.closest('[data-copy-link]');
+      if (!btn) return;
+      var link = btn.getAttribute('data-copy-link');
+      var old = btn.textContent;
+      btn.disabled = true;
+      copyText(link)
+        .then(function () {
+          btn.textContent = 'Link copiato';
+          setTimeout(function () {
+            btn.textContent = old;
+            btn.disabled = false;
+          }, 1400);
+        })
+        .catch(function () {
+          btn.textContent = old;
+          btn.disabled = false;
+        });
+    });
+
+    function syncUploadedReviewFilter() {
+      var boardStatusSelect = document.querySelector('[data-board-status-filter]');
+      var uploadedReviewSelect = document.querySelector('[data-uploaded-review-filter]');
+      if (!boardStatusSelect || !uploadedReviewSelect) return;
+      uploadedReviewSelect.disabled = boardStatusSelect.value !== 'uploaded';
+    }
+
+    document.addEventListener('change', function (ev) {
+      if (!ev.target || !ev.target.matches('[data-board-status-filter]')) return;
+      syncUploadedReviewFilter();
+    });
+
+    syncUploadedReviewFilter();
+
+    function showAnalyzeOverlay() {
+      var overlay = document.getElementById('analyzeOverlay');
+      if (!overlay) return;
+      overlay.classList.add('is-visible');
+      overlay.setAttribute('aria-hidden', 'false');
+    }
+
+    document.addEventListener('submit', function (ev) {
+      var form = ev.target;
+      if (!form || !form.matches('form[data-analyze-form]')) return;
+      if (form.getAttribute('data-submitted') === '1') {
+        ev.preventDefault();
+        return;
+      }
+      form.setAttribute('data-submitted', '1');
+      var btn = form.querySelector('[data-analyze-btn]');
+      if (btn) {
+        btn.disabled = true;
+        btn.classList.remove('btn-outline-secondary');
+        btn.classList.add('btn-secondary');
+        btn.textContent = 'Analisi in corso...';
+      }
+      showAnalyzeOverlay();
+    });
+  })();
+</script>
+
+<%- include('../partials/foot') %>

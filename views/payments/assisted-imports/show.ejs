@@ -1,0 +1,16 @@
+<%- include('../../partials/head') %>
+<%- include('../../partials/nav') %>
+<main id="content" class="ap-page" data-assisted-detail="<%= assistedImport.id %>">
+  <div class="container container-max py-4">
+    <div class="ap-heading">
+      <div><a class="cmc-back" href="/payments/assistiti">Pagamenti assistiti</a><h1 class="page-title h3 mt-2 mb-1">Controlla e registra</h1><p class="small-muted">Importazione #<%= assistedImport.id %> · I dati riconosciuti sono già compilati. Conferma le righe pronte, correggi quelle in dubbio.</p></div>
+      <a class="btn btn-outline-primary" href="/payments/assistiti">Nuova importazione</a>
+    </div>
+    <div class="alert" data-assisted-message role="status" hidden></div>
+    <div data-assisted-review><%- include('_review') %></div>
+    <noscript><p class="alert alert-info mt-3">Per proseguire l’analisi usa “Continua analisi”. Attiva JavaScript per gli aggiornamenti automatici.</p></noscript>
+  </div>
+</main>
+<script src="<%= typeof asset === 'function' ? asset('/js/assisted-payments.js') : '/js/assisted-payments.js' %>" defer></script>
+<script src="<%= asset('/js/promotions.js') %>" defer></script>
+<%- include('../../partials/foot') %>

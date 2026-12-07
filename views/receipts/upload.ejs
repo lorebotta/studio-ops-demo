@@ -1,0 +1,1042 @@
+<!doctype html>
+<% const assetSafe = (typeof asset === 'function') ? asset : (p) => p; %>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <title><%= title %> - Studio Demo</title>
+  <!-- No Google Fonts on public pages: they would send the visitor IP to Google. -->
+  <link rel="icon" type="image/svg+xml" href="<%= assetSafe('/img/icon.svg') %>">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+  <link rel="stylesheet" href="<%= assetSafe('/css/styles.css') %>">
+  <style>
+    :root {
+      --upload-ink: #173b40;
+      --upload-muted: #486368;
+      --upload-teal: #23636b;
+      --upload-teal-dark: #174b52;
+      --upload-pale: #edf7f5;
+      --upload-warm: #fffaf3;
+      --upload-border: #cbd9d6;
+    }
+    body {
+      margin: 0;
+      background:
+        radial-gradient(circle at 10% 0%, rgba(75, 139, 143, 0.15), transparent 32rem),
+        linear-gradient(180deg, #f9f6f0 0%, #f2eee7 100%);
+      color: var(--upload-ink);
+      font-family: 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
+      font-size: 18px;
+      line-height: 1.55;
+    }
+    button,
+    input {
+      font: inherit;
+    }
+    .cmc-upload-page {
+      min-height: 100vh;
+      padding: 24px 14px 48px;
+      display: block;
+    }
+    .cmc-upload-card {
+      width: min(100%, 720px);
+      max-width: none;
+      margin: 0 auto;
+      padding: clamp(22px, 5vw, 44px);
+      overflow: hidden;
+      border: 1px solid rgba(35, 99, 107, 0.14);
+      border-radius: 28px;
+      background: rgba(255, 253, 249, 0.98);
+      box-shadow: 0 20px 55px rgba(23, 59, 64, 0.13);
+    }
+    .cmc-upload-brand {
+      margin: 0 0 18px;
+      text-align: center;
+    }
+    .cmc-upload-brand img {
+      width: auto;
+      max-width: min(100%, 260px);
+      height: 58px;
+      max-height: none;
+      margin: 0;
+      object-fit: contain;
+    }
+    .cmc-upload-hero {
+      max-width: 610px;
+      margin: 0 auto;
+      text-align: center;
+    }
+    .cmc-upload-hero h1 {
+      margin: 0;
+      color: var(--upload-ink);
+      font-family: 'Manrope', system-ui, sans-serif;
+      font-size: clamp(1.8rem, 7vw, 2.45rem);
+      font-weight: 850;
+      letter-spacing: -0.035em;
+      line-height: 1.12;
+    }
+    .cmc-upload-hero p {
+      margin: 12px 0 0;
+      color: var(--upload-muted);
+      font-size: 1.05rem;
+      line-height: 1.55;
+    }
+    .cmc-upload-time {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 14px;
+      padding: 8px 13px;
+      border-radius: 999px;
+      background: var(--upload-pale);
+      color: var(--upload-teal-dark);
+      font-size: 0.9rem;
+      font-weight: 800;
+    }
+    .cmc-upload-for {
+      margin: 20px 0 0;
+      padding: 12px 16px;
+      border: 1px solid var(--upload-border);
+      border-radius: 14px;
+      background: #fff;
+      text-align: center;
+    }
+    .cmc-upload-for span {
+      display: block;
+      color: var(--upload-muted);
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .cmc-upload-for strong {
+      display: block;
+      margin-top: 2px;
+      font-size: 1.08rem;
+    }
+    .cmc-journey {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 28px 0;
+      padding: 0;
+      list-style: none;
+    }
+    .cmc-journey--two {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .cmc-journey li {
+      position: relative;
+      padding: 13px 8px;
+      border-radius: 14px;
+      background: #f4f1eb;
+      color: var(--upload-muted);
+      text-align: center;
+      font-size: 0.8rem;
+      font-weight: 750;
+      line-height: 1.3;
+    }
+    .cmc-journey strong {
+      display: flex;
+      width: 30px;
+      height: 30px;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 6px;
+      border-radius: 50%;
+      background: var(--upload-teal);
+      color: #fff;
+      font-size: 0.92rem;
+    }
+    .cmc-alert {
+      display: flex;
+      gap: 12px;
+      margin: 22px 0;
+      padding: 16px;
+      border: 2px solid #b42318;
+      border-radius: 16px;
+      background: #fff1ef;
+      color: #7a271a;
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
+    .cmc-alert i {
+      margin-top: 4px;
+      font-size: 1.15rem;
+    }
+    .cmc-duplicate {
+      margin: 22px 0;
+      padding: 17px;
+      border: 2px solid #d97706;
+      border-radius: 16px;
+      background: #fff7e8;
+      color: #7c4309;
+      font-size: 0.94rem;
+    }
+    .cmc-duplicate strong:first-child {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 1.02rem;
+    }
+    .cmc-step {
+      display: grid;
+      grid-template-columns: 52px minmax(0, 1fr);
+      gap: 16px;
+      padding: 28px 0;
+      border-top: 1px solid #e2ddd4;
+    }
+    .cmc-step:first-of-type {
+      border-top: 0;
+    }
+    .cmc-step__number {
+      display: flex;
+      width: 50px;
+      height: 50px;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      background: var(--upload-teal);
+      color: #fff;
+      font-size: 1.25rem;
+      font-weight: 900;
+      box-shadow: 0 6px 16px rgba(35, 99, 107, 0.2);
+    }
+    .cmc-step__content h2 {
+      margin: 0;
+      color: var(--upload-ink);
+      font-size: 1.3rem;
+      font-weight: 850;
+      line-height: 1.25;
+    }
+    .cmc-step__intro {
+      margin: 7px 0 17px;
+      color: var(--upload-muted);
+      font-size: 0.98rem;
+      line-height: 1.55;
+    }
+    .cmc-name-guide {
+      padding: 18px;
+      border: 2px solid #7bb1ad;
+      border-radius: 17px;
+      background: var(--upload-pale);
+    }
+    .cmc-name-guide__ok {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      margin-bottom: 15px;
+      color: #174f45;
+      font-size: 0.93rem;
+      font-weight: 750;
+    }
+    .cmc-name-guide__ok i {
+      margin-top: 3px;
+      color: #14735d;
+      font-size: 1.15rem;
+    }
+    .cmc-name-missing {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      min-height: 58px;
+      padding: 16px;
+      border: 2px solid #477d82;
+      border-radius: 14px;
+      background: #fff;
+      color: var(--upload-ink);
+      cursor: pointer;
+    }
+    .cmc-name-missing:hover {
+      border-color: var(--upload-teal-dark);
+      background: #fffefa;
+    }
+    .cmc-name-missing input,
+    .cmc-option-check input {
+      width: 26px;
+      height: 26px;
+      margin: 1px 0 0;
+      flex: 0 0 auto;
+      accent-color: var(--upload-teal);
+    }
+    .cmc-name-missing strong {
+      display: block;
+      font-size: 0.98rem;
+      line-height: 1.4;
+    }
+    .cmc-name-missing small {
+      display: block;
+      margin-top: 5px;
+      color: var(--upload-muted);
+      font-size: 0.84rem;
+      line-height: 1.5;
+    }
+    .cmc-manual-name {
+      margin-top: 14px;
+      padding: 17px;
+      border: 3px solid #b85a37;
+      border-radius: 15px;
+      background: #fff8f2;
+    }
+    .cmc-manual-name[hidden] {
+      display: none;
+    }
+    .cmc-field-label {
+      display: block;
+      margin-bottom: 8px;
+      color: var(--upload-ink);
+      font-size: 0.96rem;
+      font-weight: 850;
+    }
+    .cmc-field,
+    .cmc-month-field {
+      width: 100%;
+      min-height: 56px;
+      padding: 12px 14px;
+      border: 2px solid #9eb1ae;
+      border-radius: 12px;
+      background: #fff;
+      color: var(--upload-ink);
+      font-size: 1rem;
+    }
+    .cmc-manual-name .cmc-field {
+      border-color: #a84b2d;
+    }
+    .cmc-field:focus,
+    .cmc-month-field:focus {
+      border-color: var(--upload-teal-dark);
+      outline: 4px solid rgba(35, 99, 107, 0.17);
+      outline-offset: 1px;
+    }
+    .cmc-help {
+      margin-top: 8px;
+      color: var(--upload-muted);
+      font-size: 0.84rem;
+      line-height: 1.5;
+    }
+    .cmc-dropzone {
+      min-height: 190px;
+      padding: 28px 18px;
+      border: 3px dashed #4b8589;
+      border-radius: 18px;
+      background: #f7fcfb;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 140ms ease, background 140ms ease, transform 140ms ease;
+    }
+    .cmc-dropzone:hover,
+    .cmc-dropzone:focus,
+    .cmc-dropzone.dragover {
+      border-color: var(--upload-teal-dark);
+      outline: 4px solid rgba(35, 99, 107, 0.14);
+      outline-offset: 2px;
+      background: #ecf8f6;
+    }
+    .cmc-dropzone__icon {
+      display: flex;
+      width: 62px;
+      height: 62px;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 13px;
+      border-radius: 50%;
+      background: var(--upload-teal);
+      color: #fff;
+      font-size: 1.65rem;
+    }
+    .cmc-dropzone__text {
+      color: var(--upload-ink);
+      font-size: 1.07rem;
+      font-weight: 850;
+    }
+    .cmc-dropzone__hint {
+      margin-top: 6px;
+      color: var(--upload-muted);
+      font-size: 0.84rem;
+    }
+    .cmc-file-preview {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      margin: 0;
+      padding: 16px;
+      border: 2px solid #428073;
+      border-radius: 16px;
+      background: #edf9f4;
+    }
+    .cmc-file-preview img {
+      width: 62px;
+      height: 62px;
+      border-radius: 10px;
+      object-fit: cover;
+    }
+    .cmc-file-preview__status {
+      color: #17644f;
+      font-size: 0.78rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .cmc-file-preview__name {
+      overflow: hidden;
+      margin-top: 2px;
+      font-size: 0.94rem;
+      font-weight: 800;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .cmc-file-preview__size {
+      color: var(--upload-muted);
+      font-size: 0.8rem;
+    }
+    .cmc-file-remove {
+      min-width: 48px;
+      min-height: 48px;
+      margin-left: auto;
+      border: 1px solid #9db3af;
+      border-radius: 10px;
+      background: #fff;
+      color: #6e2d26;
+      cursor: pointer;
+      font-size: 1.05rem;
+    }
+    .cmc-file-remove:focus,
+    .cmc-name-missing:focus-within,
+    .cmc-option-check:focus-within,
+    .cmc-submit:focus {
+      outline: 4px solid rgba(35, 99, 107, 0.22);
+      outline-offset: 2px;
+    }
+    .cmc-optional {
+      margin-top: 22px;
+      border: 1px solid var(--upload-border);
+      border-radius: 15px;
+      background: #fff;
+    }
+    .cmc-optional summary {
+      min-height: 56px;
+      padding: 15px 17px;
+      color: var(--upload-ink);
+      cursor: pointer;
+      font-size: 0.94rem;
+      font-weight: 800;
+    }
+    .cmc-optional__content {
+      padding: 4px 17px 18px;
+      border-top: 1px solid #e2e8e5;
+    }
+    .cmc-option-check {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      margin-top: 17px;
+      padding: 14px;
+      border: 1px solid var(--upload-border);
+      border-radius: 12px;
+      background: var(--upload-warm);
+      cursor: pointer;
+    }
+    .cmc-option-check span {
+      font-size: 0.88rem;
+      line-height: 1.5;
+    }
+    .cmc-submit {
+      display: flex;
+      width: 100%;
+      min-height: 64px;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 28px;
+      padding: 15px 20px;
+      border: 0;
+      border-radius: 15px;
+      background: var(--upload-teal-dark);
+      box-shadow: 0 8px 18px rgba(23, 75, 82, 0.2);
+      color: #fff;
+      cursor: pointer;
+      font-size: 1.08rem;
+      font-weight: 900;
+    }
+    .cmc-submit:hover:not(:disabled) {
+      background: #103e44;
+      transform: translateY(-1px);
+    }
+    .cmc-submit:disabled {
+      box-shadow: none;
+      background: #8b9998;
+      cursor: not-allowed;
+    }
+    .cmc-submit-note {
+      margin: 10px 0 0;
+      color: var(--upload-muted);
+      text-align: center;
+      font-size: 0.82rem;
+    }
+    .cmc-upload-privacy {
+      margin-top: 24px;
+      padding: 18px;
+      border: 1px solid #d6e0de;
+      border-radius: 14px;
+      background: #f2f7f6;
+      line-height: 1.5;
+    }
+    .cmc-upload-privacy h2 {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin: 0;
+      font-size: 1rem;
+    }
+    .cmc-upload-privacy h2 i,
+    .cmc-upload-privacy a {
+      color: var(--upload-teal);
+    }
+    .cmc-upload-privacy p {
+      margin: 8px 0 0;
+      color: var(--upload-muted);
+      font-size: 0.9rem;
+    }
+    .cmc-upload-privacy .cmc-upload-privacy__lead {
+      color: var(--upload-ink);
+    }
+    .cmc-upload-privacy .cmc-option-check {
+      margin-top: 12px;
+      align-items: center;
+    }
+    @media (max-width: 640px) {
+      body {
+        font-size: 17px;
+        background:
+          radial-gradient(circle at 50% -6rem, rgba(75, 139, 143, 0.2), transparent 23rem),
+          #f1ede6;
+      }
+      .cmc-upload-page {
+        min-height: 100vh;
+        padding: 10px;
+      }
+      .cmc-upload-card {
+        min-height: calc(100vh - 20px);
+        padding: 22px 14px 30px;
+        border: 1px solid rgba(35, 99, 107, 0.12);
+        border-radius: 22px;
+        background: #fbfaf7;
+        box-shadow: 0 10px 30px rgba(23, 59, 64, 0.1);
+      }
+      .cmc-upload-brand {
+        margin-bottom: 12px;
+      }
+      .cmc-upload-brand img {
+        height: 45px;
+      }
+      .cmc-upload-hero {
+        padding: 0 5px;
+      }
+      .cmc-upload-hero h1 {
+        font-size: clamp(1.7rem, 8.2vw, 2rem);
+        line-height: 1.13;
+      }
+      .cmc-upload-hero p {
+        margin-top: 10px;
+        font-size: 0.94rem;
+        line-height: 1.55;
+      }
+      .cmc-upload-time {
+        margin-top: 12px;
+        padding: 7px 11px;
+        font-size: 0.82rem;
+      }
+      .cmc-upload-for {
+        margin-top: 17px;
+      }
+      .cmc-journey {
+        display: none;
+      }
+      #uploadForm {
+        margin-top: 24px;
+      }
+      .cmc-step {
+        position: relative;
+        display: block;
+        padding: 19px 15px 18px;
+        border: 1px solid #d8e1de;
+        border-radius: 19px;
+        background: #fff;
+        box-shadow: 0 4px 14px rgba(23, 59, 64, 0.055);
+      }
+      .cmc-step:first-of-type {
+        border-top: 1px solid #d8e1de;
+      }
+      .cmc-step + .cmc-step {
+        margin-top: 14px;
+      }
+      .cmc-step__number {
+        position: absolute;
+        top: 17px;
+        left: 15px;
+        width: 40px;
+        height: 40px;
+        font-size: 1rem;
+        box-shadow: 0 4px 10px rgba(35, 99, 107, 0.18);
+      }
+      .cmc-step__content h2 {
+        display: flex;
+        min-height: 40px;
+        align-items: center;
+        margin: 0;
+        padding-left: 52px;
+        font-size: 1.12rem;
+        line-height: 1.28;
+      }
+      .cmc-step__intro {
+        margin: 13px 0 15px;
+        font-size: 0.91rem;
+        line-height: 1.55;
+      }
+      .cmc-name-guide {
+        margin: 0;
+        padding: 13px;
+        border-width: 1px;
+        border-radius: 15px;
+      }
+      .cmc-name-guide__ok {
+        margin-bottom: 12px;
+        font-size: 0.87rem;
+      }
+      .cmc-name-missing {
+        gap: 11px;
+        padding: 13px 12px;
+        border-width: 2px;
+        border-radius: 13px;
+      }
+      .cmc-name-missing input,
+      .cmc-option-check input {
+        width: 24px;
+        height: 24px;
+      }
+      .cmc-name-missing strong {
+        font-size: 0.94rem;
+        line-height: 1.45;
+      }
+      .cmc-name-missing small {
+        font-size: 0.8rem;
+      }
+      .cmc-manual-name {
+        margin-top: 12px;
+        padding: 14px 12px;
+        border-width: 2px;
+        border-radius: 13px;
+      }
+      .cmc-field-label {
+        font-size: 0.9rem;
+        line-height: 1.45;
+      }
+      .cmc-field,
+      .cmc-month-field {
+        min-height: 54px;
+        font-size: 17px;
+      }
+      .cmc-dropzone {
+        min-height: 166px;
+        margin: 0;
+        padding: 23px 12px;
+        border-width: 2px;
+        border-radius: 15px;
+      }
+      .cmc-dropzone__icon {
+        width: 54px;
+        height: 54px;
+        margin-bottom: 11px;
+        font-size: 1.45rem;
+      }
+      .cmc-dropzone__text {
+        font-size: 0.96rem;
+      }
+      .cmc-dropzone__hint {
+        font-size: 0.78rem;
+      }
+      .cmc-file-preview {
+        gap: 10px;
+        margin: 0;
+        padding: 12px;
+        border-radius: 14px;
+      }
+      .cmc-file-preview img {
+        width: 52px;
+        height: 52px;
+      }
+      .cmc-file-preview__name {
+        max-width: none;
+        font-size: 0.84rem;
+      }
+      .cmc-file-preview__size,
+      .cmc-file-preview__status {
+        font-size: 0.72rem;
+      }
+      .cmc-file-remove {
+        min-width: 44px;
+        min-height: 44px;
+      }
+      .cmc-optional {
+        margin: 18px 0 0;
+        border-radius: 13px;
+      }
+      .cmc-optional summary {
+        min-height: 52px;
+        padding: 14px;
+        font-size: 0.88rem;
+      }
+      .cmc-optional__content {
+        padding: 3px 13px 15px;
+      }
+      .cmc-option-check {
+        gap: 10px;
+        padding: 12px;
+      }
+      .cmc-option-check span {
+        font-size: 0.82rem;
+      }
+      .cmc-submit {
+        min-height: 60px;
+        margin-top: 18px;
+        border-radius: 14px;
+        font-size: 1rem;
+      }
+      .cmc-submit-note {
+        padding: 0 8px;
+        font-size: 0.77rem;
+      }
+      .cmc-upload-privacy {
+        margin-top: 18px;
+        padding: 14px;
+      }
+      .cmc-alert,
+      .cmc-duplicate {
+        margin: 18px 0 0;
+        padding: 14px;
+        border-width: 1px;
+        border-radius: 14px;
+        font-size: 0.86rem;
+      }
+    }
+    @media (max-width: 370px) {
+      .cmc-upload-page {
+        padding: 6px;
+      }
+      .cmc-upload-card {
+        min-height: calc(100vh - 12px);
+        padding: 19px 10px 26px;
+        border-radius: 18px;
+      }
+      .cmc-upload-hero h1 {
+        font-size: 1.62rem;
+      }
+      .cmc-step {
+        padding-right: 12px;
+        padding-left: 12px;
+        border-radius: 16px;
+      }
+      .cmc-step__number {
+        left: 12px;
+      }
+      .cmc-step__content h2 {
+        padding-left: 50px;
+        font-size: 1.05rem;
+      }
+      .cmc-name-guide {
+        padding: 10px;
+      }
+      .cmc-file-preview {
+        gap: 8px;
+        padding: 10px;
+      }
+      .cmc-file-preview img {
+        width: 46px;
+        height: 46px;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .cmc-dropzone,
+      .cmc-submit {
+        transition: none;
+      }
+    }
+    .cmc-receipt-upload-progress { margin-top: 20px; padding: 18px; border-radius: 14px; background: #edf6f4; color: var(--upload-ink); border: 1px solid #b9d4ce; }
+    .cmc-receipt-upload-progress strong, .cmc-receipt-upload-progress span { display: block; line-height: 1.5; }
+    .cmc-receipt-upload-progress span { font-size: .86rem; margin-top: 8px; }
+    .cmc-receipt-upload-progress progress { display: block; width: 100%; height: 12px; margin-top: 12px; accent-color: #23636b; border-radius: 8px; }
+    #uploadProgress[hidden], #uploadError[hidden] { display: none !important; }
+    .cmc-upload-success { text-align: center; padding: 32px 10px; }
+    .cmc-upload-success h1 { font-size: 1.9rem; }
+    .cmc-upload-success p { color: var(--upload-muted); line-height: 1.6; }
+    .cmc-upload-success .cmc-submit { display: inline-flex; text-decoration: none; justify-content: center; align-items: center; }
+  </style>
+</head>
+<body>
+  <%
+    const formSafe = form || {};
+    const noteValue = formSafe.note || '';
+    const competenceMonthValue = formSafe.competenceMonth || new Date().toISOString().slice(0, 7);
+    const replaceExistingChecked = !!formSafe.replaceExisting;
+    const sharedPortalSafe = typeof sharedPortal !== 'undefined' && sharedPortal === true;
+    const nameNotOnDocumentChecked = !!formSafe.nameNotOnDocument;
+    const manualClientNameValue = formSafe.manualClientName || '';
+    const maxUploadMbSafe = typeof maxUploadMb !== 'undefined' ? maxUploadMb : '5';
+    const duplicateSafe = duplicateReceipt || null;
+    const maxUploadBytesSafe = typeof maxUploadBytes !== "undefined" ? maxUploadBytes : 5 * 1024 * 1024;
+    const allowedMimeSafe = typeof allowedUploadMimeTypes !== "undefined" ? allowedUploadMimeTypes : ["image/jpeg","image/png","image/webp","image/heic","image/heif","application/pdf"];
+  %>
+  <div class="cmc-upload-page">
+    <div class="cmc-upload-card">
+      <div class="cmc-upload-brand">
+        <img src="<%= assetSafe('/img/logo.png') %>" alt="Studio Demo" loading="eager" decoding="async">
+      </div>
+
+      <header class="cmc-upload-hero">
+        <h1>Invia la ricevuta del bonifico</h1>
+        <p>
+          Segui i passaggi qui sotto per inviare la foto, lo screenshot oppure il PDF del tuo bonifico.
+        </p>
+        <div class="cmc-upload-time">
+          <i class="fa-regular fa-clock" aria-hidden="true"></i>
+          Conferma appena il documento è salvato
+        </div>
+      </header>
+
+      <% if (client && client.fullName) { %>
+        <div class="cmc-upload-for">
+          <span>Ricevuta intestata a</span>
+          <strong><%= client.fullName %></strong>
+        </div>
+      <% } %>
+
+      <% if (error) { %>
+        <div class="cmc-alert" role="alert">
+          <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+          <div>
+            <strong>Non siamo riusciti a completare il tuo invio.</strong><br>
+            <%= error %>
+          </div>
+        </div>
+      <% } %>
+
+      <% if (duplicateSafe) { %>
+        <div class="cmc-duplicate" role="status">
+          <strong>Hai già inviato un documento per questo mese.</strong>
+          <div>
+            Hai già inviato: <strong><%= duplicateSafe.filename || '-' %></strong>
+            <% if (duplicateSafe.createdAt) { %>
+              <br>Inviato il <strong><%= duplicateSafe.createdAt.substring(0, 16).replace('T', ' ') %></strong>
+            <% } %>
+          </div>
+          Se vuoi sostituirlo, apri “Altre opzioni” in fondo alla pagina.
+        </div>
+      <% } %>
+
+      <ol class="cmc-journey <%= sharedPortalSafe ? '' : 'cmc-journey--two' %>" aria-label="Passaggi per inviare la ricevuta">
+        <% if (sharedPortalSafe) { %>
+          <li><strong>1</strong>Controlla il tuo nome</li>
+          <li><strong>2</strong>Scegli il file</li>
+          <li><strong>3</strong>Indica il mese</li>
+        <% } else { %>
+          <li><strong>1</strong>Scegli il file</li>
+          <li><strong>2</strong>Indica il mese</li>
+        <% } %>
+      </ol>
+
+      <form method="post" action="<%= formAction || ('/r/' + token) %>" enctype="multipart/form-data" id="uploadForm" data-max-bytes="<%= maxUploadBytesSafe %>" data-allowed-mime="<%= JSON.stringify(allowedMimeSafe) %>">
+        <% if (sharedPortalSafe) { %>
+          <section class="cmc-step" aria-labelledby="nameStepTitle">
+            <div class="cmc-step__number" aria-hidden="true">1</div>
+            <div class="cmc-step__content">
+              <h2 id="nameStepTitle">Controlla il tuo nome</h2>
+              <p class="cmc-step__intro">
+                Apri il documento e controlla che si vedano chiaramente <strong>il tuo nome e cognome</strong>.
+              </p>
+
+              <div class="cmc-name-guide">
+                <div class="cmc-name-guide__ok">
+                  <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
+                  <span>Se il tuo nome e cognome si vedono, non spuntare la casella e passa al punto 2.</span>
+                </div>
+
+                <label class="cmc-name-missing" for="nameNotOnDocument">
+                  <input
+                    type="checkbox"
+                    id="nameNotOnDocument"
+                    name="nameNotOnDocument"
+                    value="1"
+                    aria-controls="manualNameFields"
+                    aria-expanded="<%= nameNotOnDocumentChecked ? 'true' : 'false' %>"
+                    <%= nameNotOnDocumentChecked ? 'checked' : '' %>
+                  >
+                  <span>
+                    <strong>Nel documento NON si vedono il mio nome e cognome</strong>
+                    <small>Spunta questa casella solo se compare il nome di un’altra persona oppure non compare nessun nome.</small>
+                  </span>
+                </label>
+
+                <div
+                  class="cmc-manual-name"
+                  id="manualNameFields"
+                  <%= nameNotOnDocumentChecked ? '' : 'hidden' %>
+                >
+                  <label for="manualClientName" class="cmc-field-label">
+                    Scrivi qui il tuo nome e cognome
+                  </label>
+                  <input
+                    type="text"
+                    id="manualClientName"
+                    name="manualClientName"
+                    class="cmc-field"
+                    value="<%= manualClientNameValue %>"
+                    minlength="3"
+                    maxlength="160"
+                    autocomplete="off"
+                    placeholder="Per esempio: Mario Rossi"
+                    <%= nameNotOnDocumentChecked ? 'required' : '' %>
+                  >
+                  <div class="cmc-help">
+                    Useremo il nome che scrivi per riconoscere correttamente il tuo bonifico.
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        <% } %>
+
+        <section class="cmc-step" aria-labelledby="fileStepTitle">
+          <div class="cmc-step__number" aria-hidden="true"><%= sharedPortalSafe ? '2' : '1' %></div>
+          <div class="cmc-step__content">
+            <h2 id="fileStepTitle">Scegli il tuo documento</h2>
+            <p class="cmc-step__intro">
+              Scegli una foto, uno screenshot o il PDF del tuo bonifico. Assicurati che sia completo e leggibile.
+            </p>
+
+            <div class="cmc-dropzone" id="dropzone" tabindex="0" role="button" aria-label="Scegli la foto o il PDF del tuo bonifico">
+              <div class="cmc-dropzone__icon">
+                <i class="fa-solid fa-file-arrow-up" aria-hidden="true"></i>
+              </div>
+              <div class="cmc-dropzone__text">Tocca qui per scegliere la foto o il PDF</div>
+              <div class="cmc-dropzone__hint">Puoi cercarlo nel telefono, tablet o computer</div>
+              <div class="cmc-dropzone__hint">Foto o PDF &middot; massimo <%= maxUploadMbSafe %> MB</div>
+            </div>
+
+            <input type="file" name="file" id="fileInput" accept="image/*,.pdf" hidden required>
+
+            <div id="filePreview" style="display:none;" class="cmc-file-preview" role="status" aria-live="polite">
+              <img id="previewImg" src="" alt="Anteprima del documento scelto" style="display:none;">
+              <i id="previewIcon" class="fa-solid fa-file-pdf" style="font-size:2.2rem;color:#8d4b37;display:none;" aria-hidden="true"></i>
+              <div style="flex:1;min-width:0;">
+                <div class="cmc-file-preview__status">Hai scelto questo file</div>
+                <div class="cmc-file-preview__name" id="fileName"></div>
+                <div class="cmc-file-preview__size" id="fileSize"></div>
+              </div>
+              <button type="button" id="removeFile" class="cmc-file-remove" aria-label="Rimuovi il documento scelto" title="Scegli un altro documento">
+                <i class="fa-solid fa-arrows-rotate" aria-hidden="true"></i>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <section class="cmc-step" aria-labelledby="monthStepTitle">
+          <div class="cmc-step__number" aria-hidden="true"><%= sharedPortalSafe ? '3' : '2' %></div>
+          <div class="cmc-step__content">
+            <% if (typeof promotion !== "undefined" && promotion) { %>
+              <h2 id="monthStepTitle">Rata promozione</h2>
+              <p class="cmc-step__intro"><%= promotion.terms.name %> · Rata <%= promotion.position %> · € <%= (promotion.amountCents / 100).toFixed(2).replace(".", ",") %></p>
+              <input type="hidden" id="competenceMonth" name="competenceMonth" value="<%= competenceMonthValue %>">
+            <% } else { %>
+            <h2 id="monthStepTitle">Indica il mese del tuo pagamento</h2>
+            <p class="cmc-step__intro">
+              Scegli il mese per cui hai effettuato il bonifico.
+            </p>
+            <div class="cmc-month-wrap">
+              <label for="competenceMonth" class="cmc-field-label">Mese del tuo pagamento</label>
+              <input
+                type="month"
+                id="competenceMonth"
+                name="competenceMonth"
+                value="<%= competenceMonthValue %>"
+                class="cmc-month-field"
+                required
+              >
+              <div class="cmc-help">Per esempio: se hai pagato per luglio, scegli “luglio”.</div>
+            </div>
+
+            <% } %>
+            <details class="cmc-optional" <%= duplicateSafe || replaceExistingChecked || noteValue ? 'open' : '' %>>
+              <summary>Altre opzioni <span style="font-weight:500;">(solo se servono)</span></summary>
+              <div class="cmc-optional__content">
+                <label for="note" class="cmc-field-label" style="margin-top:15px;">
+                  Vuoi lasciarci una nota? <span style="font-weight:500;">(facoltativo)</span>
+                </label>
+                <input
+                  type="text"
+                  id="note"
+                  name="note"
+                  value="<%= noteValue %>"
+                  class="cmc-field"
+                  placeholder="Per esempio: ho pagato per luglio"
+                >
+
+                <label class="cmc-option-check">
+                  <input type="checkbox" name="replaceExisting" value="1" <%= replaceExistingChecked ? 'checked' : '' %>>
+                  <span>
+                    <strong>Voglio sostituire un documento già inviato per questo mese</strong><br>
+                    Spunta solo se hai già inviato un documento sbagliato.
+                  </span>
+                </label>
+
+                <% if (duplicateSafe) { %>
+                  <div class="cmc-help" style="color:#8a470c;font-weight:700;">
+                    Il nuovo documento che invii prenderà il posto di quello già presente per
+                    <strong><%= duplicateSafe.competenceMonth || competenceMonthValue %></strong>.
+                  </div>
+                <% } %>
+              </div>
+            </details>
+          </div>
+        </section>
+
+        <section class="cmc-upload-privacy" aria-labelledby="receiptPrivacyTitle">
+          <h2 id="receiptPrivacyTitle">
+            <i class="fa-solid fa-shield-halved" aria-hidden="true"></i>
+            Trattamento dei tuoi dati
+          </h2>
+          <p class="cmc-upload-privacy__lead">La ricevuta sarà utilizzata per la gestione amministrativa del pagamento. Il documento può essere elaborato mediante strumenti automatici di riconoscimento del testo (OCR), anche attraverso fornitori tecnologici autorizzati.</p>
+          <p>Consulta l’informativa privacy per conoscere le modalità di trattamento, i destinatari dei dati e i tuoi diritti.</p>
+          <p><a href="/privacy" target="_blank" rel="noopener">Leggi l’informativa privacy</a></p>
+          <label class="cmc-option-check">
+            <input id="privacyAcknowledged" type="checkbox" name="privacyAcknowledged" value="1" required>
+            <strong>Ho preso visione dell’informativa privacy.</strong>
+          </label>
+        </section>
+
+        <div id="uploadError" class="cmc-alert" role="alert" tabindex="-1" hidden></div>
+        <div id="uploadProgress" class="cmc-receipt-upload-progress" role="status" aria-live="polite" hidden>
+          <strong id="uploadProgressTitle">Invio del documento</strong>
+          <progress id="uploadProgressBar" max="100" value="0" aria-label="Avanzamento del trasferimento"></progress>
+          <span id="uploadProgressDetail">Mantieni aperta questa pagina.</span>
+        </div>
+        <button type="submit" id="submitBtn" class="cmc-submit" disabled>
+          <i class="fa-solid fa-paper-plane" aria-hidden="true"></i>
+          <span id="submitLabel">Prima scegli la foto o il PDF</span>
+        </button>
+        <p class="cmc-submit-note">Dopo l’invio vedrai subito un messaggio di conferma.</p>
+      </form>
+    </div>
+  </div>
+
+  <template id="uploadSuccess">
+    <div class="cmc-upload-success">
+      <div class="cmc-thanks__icon" aria-hidden="true"><i class="fa-solid fa-circle-check"></i></div>
+      <h1 tabindex="-1">Ricevuta inviata!</h1>
+      <p>Il tuo documento è stato salvato e ricevuto dallo Studio Demo.<br>Puoi chiudere questa pagina: non devi inviarlo di nuovo.</p>
+      <p>Lo studio controllerà il bonifico. La conferma riguarda la ricezione del documento.</p>
+      <a href="<%= formAction || ('/r/' + token) %>" class="cmc-submit">Invia un’altra ricevuta</a>
+    </div>
+  </template>
+  <%- include('upload-script') %>
+</body>
+</html>

@@ -1,0 +1,744 @@
+<%- include('../partials/head') %>
+<%- include('../partials/nav') %>
+
+<%
+  const googleFlashSafe = (typeof googleFlash !== 'undefined') ? googleFlash : null;
+  const googleConfiguredSafe = (typeof googleConfigured !== 'undefined') ? !!googleConfigured : false;
+  const googleConnectedSafe = (typeof googleConnected !== 'undefined') ? !!googleConnected : false;
+  const googleCalendarIdSafe = (typeof googleCalendarId !== 'undefined' && googleCalendarId) ? googleCalendarId : 'primary';
+  const googleLastImportedAtSafe = (typeof googleLastImportedAt !== 'undefined') ? googleLastImportedAt : null;
+  const googleHasSyncTokenSafe = (typeof googleHasSyncToken !== 'undefined') ? !!googleHasSyncToken : false;
+  const googleDefaultFromSafe = (typeof googleDefaultFrom !== 'undefined' && googleDefaultFrom) ? googleDefaultFrom : '';
+  const googleDefaultToSafe = (typeof googleDefaultTo !== 'undefined' && googleDefaultTo) ? googleDefaultTo : '';
+
+  const weekStartSafe = (typeof weekStart !== 'undefined') ? weekStart : '';
+  const weekEndSafe = (typeof weekEnd !== 'undefined') ? weekEnd : '';
+  const weekLabelSafe = (typeof weekLabel !== 'undefined' && weekLabel) ? weekLabel : `${weekStartSafe} – ${weekEndSafe}`;
+  const monthStartSafe = (typeof monthStart !== 'undefined') ? monthStart : '';
+  const monthEndSafe = (typeof monthEnd !== 'undefined') ? monthEnd : '';
+  const monthLabelSafe = (typeof monthLabel !== 'undefined' && monthLabel) ? monthLabel : '';
+  const monthDaysSafe = (typeof monthDays !== 'undefined' && Array.isArray(monthDays)) ? monthDays : [];
+  const calendarViewSafe = (typeof calendarView !== 'undefined' && calendarView === 'month') ? 'month' : 'week';
+  const isMonthView = calendarViewSafe === 'month';
+  const periodStartSafe = (typeof periodStart !== 'undefined') ? periodStart : weekStartSafe;
+  const periodEndSafe = (typeof periodEnd !== 'undefined') ? periodEnd : weekEndSafe;
+  const periodLabelSafe = isMonthView ? monthLabelSafe : weekLabelSafe;
+  const serviceFilterSafe = (typeof serviceFilter !== 'undefined') ? serviceFilter : 'all';
+  const instructorFilterSafe = (typeof instructorFilter !== 'undefined') ? instructorFilter : 'all';
+  const todaySafe = (typeof today !== 'undefined') ? today : '';
+  const selectedDateSafe = (typeof selectedDate !== 'undefined' && selectedDate) ? selectedDate : weekStartSafe;
+  const isCurrentPeriodSafe = (typeof isCurrentPeriod !== 'undefined') ? !!isCurrentPeriod : false;
+  const statsSafe = (typeof calendarStats !== 'undefined' && calendarStats)
+    ? calendarStats
+    : { sessions: 0, bookings: 0, availableSpots: 0, fullSessions: 0, emptySessions: 0, needsCredit: 0 };
+  const nextSessionSafe = (typeof nextSession !== 'undefined') ? nextSession : null;
+  const coursePresetSummarySafe = (typeof coursePresetSummary !== 'undefined' && coursePresetSummary)
+    ? coursePresetSummary
+    : { active: 0, applicable: 0 };
+
+  const filterLabels = [];
+  if (serviceFilterSafe !== 'all') filterLabels.push(serviceLabel(serviceFilterSafe));
+  if (instructorFilterSafe !== 'all') filterLabels.push(instructorLabel(instructorFilterSafe));
+  const filtersActive = filterLabels.length > 0;
+  const filterQuery = `service=${encodeURIComponent(serviceFilterSafe)}&instructor=${encodeURIComponent(instructorFilterSafe)}&view=${calendarViewSafe}`;
+  const calendarReturnTo = `/calendar?date=${selectedDateSafe}&${filterQuery}`;
+  const calendarReturnToEnc = encodeURIComponent(calendarReturnTo);
+  const newSessionQuery = `date=${encodeURIComponent(selectedDateSafe)}`
+    + (serviceFilterSafe !== 'all' ? `&service=${encodeURIComponent(serviceFilterSafe)}` : '')
+    + (instructorFilterSafe !== 'all' ? `&instructor=${encodeURIComponent(instructorFilterSafe)}` : '');
+%>
+
+<main id="content" class="calendar-page">
+  <div class="container container-max calendar-shell">
+    <header class="calendar-heading">
+      <div>
+        <div class="calendar-eyebrow">
+          <i class="fa-regular fa-calendar" aria-hidden="true"></i>
+          Organizzazione del calendario
+        </div>
+        <h1 class="page-title calendar-title">Calendario</h1>
+        <p class="calendar-intro">
+          Le lezioni dello studio come nel Google Calendar di Aurora: insegnante, iscritti e posti liberi a colpo d’occhio.
+        </p>
+      </div>
+
+      <div class="d-flex flex-wrap gap-2 align-items-start">
+        <% if (typeof isAdmin !== 'undefined' && isAdmin) { %>
+          <a class="btn btn-outline-primary" target="_blank" rel="noopener"
+             href="/exports/calendario.pdf?from=<%= encodeURIComponent(periodStartSafe) %>&to=<%= encodeURIComponent(periodEndSafe) %><%= serviceFilterSafe !== 'all' ? `&service=${encodeURIComponent(serviceFilterSafe)}` : '' %><%= instructorFilterSafe !== 'all' ? `&instructor=${encodeURIComponent(instructorFilterSafe)}` : '' %>">
+            <i class="fa-solid fa-print" aria-hidden="true"></i>
+            Stampa registro <%= isMonthView ? 'del mese' : 'della settimana' %>
+          </a>
+        <% } %>
+        <a class="btn btn-accent calendar-create-main" href="/sessions/new?<%= newSessionQuery %>">
+          <i class="fa-solid fa-plus" aria-hidden="true"></i>
+          Nuova attività
+        </a>
+      </div>
+    </header>
+
+    <% if (copyFlash) { %>
+      <div class="alert alert-<%= copyFlash.type %> calendar-alert" role="status">
+        <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+        <span><%= copyFlash.text %></span>
+      </div>
+    <% } %>
+
+    <% if (googleFlashSafe) { %>
+      <div class="alert alert-<%= googleFlashSafe.type %> calendar-alert" role="status">
+        <i class="fa-brands fa-google" aria-hidden="true"></i>
+        <span style="white-space: pre-line;"><%= googleFlashSafe.text %></span>
+      </div>
+    <% } %>
+
+    <section class="calendar-navigator" aria-labelledby="calendar-period-title">
+      <nav class="calendar-view-switch" aria-label="Visualizzazione calendario">
+        <a
+          href="/calendar?date=<%= selectedDateSafe %>&service=<%= encodeURIComponent(serviceFilterSafe) %>&instructor=<%= encodeURIComponent(instructorFilterSafe) %>&view=week"
+          class="<%= !isMonthView ? 'is-active' : '' %>"
+          <% if (!isMonthView) { %>aria-current="page"<% } %>
+        >
+          <i class="fa-solid fa-calendar-week" aria-hidden="true"></i>
+          Settimana
+        </a>
+        <a
+          href="/calendar?date=<%= selectedDateSafe %>&service=<%= encodeURIComponent(serviceFilterSafe) %>&instructor=<%= encodeURIComponent(instructorFilterSafe) %>&view=month"
+          class="<%= isMonthView ? 'is-active' : '' %>"
+          <% if (isMonthView) { %>aria-current="page"<% } %>
+        >
+          <i class="fa-regular fa-calendar-days" aria-hidden="true"></i>
+          Mese
+        </a>
+      </nav>
+
+      <div class="calendar-period">
+        <a
+          class="calendar-period__arrow"
+          href="/calendar?date=<%= prevDate %>&<%= filterQuery %>"
+          aria-label="<%= isMonthView ? 'Vai al mese precedente' : 'Vai alla settimana precedente' %>"
+          title="<%= isMonthView ? 'Mese precedente' : 'Settimana precedente' %>"
+        >
+          <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+        </a>
+
+        <div class="calendar-period__copy">
+          <span id="calendar-period-title" class="calendar-period__label"><%= isMonthView ? 'Mese visualizzato' : 'Settimana visualizzata' %></span>
+          <strong><%= periodLabelSafe %></strong>
+          <% if (isCurrentPeriodSafe) { %>
+            <span class="calendar-period__current"><%= isMonthView ? 'Questo mese' : 'Questa settimana' %></span>
+          <% } %>
+        </div>
+
+        <a
+          class="calendar-period__arrow"
+          href="/calendar?date=<%= nextDate %>&<%= filterQuery %>"
+          aria-label="<%= isMonthView ? 'Vai al mese successivo' : 'Vai alla settimana successiva' %>"
+          title="<%= isMonthView ? 'Mese successivo' : 'Settimana successiva' %>"
+        >
+          <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+        </a>
+      </div>
+
+      <div class="calendar-jump">
+        <% if (!isCurrentPeriodSafe) { %>
+          <a
+            class="btn btn-outline-secondary"
+            href="/calendar?date=<%= todaySafe %>&<%= filterQuery %>"
+          >
+            <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
+            Torna a oggi
+          </a>
+        <% } %>
+
+        <form class="calendar-date-form" method="get" action="/calendar">
+          <input type="hidden" name="service" value="<%= serviceFilterSafe %>">
+          <input type="hidden" name="instructor" value="<%= instructorFilterSafe %>">
+          <input type="hidden" name="view" value="<%= calendarViewSafe %>">
+          <label for="calendar-date">Vai a una data</label>
+          <div class="calendar-date-form__controls">
+            <input id="calendar-date" class="form-control" type="date" name="date" value="<%= selectedDateSafe %>">
+            <button class="btn btn-outline-primary" type="submit">Vai</button>
+          </div>
+        </form>
+      </div>
+
+      <% if (!isMonthView) { %>
+        <nav class="calendar-week-strip" aria-label="Giorni della settimana">
+          <% days.forEach(d => { %>
+            <a
+              class="calendar-week-day <%= d.isToday ? 'is-today' : '' %> <%= d.isSelected ? 'is-selected' : '' %>"
+              href="#day-<%= d.date %>"
+              aria-label="<%= d.human %>: <%= d.sessions.length %> <%= d.sessions.length === 1 ? 'lezione' : 'lezioni' %>"
+            >
+              <span class="calendar-week-day__name"><%= d.weekdayShort %></span>
+              <span class="calendar-week-day__number"><%= d.dayNumber %></span>
+              <span class="calendar-week-day__month"><%= d.monthShort %></span>
+              <span class="calendar-week-day__count">
+                <%= d.sessions.length %> <%= d.sessions.length === 1 ? 'lezione' : 'lezioni' %>
+              </span>
+            </a>
+          <% }) %>
+        </nav>
+      <% } %>
+    </section>
+
+    <section class="calendar-overview" aria-labelledby="calendar-overview-title">
+      <div class="calendar-section-heading">
+        <div>
+          <span class="calendar-section-kicker">A colpo d’occhio</span>
+          <h2 id="calendar-overview-title">Il quadro <%= isMonthView ? 'del mese' : 'della settimana' %></h2>
+        </div>
+        <% if (nextSessionSafe) { %>
+          <a class="calendar-next-link" href="/sessions/<%= nextSessionSafe.id %>">
+            Prossima: <strong><%= nextSessionSafe.startTime %> · <%= serviceLabel(nextSessionSafe.service) %></strong>
+            <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+          </a>
+        <% } %>
+      </div>
+
+      <div class="calendar-stats">
+        <div class="calendar-stat">
+          <span class="calendar-stat__icon calendar-stat__icon--lessons" aria-hidden="true">
+            <i class="fa-solid fa-calendar-check"></i>
+          </span>
+          <span class="calendar-stat__value"><%= statsSafe.sessions %></span>
+          <span class="calendar-stat__label"><%= statsSafe.sessions === 1 ? 'lezione' : 'lezioni' %></span>
+        </div>
+        <div class="calendar-stat">
+          <span class="calendar-stat__icon calendar-stat__icon--people" aria-hidden="true">
+            <i class="fa-solid fa-user-group"></i>
+          </span>
+          <span class="calendar-stat__value"><%= statsSafe.bookings %></span>
+          <span class="calendar-stat__label"><%= statsSafe.bookings === 1 ? 'iscrizione' : 'iscrizioni' %></span>
+        </div>
+        <div class="calendar-stat">
+          <span class="calendar-stat__icon calendar-stat__icon--places" aria-hidden="true">
+            <i class="fa-solid fa-chair"></i>
+          </span>
+          <span class="calendar-stat__value"><%= statsSafe.availableSpots %></span>
+          <span class="calendar-stat__label"><%= statsSafe.availableSpots === 1 ? 'posto libero' : 'posti liberi' %></span>
+        </div>
+        <div class="calendar-stat <%= statsSafe.fullSessions > 0 ? 'calendar-stat--attention' : '' %>">
+          <span class="calendar-stat__icon calendar-stat__icon--full" aria-hidden="true">
+            <i class="fa-solid fa-circle-exclamation"></i>
+          </span>
+          <span class="calendar-stat__value"><%= statsSafe.fullSessions %></span>
+          <span class="calendar-stat__label"><%= statsSafe.fullSessions === 1 ? 'lezione piena' : 'lezioni piene' %></span>
+        </div>
+      </div>
+
+      <% if (statsSafe.needsCredit > 0) { %>
+        <div class="calendar-credit-warning" role="status">
+          <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+          <span>
+            <strong><%= statsSafe.needsCredit %> <%= statsSafe.needsCredit === 1 ? 'presenza è' : 'presenze sono' %> da regolare.</strong>
+            Apri la lezione interessata per controllare.
+          </span>
+        </div>
+      <% } %>
+    </section>
+
+    <section class="calendar-filters" aria-labelledby="calendar-filters-title">
+      <div class="calendar-filters__intro">
+        <span class="calendar-filters__icon" aria-hidden="true">
+          <i class="fa-solid fa-sliders"></i>
+        </span>
+        <div>
+          <h2 id="calendar-filters-title">Cosa vuoi vedere?</h2>
+          <p>Lascia “Tutti” per avere il quadro completo.</p>
+        </div>
+      </div>
+
+      <form class="calendar-filter-form" method="get" action="/calendar">
+        <input type="hidden" name="date" value="<%= selectedDateSafe %>">
+        <input type="hidden" name="view" value="<%= calendarViewSafe %>">
+        <div class="calendar-filter-field">
+          <label for="calendar-service">Tipo di lezione</label>
+          <select id="calendar-service" class="form-select" name="service">
+            <option value="all" <%= serviceFilterSafe === 'all' ? 'selected' : '' %>>Tutte le lezioni</option>
+            <option value="counseling" <%= serviceFilterSafe === 'counseling' ? 'selected' : '' %>>Counseling</option>
+            <option value="matwork" <%= serviceFilterSafe === 'matwork' ? 'selected' : '' %>>Pilates Matwork</option>
+            <option value="reformer" <%= serviceFilterSafe === 'reformer' ? 'selected' : '' %>>Pilates Reformer</option>
+            <option value="prepost" <%= serviceFilterSafe === 'prepost' ? 'selected' : '' %>>Pre/Post Parto</option>
+          </select>
+        </div>
+        <div class="calendar-filter-field">
+          <label for="calendar-instructor">Insegnante</label>
+          <select id="calendar-instructor" class="form-select" name="instructor">
+            <option value="all" <%= instructorFilterSafe === 'all' ? 'selected' : '' %>>Tutte le insegnanti</option>
+            <%- include('../partials/instructor-options', { selected: instructorFilterSafe }) %>
+          </select>
+        </div>
+        <button class="btn btn-primary calendar-filter-submit" type="submit">Mostra</button>
+        <% if (filtersActive) { %>
+          <a
+            class="btn btn-outline-secondary calendar-filter-reset"
+            href="/calendar?date=<%= selectedDateSafe %>&view=<%= calendarViewSafe %>"
+          >
+            Azzera filtri
+          </a>
+        <% } %>
+      </form>
+
+      <% if (filtersActive) { %>
+        <div class="calendar-filter-active" role="status">
+          Stai vedendo solo: <strong><%= filterLabels.join(' · ') %></strong>
+        </div>
+      <% } %>
+    </section>
+
+    <% if (isMonthView) { %>
+      <section class="calendar-month" aria-labelledby="calendar-month-title">
+        <div class="calendar-section-heading calendar-agenda__heading">
+          <div>
+            <span class="calendar-section-kicker">Tutto il mese</span>
+            <h2 id="calendar-month-title">Le lezioni di <%= monthLabelSafe %></h2>
+            <p>Apri una lezione per i dettagli oppure premi sul giorno per passare alla sua settimana.</p>
+          </div>
+          <a class="calendar-list-link" href="/sessions?from=<%= monthStartSafe %>&to=<%= monthEndSafe %>">
+            <i class="fa-solid fa-list" aria-hidden="true"></i>
+            Apri elenco
+          </a>
+        </div>
+
+        <div class="calendar-month-board">
+          <div class="calendar-month-weekdays" aria-hidden="true">
+            <% ['Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab', 'Dom'].forEach(dayName => { %>
+              <span><%= dayName %></span>
+            <% }) %>
+          </div>
+
+          <div class="calendar-month-grid" aria-label="Calendario di <%= monthLabelSafe %>">
+            <% monthDaysSafe.forEach(d => { %>
+              <article
+                class="calendar-month-day <%= d.isCurrentMonth ? '' : 'is-outside' %> <%= d.isToday ? 'is-today' : '' %> <%= d.isSelected ? 'is-selected' : '' %>"
+                aria-label="<%= d.human %><%= d.isCurrentMonth ? `: ${d.sessions.length} ${d.sessions.length === 1 ? 'lezione' : 'lezioni'}` : '' %>"
+              >
+                <header class="calendar-month-day__header">
+                  <a
+                    class="calendar-month-day__number"
+                    href="/calendar?date=<%= d.date %>&service=<%= encodeURIComponent(serviceFilterSafe) %>&instructor=<%= encodeURIComponent(instructorFilterSafe) %>&view=week"
+                    aria-label="Apri la settimana di <%= d.human %>"
+                  >
+                    <%= d.dayNumber %>
+                  </a>
+                  <% if (d.isToday) { %>
+                    <span class="calendar-month-day__today">Oggi</span>
+                  <% } %>
+                  <% if (d.isCurrentMonth) { %>
+                    <a
+                      class="calendar-month-day__add"
+                      href="/sessions/new?date=<%= d.date %><%= serviceFilterSafe !== 'all' ? `&service=${serviceFilterSafe}` : '' %><%= instructorFilterSafe !== 'all' ? `&instructor=${instructorFilterSafe}` : '' %>"
+                      aria-label="Aggiungi una lezione per <%= d.human %>"
+                      title="Aggiungi lezione"
+                    >
+                      <i class="fa-solid fa-plus" aria-hidden="true"></i>
+                    </a>
+                  <% } %>
+                </header>
+
+                <% if (d.isCurrentMonth && d.sessions.length > 0) { %>
+                  <div class="calendar-month-sessions">
+                    <% d.sessions.slice(0, 3).forEach(s => { %>
+                      <a
+                        class="calendar-month-session calendar-month-session--<%= s.service %> calendar-month-session--ins-<%= s.instructor %> <%= s.isFull ? 'is-full' : '' %>"
+                        href="/sessions/<%= s.id %>"
+                        aria-label="<%= s.startTime %>, <%= serviceLabel(s.service) %> con <%= instructorLabel(s.instructor) %>, <%= s.enrolled %> iscritti su <%= s.capacity %>"
+                        title="<%= serviceLabel(s.service) %> · <%= instructorLabel(s.instructor) %>"
+                      >
+                        <span class="calendar-month-session__time"><%= s.startTime %></span>
+                        <span class="calendar-month-session__name"><%= serviceLabel(s.service).replace('Pilates ', '').replace('Pre/Post Parto', 'Pre/Post') %></span>
+                        <span class="calendar-month-session__places"><%= s.enrolled %>/<%= s.capacity %></span>
+                      </a>
+                    <% }) %>
+                    <% if (d.sessions.length > 3) { %>
+                      <a class="calendar-month-day__more" href="/sessions?from=<%= d.date %>&to=<%= d.date %>">
+                        + <%= d.sessions.length - 3 %> <%= d.sessions.length - 3 === 1 ? 'altra' : 'altre' %>
+                      </a>
+                    <% } %>
+                  </div>
+                  <a
+                    class="calendar-month-day__mobile-summary"
+                    href="/calendar?date=<%= d.date %>&service=<%= encodeURIComponent(serviceFilterSafe) %>&instructor=<%= encodeURIComponent(instructorFilterSafe) %>&view=week"
+                    aria-label="<%= d.sessions.length %> <%= d.sessions.length === 1 ? 'lezione' : 'lezioni' %>: apri la settimana"
+                  >
+                    <span class="calendar-month-day__dots" aria-hidden="true">
+                      <% d.sessions.slice(0, 3).forEach(s => { %>
+                        <i class="calendar-month-dot calendar-month-dot--ins-<%= s.instructor %>"></i>
+                      <% }) %>
+                    </span>
+                    <strong><%= d.sessions.length %></strong>
+                  </a>
+                <% } else if (d.isCurrentMonth) { %>
+                  <span class="calendar-month-day__empty" aria-label="Nessuna lezione">—</span>
+                <% } %>
+              </article>
+            <% }) %>
+          </div>
+        </div>
+
+        <%- include('../partials/instructor-legend') %>
+      </section>
+    <% } else { %>
+    <section class="calendar-agenda" aria-labelledby="calendar-agenda-title">
+      <div class="calendar-section-heading calendar-agenda__heading">
+        <div>
+          <span class="calendar-section-kicker">Giorno per giorno</span>
+          <h2 id="calendar-agenda-title">Le lezioni della settimana</h2>
+          <p>Premi su una lezione per vedere iscritti, presenze e tutte le azioni.</p>
+          <%- include('../partials/instructor-legend') %>
+        </div>
+        <a class="calendar-list-link" href="/sessions?from=<%= weekStartSafe %>&to=<%= weekEndSafe %>">
+          <i class="fa-solid fa-list" aria-hidden="true"></i>
+          Apri elenco
+        </a>
+      </div>
+
+      <% if (statsSafe.sessions === 0) { %>
+        <div class="calendar-empty-week">
+          <span class="calendar-empty-week__icon" aria-hidden="true">
+            <i class="fa-regular fa-calendar"></i>
+          </span>
+          <h3><%= filtersActive ? 'Nessuna lezione con questi filtri' : 'Questa settimana è ancora vuota' %></h3>
+          <p>
+            <%= filtersActive
+              ? 'Azzera i filtri per rivedere tutte le lezioni, oppure creane una nuova.'
+              : 'Puoi iniziare aggiungendo la prima lezione: data e dettagli si scelgono nel passaggio successivo.' %>
+          </p>
+          <div class="calendar-empty-week__actions">
+            <% if (filtersActive) { %>
+              <a class="btn btn-outline-secondary" href="/calendar?date=<%= selectedDateSafe %>&view=week">Vedi tutto</a>
+            <% } %>
+            <a class="btn btn-accent" href="/sessions/new?<%= newSessionQuery %>">
+              <i class="fa-solid fa-plus" aria-hidden="true"></i>
+              Crea una lezione
+            </a>
+          </div>
+        </div>
+      <% } else { %>
+        <div class="calendar-days">
+          <% days.forEach(d => { %>
+            <article
+              id="day-<%= d.date %>"
+              class="calendar-day <%= d.isToday ? 'is-today' : '' %> <%= d.sessions.length === 0 ? 'is-empty' : '' %>"
+              <%= d.isToday ? 'data-today="1"' : '' %>
+            >
+              <header class="calendar-day__header">
+                <div class="calendar-day__date">
+                  <span class="calendar-day__number"><%= d.dayNumber %></span>
+                  <div>
+                    <h3>
+                      <%= d.weekday %>
+                      <% if (d.isToday) { %><span class="calendar-today-badge">Oggi</span><% } %>
+                    </h3>
+                    <p><%= d.month %> <%= d.year %></p>
+                  </div>
+                </div>
+
+                <div class="calendar-day__summary">
+                  <% if (d.sessions.length > 0) { %>
+                    <strong><%= d.sessions.length %> <%= d.sessions.length === 1 ? 'lezione' : 'lezioni' %></strong>
+                    <span><%= d.bookings %> <%= d.bookings === 1 ? 'persona iscritta' : 'persone iscritte' %></span>
+                  <% } else { %>
+                    <span>Nessuna lezione</span>
+                  <% } %>
+                  <a
+                    class="calendar-add-day"
+                    href="/sessions/new?date=<%= d.date %><%= serviceFilterSafe !== 'all' ? `&service=${serviceFilterSafe}` : '' %><%= instructorFilterSafe !== 'all' ? `&instructor=${instructorFilterSafe}` : '' %>"
+                    aria-label="Aggiungi una lezione per <%= d.human %>"
+                  >
+                    <i class="fa-solid fa-plus" aria-hidden="true"></i>
+                    <span>Aggiungi</span>
+                  </a>
+                </div>
+              </header>
+
+              <% if (d.sessions.length > 0) { %>
+                <div class="calendar-day__sessions">
+                  <% d.sessions.forEach(s => { %>
+                    <%
+                      const visibleNames = s.participantNames.slice(0, 3);
+                      const otherNamesCount = Math.max(0, s.participantNames.length - visibleNames.length);
+                      const isNext = nextSessionSafe && Number(nextSessionSafe.id) === Number(s.id);
+                      const statusText = s.isFull
+                        ? 'Lezione piena'
+                        : (s.isEmpty
+                          ? 'Nessuna persona iscritta'
+                          : `${s.spotsLeft} ${s.spotsLeft === 1 ? 'posto libero' : 'posti liberi'}`);
+                    %>
+                    <a
+                      class="calendar-session calendar-session--<%= s.service %> calendar-session--ins-<%= s.instructor %> <%= s.isPast ? 'is-past' : '' %>"
+                      href="/sessions/<%= s.id %>"
+                      aria-label="<%= s.startTime %>, <%= serviceLabel(s.service) %> con <%= instructorLabel(s.instructor) %>, <%= statusText %>. Apri la lezione"
+                    >
+                      <div class="calendar-session__time">
+                        <strong><%= s.startTime %></strong>
+                        <span>fino alle <%= s.endTime %></span>
+                        <% if (isNext) { %>
+                          <em>Prossima</em>
+                        <% } else if (s.isPast) { %>
+                          <em class="is-past">Terminata</em>
+                        <% } %>
+                      </div>
+
+                      <div class="calendar-session__main">
+                        <div class="calendar-session__title-row">
+                          <h4><%= serviceLabel(s.service) %></h4>
+                          <span class="calendar-service-dot" aria-hidden="true"></span>
+                        </div>
+                        <p class="calendar-session__instructor">
+                          Con <span class="instructor-chip instructor-chip--<%= s.instructor %>"><%= instructorLabel(s.instructor) %></span>
+                        </p>
+
+                        <div class="calendar-session__people">
+                          <i class="fa-solid fa-user-group" aria-hidden="true"></i>
+                          <% if (visibleNames.length) { %>
+                            <span>
+                              <%= visibleNames.join(', ') %><%= otherNamesCount > 0 ? ` e altre ${otherNamesCount}` : '' %>
+                            </span>
+                          <% } else { %>
+                            <span>Nessuna persona ancora iscritta</span>
+                          <% } %>
+                        </div>
+
+                        <% if (s.notes && !/^google:/i.test(String(s.notes).trim())) { %>
+                          <div class="calendar-session__note">
+                            <i class="fa-regular fa-note-sticky" aria-hidden="true"></i>
+                            <span><%= s.notes %></span>
+                          </div>
+                        <% } %>
+                      </div>
+
+                      <div class="calendar-session__availability <%= s.isFull ? 'is-full' : (s.isEmpty ? 'is-empty' : 'has-space') %>">
+                        <span class="calendar-session__availability-icon" aria-hidden="true">
+                          <i class="fa-solid <%= s.isFull ? 'fa-circle-exclamation' : 'fa-circle-check' %>"></i>
+                        </span>
+                        <div>
+                          <strong><%= statusText %></strong>
+                          <span><%= s.enrolled %> su <%= s.capacity %> <%= s.capacity === 1 ? 'posto occupato' : 'posti occupati' %></span>
+                        </div>
+                        <% if (s.needsCreditCount > 0) { %>
+                          <span class="calendar-session__credit">
+                            <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+                            <%= s.needsCreditCount %> da regolare
+                          </span>
+                        <% } %>
+                      </div>
+
+                      <span class="calendar-session__open">
+                        <span>Apri</span>
+                        <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+                      </span>
+                    </a>
+                  <% }) %>
+                </div>
+              <% } else { %>
+                <div class="calendar-day__empty">
+                  <i class="fa-regular fa-circle-check" aria-hidden="true"></i>
+                  <span>Giornata libera</span>
+                </div>
+              <% } %>
+            </article>
+          <% }) %>
+        </div>
+      <% } %>
+    </section>
+    <% } %>
+
+    <details class="calendar-tools">
+      <summary>
+        <span class="calendar-tools__summary-icon" aria-hidden="true">
+          <i class="fa-solid fa-gear"></i>
+        </span>
+        <span>
+          <strong>Strumenti calendario</strong>
+          <small><%= isMonthView ? 'Programmazione abituale e Google Calendar' : 'Programmazione abituale, copia settimana e Google Calendar' %></small>
+        </span>
+        <i class="fa-solid fa-chevron-down calendar-tools__chevron" aria-hidden="true"></i>
+      </summary>
+
+      <div class="calendar-tools__body">
+        <section class="calendar-tool-section calendar-presets-tool" aria-labelledby="course-presets-title">
+          <div class="calendar-tool-section__intro">
+            <span class="calendar-tool-section__icon" aria-hidden="true">
+              <i class="fa-solid fa-arrows-rotate"></i>
+            </span>
+            <div>
+              <h2 id="course-presets-title">Corsi predefiniti</h2>
+              <p>Configura la settimana abituale: i corsi validi compaiono automaticamente in questo calendario.</p>
+            </div>
+          </div>
+
+          <div class="calendar-preset-count">
+            <i class="fa-regular fa-calendar-check" aria-hidden="true"></i>
+            <span>
+              <strong><%= coursePresetSummarySafe.active %></strong>
+              <%= coursePresetSummarySafe.active === 1 ? 'corso attivo' : 'corsi attivi' %>
+              <% if (!isMonthView) { %>
+                · <strong><%= coursePresetSummarySafe.applicable %></strong>
+                <%= coursePresetSummarySafe.applicable === 1 ? 'valido' : 'validi' %> questa settimana
+              <% } %>
+            </span>
+          </div>
+
+          <div class="calendar-preset-actions">
+            <a class="btn btn-outline-primary" href="/calendar/course-presets">
+              <i class="fa-solid fa-sliders" aria-hidden="true"></i>
+              Gestisci programmazione
+            </a>
+          </div>
+
+          <% if (coursePresetSummarySafe.active === 0) { %>
+            <p class="calendar-tool-help">Inizia da “Gestisci programmazione” per creare i corsi abituali.</p>
+          <% } else if (!isMonthView && coursePresetSummarySafe.applicable === 0) { %>
+            <p class="calendar-tool-help">Nessun corso configurato è valido nelle date di questa settimana.</p>
+          <% } else { %>
+            <p class="calendar-tool-help">
+              <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
+              La programmazione valida è già inclusa nella vista <%= isMonthView ? 'mensile' : 'settimanale' %>.
+            </p>
+          <% } %>
+        </section>
+
+        <% if (!isMonthView) { %>
+        <section class="calendar-tool-section" aria-labelledby="copy-week-title">
+          <div class="calendar-tool-section__intro">
+            <span class="calendar-tool-section__icon" aria-hidden="true">
+              <i class="fa-regular fa-copy"></i>
+            </span>
+            <div>
+              <h2 id="copy-week-title">Copia le lezioni</h2>
+              <p>Le lezioni già presenti non vengono duplicate. La copia rispetta i filtri attivi.</p>
+            </div>
+          </div>
+          <div class="calendar-copy-actions">
+            <form
+              method="post"
+              action="/calendar/copy-week"
+              data-confirm="Vuoi copiare le lezioni della settimana precedente in questa settimana? Le lezioni già presenti non verranno duplicate."
+            >
+              <input type="hidden" name="date" value="<%= weekStartSafe %>">
+              <input type="hidden" name="service" value="<%= serviceFilterSafe %>">
+              <input type="hidden" name="instructor" value="<%= instructorFilterSafe %>">
+              <input type="hidden" name="action" value="prev_to_current">
+              <button class="btn btn-primary" type="submit">
+                <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                Settimana prima → questa
+              </button>
+            </form>
+
+            <form
+              method="post"
+              action="/calendar/copy-week"
+              data-confirm="Vuoi copiare le lezioni di questa settimana nella prossima? Le lezioni già presenti non verranno duplicate."
+            >
+              <input type="hidden" name="date" value="<%= weekStartSafe %>">
+              <input type="hidden" name="service" value="<%= serviceFilterSafe %>">
+              <input type="hidden" name="instructor" value="<%= instructorFilterSafe %>">
+              <input type="hidden" name="action" value="current_to_next">
+              <button class="btn btn-outline-primary" type="submit">
+                <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                Questa → settimana dopo
+              </button>
+            </form>
+          </div>
+        </section>
+        <% } %>
+
+        <section class="calendar-tool-section calendar-google" aria-labelledby="google-calendar-title">
+          <div class="calendar-tool-section__intro">
+            <span class="calendar-tool-section__icon calendar-tool-section__icon--google" aria-hidden="true">
+              <i class="fa-brands fa-google"></i>
+            </span>
+            <div>
+              <h2 id="google-calendar-title">Google Calendar</h2>
+              <p>Importa gli appuntamenti di Google dentro il calendario dello studio.</p>
+            </div>
+          </div>
+
+          <% if (typeof isAdmin !== 'undefined' && isAdmin) { %>
+            <a class="btn btn-outline-primary" href="/integrations/google/roster">Allineamento con Google Calendar</a>
+          <% } %>
+
+          <% if (!googleConfiguredSafe) { %>
+            <div class="calendar-google__unavailable">
+              <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+              <span>La sincronizzazione Google non è disponibile in questo momento.</span>
+            </div>
+          <% } else if (!googleConnectedSafe) { %>
+            <a class="btn btn-outline-primary" href="/integrations/google/start?returnTo=<%= calendarReturnToEnc %>">
+              <i class="fa-brands fa-google" aria-hidden="true"></i>
+              Collega Google Calendar
+            </a>
+            <p class="calendar-tool-help">Google chiederà il permesso di leggere gli appuntamenti.</p>
+          <% } else { %>
+            <div class="calendar-google__status">
+              <span class="calendar-google__connected">
+                <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
+                Collegato
+              </span>
+              <span>Calendario: <strong><%= googleCalendarIdSafe %></strong></span>
+              <% if (googleLastImportedAtSafe) { %>
+                <span>Ultimo import: <strong><%= googleLastImportedAtSafe %></strong></span>
+              <% } %>
+            </div>
+
+            <form
+              class="calendar-google__form"
+              method="post"
+              action="/integrations/google/import"
+              data-confirm="Vuoi importare gli appuntamenti da Google Calendar? Le lezioni già importate verranno aggiornate."
+            >
+              <input type="hidden" name="returnTo" value="<%= calendarReturnTo %>">
+              <div class="calendar-filter-field">
+                <label for="google-from">Dal giorno</label>
+                <input id="google-from" class="form-control" type="date" name="from" value="<%= googleDefaultFromSafe %>" required>
+              </div>
+              <div class="calendar-filter-field">
+                <label for="google-to">Al giorno</label>
+                <input id="google-to" class="form-control" type="date" name="to" value="<%= googleDefaultToSafe %>" required>
+              </div>
+              <label class="calendar-google__checkbox" for="onlyChanges">
+                <input
+                  class="form-check-input"
+                  type="checkbox"
+                  id="onlyChanges"
+                  name="onlyChanges"
+                  value="1"
+                  <%= googleHasSyncTokenSafe ? '' : 'disabled' %>
+                >
+                <span>
+                  Importa solo le modifiche
+                  <% if (!googleHasSyncTokenSafe) { %>
+                    <small>Disponibile dopo il primo import</small>
+                  <% } %>
+                </span>
+              </label>
+              <button class="btn btn-primary" type="submit">
+                <i class="fa-solid fa-rotate" aria-hidden="true"></i>
+                Importa da Google
+              </button>
+            </form>
+
+            <form
+              class="calendar-google__disconnect"
+              method="post"
+              action="/integrations/google/disconnect"
+              data-confirm="Vuoi scollegare Google Calendar?"
+            >
+              <input type="hidden" name="returnTo" value="<%= calendarReturnTo %>">
+              <button class="btn btn-sm btn-outline-danger" type="submit">Scollega Google</button>
+            </form>
+          <% } %>
+        </section>
+      </div>
+    </details>
+  </div>
+
+  <a class="calendar-mobile-create" href="/sessions/new?<%= newSessionQuery %>">
+    <i class="fa-solid fa-plus" aria-hidden="true"></i>
+    <span>Nuova attività</span>
+  </a>
+</main>
+
+<%- include('../partials/foot') %>
